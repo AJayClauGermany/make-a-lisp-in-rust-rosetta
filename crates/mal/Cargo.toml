@@ -92,6 +92,10 @@ name = "components"
 harness = false
 
 [[bench]]
+name = "parts"
+harness = false
+
+[[bench]]
 name = "stacks"
 harness = false
 

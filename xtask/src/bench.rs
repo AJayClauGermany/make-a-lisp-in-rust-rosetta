@@ -21,11 +21,35 @@ fn stack_set(spec: &str) -> Result<mal::stack::StackSet> {
     Ok(set)
 }
 
+/// The `cargo bench` arguments that choose the bench target, and the
+/// environment variables it reads.
+type Target = (Vec<String>, Vec<(String, String)>);
+
+fn target(stacks: Option<&str>, parts: bool) -> Result<Target> {
+    let bench = |name: &str| vec!["--bench".to_owned(), name.to_owned()];
+    match (stacks, parts) {
+        (None, false) => Ok((bench("components"), Vec::new())),
+        (None, true) => Ok((bench("parts"), Vec::new())),
+        (Some(_), true) => Err("--stacks and --parts are separate runs".into()),
+        (Some(spec), false) => {
+            // Checked here so a typo fails before building.
+            let set = stack_set(spec)?;
+            eprintln!("benchmarking {} stacks", set.stacks().len());
+            let mut target = bench("stacks");
+            if !set.is_compiled() {
+                target.extend(["--features".to_owned(), "matrix".to_owned()]);
+            }
+            Ok((target, vec![("MAL_STACKS".to_owned(), spec.to_owned())]))
+        }
+    }
+}
+
 /// Parse the `bench` arguments, run the benchmarks and save the run.
 pub fn run(args: &[String]) -> Result<()> {
     let mut host_override = None;
     let mut report_after = true;
     let mut stacks: Option<String> = None;
+    let mut parts = false;
     let mut criterion_args = Vec::new();
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -34,6 +58,7 @@ pub fn run(args: &[String]) -> Result<()> {
                 host_override = Some(iter.next().ok_or("--host needs a value")?.clone());
             }
             "--no-report" => report_after = false,
+            "--parts" => parts = true,
             "--stacks" => {
                 stacks = Some(
                     iter.next()
@@ -48,6 +73,8 @@ pub fn run(args: &[String]) -> Result<()> {
         }
     }
 
+    let (target, env) = target(stacks.as_deref(), parts)?;
+
     let root = workspace_root();
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let criterion_dir = target_dir(&root, &cargo)?.join("criterion");
@@ -57,22 +84,6 @@ pub fn run(args: &[String]) -> Result<()> {
         fs::remove_dir_all(&criterion_dir)?;
     }
 
-    // `--stacks SPEC` benchmarks combinations of rows instead of the
-    // components; the spec is checked here so a typo fails before building.
-    let mut env = Vec::new();
-    let target = match &stacks {
-        None => vec!["--bench".to_owned(), "components".to_owned()],
-        Some(spec) => {
-            let set = stack_set(spec)?;
-            eprintln!("benchmarking {} stacks", set.stacks().len());
-            env.push(("MAL_STACKS".to_owned(), spec.clone()));
-            let mut target = vec!["--bench".to_owned(), "stacks".to_owned()];
-            if !set.is_compiled() {
-                target.extend(["--features".to_owned(), "matrix".to_owned()]);
-            }
-            target
-        }
-    };
     let mut command: Vec<String> = env.iter().map(|(k, v)| format!("{k}={v:?}")).collect();
     command.extend([
         "cargo".to_owned(),

@@ -2771,6 +2771,7 @@ name = "xtask"
 version = "0.1.0"
 dependencies = [
  "mal",
+ "mal-bench",
  "mal-traits",
  "serde",
  "serde_json",

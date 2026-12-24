@@ -6,7 +6,8 @@
 //! combinations, plus the single-row stacks they are made of, so the report
 //! can say whether rows interact. Combinations of more than one non-`std`
 //! row need the `matrix` feature, and stacks with parts cannot be measured
-//! here yet, since they only run through trait objects:
+//! here, since they only run through trait objects (`benches/parts.rs` times
+//! parts one at a time):
 //!
 //! ```text
 //! cargo bench -p mal --bench stacks
@@ -30,7 +31,7 @@ impl StackVisitor for BenchStack<'_> {
 
     fn visit<R: ReaderRow, P: PrinterRow, E: EnvRow, Ev: EvalRow, C: CoreRow>(self) {
         let label = stack::label_of::<R, P, E, Ev, C>();
-        mal_bench::stack(self.0, &label, || {
+        mal_bench::stack(self.0, mal_bench::stack_group_id(&label), || {
             let mut mal = stack::build::<R, P, E, Ev, C>(&[]);
             for binding in corpus::BINDINGS {
                 if let Err(e) = mal.rep(binding) {

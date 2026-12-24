@@ -22,6 +22,9 @@ All notable changes to this project are recorded here. The format follows
   over those. The `matrix` feature is only needed to benchmark combinations.
 - Stack specs name parts too, and `parts` and `pairwise` are new sets;
   `tests/stacks.rs` runs both, comparing console output as well.
+- `cargo xtask bench --parts` times every part inside its component, and what
+  hiding a stack behind trait objects costs; the results page has a section
+  for them. Stack specs can be joined with `+`.
 - `mal --multiline`, `DEBUG-EVAL` (`--observer debug-eval`), and a catchable
   recursion limit (`--stack-guard limit`).
 

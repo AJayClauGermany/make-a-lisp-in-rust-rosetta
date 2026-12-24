@@ -31,8 +31,27 @@ pub struct Choice<T: ?Sized> {
     pub make: fn() -> Rc<T>,
 }
 
-/// The implementations of an object-safe part.
+/// The implementations of an object-safe part. With a visitor, also a
+/// function that calls it with the type of a given name, for benchmarks: they
+/// must not time the trait object.
 macro_rules! choices {
+    (
+        $(#[$doc:meta])* $list:ident: dyn $part:ident,
+        $(#[$pick_doc:meta])* $pick:ident($visitor:ident :: $method:ident),
+        [$($ty:ty),+ $(,)?]
+    ) => {
+        choices!($(#[$doc])* $list: dyn $part, [$($ty),+]);
+
+        $(#[$pick_doc])*
+        pub fn $pick<V: $visitor>(name: &str, visitor: V) -> Option<V::Output> {
+            $(
+                if name == <$ty as PartRow>::PART.name {
+                    return Some(visitor.$method::<$ty>());
+                }
+            )+
+            None
+        }
+    };
     ($(#[$doc:meta])* $list:ident: dyn $part:ident, [$($ty:ty),+ $(,)?]) => {
         $(#[$doc])*
         pub const $list: &[Choice<dyn $part>] = &[$(Choice {
@@ -42,9 +61,35 @@ macro_rules! choices {
     };
 }
 
+/// Something to do with a lexer chosen by name; see [`pick_lexer`].
+pub trait PickLexer {
+    /// What the visitor returns.
+    type Output;
+    /// Called with the chosen type.
+    fn lexer<T: Lexer + Default + 'static>(self) -> Self::Output;
+}
+
+/// Something to do with an integer format chosen by name; see [`pick_int_format`].
+pub trait PickIntFormat {
+    /// What the visitor returns.
+    type Output;
+    /// Called with the chosen type.
+    fn int_format<T: IntFormat + Default + 'static>(self) -> Self::Output;
+}
+
+/// Something to do with a string escaper chosen by name; see [`pick_escape`].
+pub trait PickEscape {
+    /// What the visitor returns.
+    type Output;
+    /// Called with the chosen type.
+    fn escape<T: Escape + Default + 'static>(self) -> Self::Output;
+}
+
 choices!(
     /// Every lexer.
     LEXERS: dyn Lexer,
+    /// Call `visitor` with the lexer called `name`, if there is one.
+    pick_lexer(PickLexer::lexer),
     [
         mal_parts::StdLexer,
         reader_logos::LogosLexer,
@@ -67,6 +112,8 @@ choices!(
 choices!(
     /// Every integer format.
     INT_FORMATS: dyn IntFormat,
+    /// Call `visitor` with the integer format called `name`, if there is one.
+    pick_int_format(PickIntFormat::int_format),
     [
         mal_parts::StdIntFormat,
         printer_itoa::ItoaFormat,
@@ -79,6 +126,8 @@ choices!(
 choices!(
     /// Every string escaper.
     ESCAPES: dyn Escape,
+    /// Call `visitor` with the string escaper called `name`, if there is one.
+    pick_escape(PickEscape::escape),
     [
         mal_parts::CharEscape,
         printer_memchr::MemchrEscape,

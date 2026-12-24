@@ -54,6 +54,7 @@ all                          every combination of rows
 lexer=* hasher=ahash,fnv     every lexer × 2 hashers, on the `parts` rows
 parts                        std, then every part swapped in alone
 pairwise                     about 340 stacks in which every pair meets
+sweep + reader=* env=*       several sets together
 ```
 
 To vary one component and hold the rest fixed at something other than
@@ -79,7 +80,8 @@ one (about 1,200 today). That adds seconds to a debug build, but about ten
 minutes (on 4 CPUs) to the stack benchmarks: release builds use fat LTO and
 one codegen unit, which is what lets the optimiser see across rows. So it is
 off unless asked for. Stacks with [parts](parts.md) are not monomorphised in
-any build yet, so `cargo xtask bench --stacks` refuses them.
+any build, so `cargo xtask bench --stacks` refuses them; `cargo xtask bench
+--parts` measures each part inside its component instead.
 
 ```bash
 cargo run -p mal -- --reader winnow --printer itoa --env rapidhash

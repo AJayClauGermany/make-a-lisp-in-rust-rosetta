@@ -3,8 +3,9 @@
 Every implementation is timed on the same fixed inputs with
 [Criterion](https://github.com/bheisler/criterion.rs), each run is committed
 as data under `runs/`, and the [Results](results.md) page is generated from
-the newest run that measured components (and, for its Stacks section, the
-newest run that measured [stacks](stacks.md)). Nothing on that page is
+the newest run that measured components (and, for its Parts and Stacks
+sections, the newest runs that measured [parts](parts.md) and
+[stacks](stacks.md)). Nothing on that page is
 typed by hand.
 
 ## The pieces
@@ -13,8 +14,8 @@ typed by hand.
 |-------|-------|-----|
 | workloads | `crates/mal-bench/src/corpus.rs` | the fixed mal forms, the evaluation `PROGRAMS`, the REPL session and symbol lists every row is measured on |
 | harness | `crates/mal-bench/src/lib.rs` | one generic Criterion bench per component trait: `reader`, `printer`, `env`, `evaluator`, `core_namespace`, `interpreter` |
-| bench lists | `crates/mal/benches/components.rs`, `stacks.rs` | every row listed in `crates/mal/src/stack.rs`, per component; and whole stacks (see [Stacks](stacks.md)) |
-| runner | `xtask/` | `cargo xtask bench` records a run; `cargo xtask report` renders the newest component and stack runs; `cargo xtask compare` diffs two runs |
+| bench lists | `crates/mal/benches/components.rs`, `parts.rs`, `stacks.rs` | every row listed in `crates/mal/src/stack.rs`, per component; every part listed in `crates/mal/src/parts.rs`; and whole stacks (see [Stacks](stacks.md)) |
+| runner | `xtask/` | `cargo xtask bench` records a run; `cargo xtask report` renders the newest component, part and stack runs; `cargo xtask compare` diffs two runs |
 | data | `runs/<id>/results.json` | one file per run: host, toolchain, commit, command and every benchmark's statistics |
 | page | `docs/src/results.md` | generated; CI fails if it is stale |
 | charts | `xtask/src/chart.rs` | inline SVG drawn from the same rows as each table: geometric-mean ratio to `std`, and a per-workload heatmap |
@@ -68,6 +69,12 @@ that environment, recorded under the environment's own group as
 `env/<name>/eval/<program>`. The second is what an interpreter actually
 does with an environment.
 
+Parts are timed inside their component's `parts` row with every other part at
+`std`, through the same harness functions and as concrete types, under the
+group `<part>/<name>`. Parts that are one small function are called directly
+with `mal_bench::call`. The group `hiding` compares the `std` stack compiled as
+one piece with the same stack behind trait objects.
+
 Line editors are not timed: their run time is the terminal's, and the
 comparison for that component is binary-size overhead. They still appear on
 the results page as *not measured*, because the page lists every registered
@@ -79,6 +86,7 @@ implementation.
 cargo xtask bench                       # record under runs/, regenerate the page
 cargo xtask bench -- eval/              # pass a Criterion filter through
 cargo xtask bench --host desk --no-report
+cargo xtask bench --parts               # the parts inside the components
 cargo xtask bench --stacks sweep        # whole stacks instead; see the Stacks page
 cargo xtask report                      # regenerate docs/src/results.md
 cargo xtask report --check              # what CI runs

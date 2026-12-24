@@ -136,7 +136,7 @@ swappable on its own. Crates that do only one of them live in
 Every implementation is timed with Criterion on the same fixed workloads.
 `cargo xtask bench` records a run as `runs/<id>/results.json`, and the
 [results page][results] on the documentation site is generated from the
-newest runs (components and [stacks]) together with the implementation registry, so it always shows
+newest runs (components, parts and [stacks]) together with the implementation registry, so it always shows
 every registered row, measured or not. Above each table, charts drawn from
 the same numbers show each implementation's time relative to `std`, overall
 and per workload. CI fails if the page is stale. The
@@ -153,6 +153,7 @@ cargo run -p mal -- --hasher ahash --diagnostics ariadne   # parts of a componen
 cargo run -p mal -- --list            # list the implementations available to compare
 cargo test --workspace                # includes the mal test suite for every row
 cargo xtask bench                     # benchmark, record under runs/, regenerate docs/src/results.md
+cargo xtask bench --parts             # benchmark the parts inside the components
 cargo xtask bench --stacks 'reader=* env=*'   # benchmark whole interpreters built from combinations of rows
 cargo xtask report --check            # verify the results page matches the newest runs
 ```

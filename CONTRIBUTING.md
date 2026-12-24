@@ -94,7 +94,8 @@ If a crate does only one job *inside* a component (a hasher, an integer
 formatter, a clock), it does not need a whole row. Implement the matching
 trait of `mal_traits::parts` in `comparisons/<part>/<crate>/`, describe it with
 `part_row!`, run its check from `mal-testkit`, and add it to its list in
-`crates/mal/src/parts.rs`. `cargo test -p mal --test stacks` then runs it
+`crates/mal/src/parts.rs`. That also adds it to `cargo xtask bench --parts`.
+`cargo test -p mal --test stacks` then runs it
 together with every row and every other part, and
 `MAL_CONFORMANCE_STACKS='hasher=xxhash-rust' cargo test -p mal --test
 conformance` runs the mal suite on it. See

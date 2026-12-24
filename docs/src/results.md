@@ -549,6 +549,18 @@ heatmap of that ratio per workload. The tables remain the reference.
 | reedline | *not measured in this run* | | | | |
 | dialoguer | *not measured in this run* | | | | |
 
+## Parts
+
+A [part](parts.md) is one job inside a component. Each implementation is
+timed inside its component's `parts` row, with every other part at `std`,
+so within a table only the part differs. *Ratio* is the geometric mean of
+its time over the `std` part's. Lexers run the reader's workloads;
+symbols, scope maps and hashers the environment's; stack guards and
+observers the evaluation programs; the rest are called directly.
+
+No run of the parts has been recorded yet; `cargo xtask bench --parts`
+records one.
+
 ## Stacks
 
 A stack is a whole interpreter built from one row of each component and

@@ -763,6 +763,7 @@ fn slot(slug: &str) -> Result<Slot, String> {
 /// sweep                          std, and every row swapped in alone
 /// parts                          std, and every part swapped in alone
 /// pairwise                       every *pair* of rows and parts, see below
+/// sweep + reader=* env=*         several sets together
 /// ```
 ///
 /// Naming a part switches a `std` component to the row that takes it (see
@@ -814,6 +815,13 @@ impl StackSet {
     /// Parse a spec (see the type docs).
     pub fn parse(spec: &str) -> Result<Self, String> {
         let spec = spec.trim();
+        if spec.contains('+') {
+            let mut union = Self { stacks: Vec::new() };
+            for part in spec.split('+') {
+                union.extend(Self::parse(part)?.stacks);
+            }
+            return Ok(union);
+        }
         match spec {
             "sweep" => return Ok(Self::sweep()),
             "parts" => return Ok(Self::parts()),
@@ -1034,6 +1042,10 @@ mod tests {
         assert_eq!(
             labels("reader=nom diagnostics=caret"),
             ["reader=nom,diagnostics=caret"]
+        );
+        assert_eq!(
+            labels("reader=nom + env=fnv + reader=nom,std"),
+            ["reader=nom", "env=fnv", "std"]
         );
         let err = StackSet::parse("env=fnv hasher=ahash").unwrap_err();
         assert!(err.contains("do not belong"), "{err}");
