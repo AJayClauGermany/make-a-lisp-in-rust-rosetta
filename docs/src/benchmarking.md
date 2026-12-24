@@ -141,8 +141,6 @@ Criterion's point estimates in nanoseconds per iteration.
 
 ## What is not measured yet
 
-The methodology also calls for binary-size overhead, debug build time and
-run time on the mal test suite per row. Those are whole-binary measurements
-rather than Criterion benchmarks; they will be added to `cargo xtask bench`
-as further sections of the run file once the first comparison crates exist
-to be built in and out of the binary.
+Only run time is recorded. Allocations, instruction counts, build time,
+binary size and the rest are listed, with how to collect them, in the
+[metrics plan](metrics.md).

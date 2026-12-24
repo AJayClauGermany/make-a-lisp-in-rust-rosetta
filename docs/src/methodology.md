@@ -43,7 +43,8 @@ Produced by `cargo xtask bench` and committed under `runs/`, one directory
 per run; the [Results](results.md) page is generated from the newest run
 that measured components and, for its Stacks section, the newest that
 measured stacks.
-See [Benchmarking](benchmarking.md) for the mechanics.
+See [Benchmarking](benchmarking.md) for the mechanics, and the
+[metrics plan](metrics.md) for the further metrics intended.
 
 | column | how it is measured | status |
 |--------|--------------------|--------|
