@@ -24,7 +24,9 @@ where it is not. [Stacks](stacks.md) explains how they are built and
   each other. Whether below or above is better depends on the metric; the
   tables say which.
 - Interactions count from 5% for timings and memory, which are noisy, and from
-  1% for what repeats.
+  1% for what repeats. Peak heap is noisy for the hash tries, `imbl` and `rpds`:
+  the random seed decides whether two names need an extra node. Three rows can
+  be off by twice as much, as each of their pairs had its own luck.
 - Peak heap is a maximum, not a sum, crates can share dependencies, and builds
   run in parallel. Interactions are expected there; they say how much is shared.
 - The values of one stack, and all it is compared with, come from one run.
@@ -77,9 +79,9 @@ stacks that are further off than noise (5% for timings and memory, else 1%).
 | Bytes allocated | three rows | 858 | 0% | 0.1% | 0 | 1.004× | `reader=parts,printer=parts,env=imbl` |
 | Bytes allocated | environment parts | 207 | 2.2% | 18% | 138 | 0.820× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
 | Bytes allocated | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
-| Peak heap | two rows | 287 | 0% | 2.7% | 24 | 0.780× | `reader=lalrpop,env=imbl` |
-| Peak heap | three rows | 858 | 0% | 3.6% | 128 | 0.778× | `reader=lalrpop,printer=pretty,env=imbl` |
-| Peak heap | environment parts | 207 | 1.3% | 18% | 112 | 0.785× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
+| Peak heap | two rows | 287 | 0% | 2.7% | 3 | 0.780× | `reader=lalrpop,env=imbl` |
+| Peak heap | three rows | 858 | 0% | 3.6% | 20 | 0.778× | `reader=lalrpop,printer=pretty,env=imbl` |
+| Peak heap | environment parts | 207 | 1.3% | 18% | 54 | 0.785× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
 | Peak heap | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
 
 ## The strongest pairs
@@ -124,7 +126,7 @@ Of 376 pairs, 12 do better together than predicted and 19 worse. Off: `scope-map
 
 ### Peak heap
 
-Of 376 pairs, 41 do better together than predicted and 12 worse. Off: `scope-map=imbl` 9 of 9, `scope-map=rpds` 7 of 9, `env=imbl` 10 of 17, `scope-map=litemap` 5 of 9, `symbols=lasso` 5 of 13.
+Of 376 pairs, 14 do better together than predicted and 0 worse. Off: `scope-map=imbl` 7 of 9, `symbols=lasso` 3 of 13, `symbols=string-interner` 3 of 13, `scope-map=btree` 2 of 9, `scope-map=smallvec` 2 of 9.
 
 | pair | ratio | predicted | interaction |
 |---|---:|---:|---|
@@ -138,16 +140,6 @@ Of 376 pairs, 41 do better together than predicted and 12 worse. Off: `scope-map
 | `env=parts,scope-map=imbl,hasher=fnv` | 2.196× | 2.382× | 0.922× (better together) |
 | `env=parts,scope-map=imbl,hasher=rapidhash` | 2.196× | 2.382× | 0.922× (better together) |
 | `env=parts,scope-map=imbl,hasher=rustc-hash` | 2.196× | 2.382× | 0.922× (better together) |
-| `reader=pest,env=lasso` | 1.926× | 1.870× | 1.030× (worse together) |
-| `reader=pest,env=slotmap` | 1.926× | 1.871× | 1.030× (worse together) |
-| `reader=chumsky,env=slotmap` | 1.200× | 1.174× | 1.022× (worse together) |
-| `reader=chumsky,env=lasso` | 1.195× | 1.175× | 1.017× (worse together) |
-| `env=parts,symbols=lasso,scope-map=rpds` | 1.025× | 1.010× | 1.014× (worse together) |
-| `env=parts,symbols=string-interner,scope-map=rpds` | 1.025× | 1.010× | 1.014× (worse together) |
-| `env=parts,scope-map=litemap,hasher=fnv` | 0.967× | 0.954× | 1.013× (worse together) |
-| `env=parts,scope-map=litemap,hasher=rapidhash` | 0.967× | 0.954× | 1.013× (worse together) |
-| `env=parts,scope-map=litemap,hasher=rustc-hash` | 0.967× | 0.954× | 1.013× (worse together) |
-| `env=parts,scope-map=litemap,hasher=xxhash-rust` | 0.967× | 0.954× | 1.013× (worse together) |
 
 ## Do three do anything that two do not?
 
@@ -159,7 +151,7 @@ left is what only happens when all three meet.
 | Run time | 6 | 1.1% | 2.1% | 0 | 1.021× | `reader=nom,printer=itoa,env=imbl` |
 | Allocations | 984 | 0% | 0.0% | 0 | 0.999× | `env=parts,symbols=string-interner,scope-map=imbl,hasher=foldhash` |
 | Bytes allocated | 984 | 0% | 0.1% | 0 | 0.996× | `env=parts,symbols=lasso,scope-map=imbl,hasher=foldhash` |
-| Peak heap | 984 | 0% | 3.6% | 104 | 1.099× | `reader=chumsky,printer=pretty,env=imbl` |
+| Peak heap | 984 | 0% | 3.6% | 15 | 1.099× | `reader=chumsky,printer=pretty,env=imbl` |
 
 Up to 5 of the furthest per metric:
 

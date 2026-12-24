@@ -114,7 +114,9 @@ where it is not. [Stacks](stacks.md) explains how they are built and
   each other. Whether below or above is better depends on the metric; the
   tables say which.
 - Interactions count from 5% for timings and memory, which are noisy, and from
-  1% for what repeats.
+  1% for what repeats. Peak heap is noisy for the hash tries, `imbl` and `rpds`:
+  the random seed decides whether two names need an extra node. Three rows can
+  be off by twice as much, as each of their pairs had its own luck.
 - Peak heap is a maximum, not a sum, crates can share dependencies, and builds
   run in parallel. Interactions are expected there; they say how much is shared.
 - The values of one stack, and all it is compared with, come from one run.
