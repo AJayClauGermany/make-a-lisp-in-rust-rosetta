@@ -109,7 +109,7 @@ pub fn render(title: &str, order: &[&str], measured: &[&Benchmark]) -> Option<St
 /// Time of `b` relative to the baseline's time on the same workload.
 fn ratio(b: &Benchmark, baseline: &[&Benchmark]) -> Option<f64> {
     let base = baseline.iter().find(|x| x.workload == b.workload)?;
-    (base.mean_ns > 0.0 && b.mean_ns > 0.0).then(|| b.mean_ns / base.mean_ns)
+    (base.mean_ns > 0.0 && b.mean_ns > 0.0).then_some(b.mean_ns / base.mean_ns)
 }
 
 fn bucket(r: f64) -> usize {
