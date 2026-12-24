@@ -130,6 +130,14 @@ whose symbols share allocations with an environment's keys, or two rows
 that each inline well alone but together push the evaluator loop past an
 inlining threshold.
 
+So far there is none. Run `20261224-064225-vm` has every reader with every
+environment, and 139 of its 143 pairs are within 5% of what their rows predict
+alone. The other four are chumsky and pest, the two slowest readers, 5 to 6% off in
+both directions. That much is expected without any interaction: parsing and
+evaluating take turns, so their times add up, and multiplying ratios
+overstates a saving (or a cost) in the part that hardly counts. For these two
+components the fastest row of each does make the fastest stack.
+
 ## Rows that would make combinations more interesting
 
 The component pages list candidates for each component. The crates below

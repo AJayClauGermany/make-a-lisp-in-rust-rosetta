@@ -33,8 +33,8 @@ evaluator and core namespace, and 4 line editors. Any combination of
 reader, printer, environment, evaluator and core rows can be built,
 checked and timed as a [stack](stacks.md). Each row's step is checked by
 `cargo test` against the mal test suite, and every row is timed on the
-results page except the line editors (not timed), `lexpr` (cannot read the
-benchmark corpus) and `rapidhash` (not yet in a recorded run). The
+results page except the line editors (not timed) and `lexpr` (cannot read
+the benchmark corpus). The
 evaluator and core namespace have only their `std` rows so far; the
 [trait notes](trait-notes.md) explain what blocks the other candidates.
 

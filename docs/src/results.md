@@ -1308,172 +1308,885 @@ the rows do better together than apart, above 1× worse. Interactions
 within 5% are marked as noise. See [Stacks](stacks.md) for how to run
 other combinations.
 
-From run [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) on `vm`.
-
-<figure class="malc"><svg viewBox="0 0 680 660" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Stacks: geometric mean time relative to std, one bar per implementation</title>
-<line class="grid" x1="348.0" y1="8.0" x2="348.0" y2="636.0"/><text class="m" x="348.0" y="652.0" text-anchor="middle">1/2×</text><line class="axis" x1="488.0" y1="8.0" x2="488.0" y2="636.0"/><text class="m" x="488.0" y="652.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="636.0"/><text class="m" x="628.0" y="652.0" text-anchor="middle">2×</text>
-<g><title>std: the baseline, 1× by definition</title><text class="t" x="286.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="488.0" cy="21.0" r="5"/></g>
-<g><title>reader=logos,env=rustc-hash: 0.84× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="51.0" text-anchor="end">reader=logos,env=rustc-hash</text><path class="bf" d="M488.0,39.0H455.7Q451.7,39.0 451.7,43.0V51.0Q451.7,55.0 455.7,55.0H488.0Z"/><text class="t" x="445.7" y="51.0" text-anchor="end">0.84×</text></g>
-<g><title>env=rustc-hash: 0.86× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="77.0" text-anchor="end">env=rustc-hash</text><path class="bf" d="M488.0,65.0H461.3Q457.3,65.0 457.3,69.0V77.0Q457.3,81.0 461.3,81.0H488.0Z"/><text class="t" x="451.3" y="77.0" text-anchor="end">0.86×</text></g>
-<g><title>reader=logos,printer=itoa,env=rustc-hash: 0.86× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="103.0" text-anchor="end">reader=logos,printer=itoa,env=rustc-hash</text><path class="bf" d="M488.0,91.0H461.4Q457.4,91.0 457.4,95.0V103.0Q457.4,107.0 461.4,107.0H488.0Z"/><text class="t" x="451.4" y="103.0" text-anchor="end">0.86×</text></g>
-<g><title>printer=itoa,env=rustc-hash: 0.87× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="129.0" text-anchor="end">printer=itoa,env=rustc-hash</text><path class="bf" d="M488.0,117.0H463.6Q459.6,117.0 459.6,121.0V129.0Q459.6,133.0 463.6,133.0H488.0Z"/><text class="t" x="453.6" y="129.0" text-anchor="end">0.87×</text></g>
-<g><title>reader=logos,env=smallvec: 0.92× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="155.0" text-anchor="end">reader=logos,env=smallvec</text><path class="bf" d="M488.0,143.0H474.8Q470.8,143.0 470.8,147.0V155.0Q470.8,159.0 474.8,159.0H488.0Z"/><text class="t" x="464.8" y="155.0" text-anchor="end">0.92×</text></g>
-<g><title>env=smallvec: 0.92× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="181.0" text-anchor="end">env=smallvec</text><path class="bf" d="M488.0,169.0H475.8Q471.8,169.0 471.8,173.0V181.0Q471.8,185.0 475.8,185.0H488.0Z"/><text class="t" x="465.8" y="181.0" text-anchor="end">0.92×</text></g>
-<g><title>reader=logos,printer=itoa,env=smallvec: 0.93× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="207.0" text-anchor="end">reader=logos,printer=itoa,env=smallvec</text><path class="bf" d="M488.0,195.0H477.1Q473.1,195.0 473.1,199.0V207.0Q473.1,211.0 477.1,211.0H488.0Z"/><text class="t" x="467.1" y="207.0" text-anchor="end">0.93×</text></g>
-<g><title>printer=itoa,env=smallvec: 0.94× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="233.0" text-anchor="end">printer=itoa,env=smallvec</text><path class="bf" d="M488.0,221.0H478.7Q474.7,221.0 474.7,225.0V233.0Q474.7,237.0 478.7,237.0H488.0Z"/><text class="t" x="468.7" y="233.0" text-anchor="end">0.94×</text></g>
-<g><title>reader=logos: 1.0× the time of std (1.0× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="259.0" text-anchor="end">reader=logos</text><path class="bf" d="M488.0,247.0H488.0Q487.6,247.0 487.6,247.4V262.6Q487.6,263.0 488.0,263.0H488.0Z"/><text class="t" x="481.6" y="259.0" text-anchor="end">1.0×</text></g>
-<g><title>reader=logos,printer=itoa: 1.0× the time of std (1.0× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="285.0" text-anchor="end">reader=logos,printer=itoa</text><path class="bs" d="M488.0,273.0H488.0Q490.7,273.0 490.7,275.7V286.3Q490.7,289.0 488.0,289.0H488.0Z"/><text class="t" x="496.7" y="285.0" text-anchor="start">1.0×</text></g>
-<g><title>printer=itoa: 1.0× the time of std (1.0× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="311.0" text-anchor="end">printer=itoa</text><path class="bs" d="M488.0,299.0H488.0Q491.3,299.0 491.3,302.3V311.7Q491.3,315.0 488.0,315.0H488.0Z"/><text class="t" x="497.3" y="311.0" text-anchor="start">1.0×</text></g>
-<g><title>reader=nom,env=rustc-hash: 1.1× the time of std (1.1× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="337.0" text-anchor="end">reader=nom,env=rustc-hash</text><path class="bs" d="M488.0,325.0H509.2Q513.2,325.0 513.2,329.0V337.0Q513.2,341.0 509.2,341.0H488.0Z"/><text class="t" x="519.2" y="337.0" text-anchor="start">1.1×</text></g>
-<g><title>reader=nom,printer=itoa,env=rustc-hash: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="363.0" text-anchor="end">reader=nom,printer=itoa,env=rustc-hash</text><path class="bs" d="M488.0,351.0H513.5Q517.5,351.0 517.5,355.0V363.0Q517.5,367.0 513.5,367.0H488.0Z"/><text class="t" x="523.5" y="363.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=logos,env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="389.0" text-anchor="end">reader=logos,env=imbl</text><path class="bs" d="M488.0,377.0H515.5Q519.5,377.0 519.5,381.0V389.0Q519.5,393.0 515.5,393.0H488.0Z"/><text class="t" x="525.5" y="389.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=logos,printer=itoa,env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="415.0" text-anchor="end">reader=logos,printer=itoa,env=imbl</text><path class="bs" d="M488.0,403.0H515.7Q519.7,403.0 519.7,407.0V415.0Q519.7,419.0 515.7,419.0H488.0Z"/><text class="t" x="525.7" y="415.0" text-anchor="start">1.2×</text></g>
-<g><title>printer=itoa,env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="441.0" text-anchor="end">printer=itoa,env=imbl</text><path class="bs" d="M488.0,429.0H519.8Q523.8,429.0 523.8,433.0V441.0Q523.8,445.0 519.8,445.0H488.0Z"/><text class="t" x="529.8" y="441.0" text-anchor="start">1.2×</text></g>
-<g><title>env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="467.0" text-anchor="end">env=imbl</text><path class="bs" d="M488.0,455.0H520.6Q524.6,455.0 524.6,459.0V467.0Q524.6,471.0 520.6,471.0H488.0Z"/><text class="t" x="530.6" y="467.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=nom,printer=itoa,env=smallvec: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="493.0" text-anchor="end">reader=nom,printer=itoa,env=smallvec</text><path class="bs" d="M488.0,481.0H521.7Q525.7,481.0 525.7,485.0V493.0Q525.7,497.0 521.7,497.0H488.0Z"/><text class="t" x="531.7" y="493.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=nom,env=smallvec: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="519.0" text-anchor="end">reader=nom,env=smallvec</text><path class="bs" d="M488.0,507.0H522.5Q526.5,507.0 526.5,511.0V519.0Q526.5,523.0 522.5,523.0H488.0Z"/><text class="t" x="532.5" y="519.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=nom: 1.3× the time of std (1.3× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="545.0" text-anchor="end">reader=nom</text><path class="bs" d="M488.0,533.0H541.9Q545.9,533.0 545.9,537.0V545.0Q545.9,549.0 541.9,549.0H488.0Z"/><text class="t" x="551.9" y="545.0" text-anchor="start">1.3×</text></g>
-<g><title>reader=nom,printer=itoa: 1.3× the time of std (1.3× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="571.0" text-anchor="end">reader=nom,printer=itoa</text><path class="bs" d="M488.0,559.0H544.4Q548.4,559.0 548.4,563.0V571.0Q548.4,575.0 544.4,575.0H488.0Z"/><text class="t" x="554.4" y="571.0" text-anchor="start">1.3×</text></g>
-<g><title>reader=nom,env=imbl: 1.5× the time of std (1.5× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="597.0" text-anchor="end">reader=nom,env=imbl</text><path class="bs" d="M488.0,585.0H563.6Q567.6,585.0 567.6,589.0V597.0Q567.6,601.0 563.6,601.0H488.0Z"/><text class="t" x="573.6" y="597.0" text-anchor="start">1.5×</text></g>
-<g><title>reader=nom,printer=itoa,env=imbl: 1.5× the time of std (1.5× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="623.0" text-anchor="end">reader=nom,printer=itoa,env=imbl</text><path class="bs" d="M488.0,611.0H567.1Q571.1,611.0 571.1,615.0V623.0Q571.1,627.0 567.1,627.0H488.0Z"/><text class="t" x="577.1" y="623.0" text-anchor="start">1.5×</text></g>
-</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
-
-<figure class="malc"><svg viewBox="0 0 7072 172" style="max-width:7072px;min-width:5658px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Stacks: time of each implementation relative to std, per workload</title>
-<text class="t" x="257.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="547.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,env=rustc-hash</text><text class="t" x="837.0" y="14.0" text-anchor="middle" font-weight="600">env=rustc-hash</text><text class="t" x="1127.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa,env=rustc-hash</text><text class="t" x="1417.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa,env=rustc-hash</text><text class="t" x="1707.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,env=smallvec</text><text class="t" x="1997.0" y="14.0" text-anchor="middle" font-weight="600">env=smallvec</text><text class="t" x="2287.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa,env=smallvec</text><text class="t" x="2577.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa,env=smallvec</text><text class="t" x="2867.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos</text><text class="t" x="3157.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa</text><text class="t" x="3447.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa</text><text class="t" x="3737.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,env=rustc-hash</text><text class="t" x="4027.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa,env=rustc-hash</text><text class="t" x="4317.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,env=imbl</text><text class="t" x="4607.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa,env=imbl</text><text class="t" x="4897.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa,env=imbl</text><text class="t" x="5187.0" y="14.0" text-anchor="middle" font-weight="600">env=imbl</text><text class="t" x="5477.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa,env=smallvec</text><text class="t" x="5767.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,env=smallvec</text><text class="t" x="6057.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom</text><text class="t" x="6347.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa</text><text class="t" x="6637.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,env=imbl</text><text class="t" x="6927.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa,env=imbl</text>
-<text class="t" x="102.0" y="38.0" text-anchor="end" font-family="monospace">rep/closures</text><g><title>std · rep/closures: 25.3 µs ± 1.80 µs (the baseline)</title><rect class="c0" x="113.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="38.0" text-anchor="middle" font-style="italic">25.3 µs</text></g><g><title>reader=logos,env=rustc-hash · rep/closures: 20.4 µs ± 1.81 µs, 0.81× the time of std</title><rect class="c0" x="403.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="38.0" text-anchor="middle">0.81×</text></g><g><title>env=rustc-hash · rep/closures: 20.4 µs ± 1.09 µs, 0.81× the time of std</title><rect class="c0" x="693.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="38.0" text-anchor="middle">0.81×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · rep/closures: 20.7 µs ± 1.48 µs, 0.82× the time of std</title><rect class="c0" x="983.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="38.0" text-anchor="middle">0.82×</text></g><g><title>printer=itoa,env=rustc-hash · rep/closures: 21.7 µs ± 2.22 µs, 0.86× the time of std</title><rect class="c0" x="1273.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="38.0" text-anchor="middle">0.86×</text></g><g><title>reader=logos,env=smallvec · rep/closures: 20.7 µs ± 1.46 µs, 0.82× the time of std</title><rect class="c0" x="1563.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="38.0" text-anchor="middle">0.82×</text></g><g><title>env=smallvec · rep/closures: 20.9 µs ± 1.56 µs, 0.83× the time of std</title><rect class="c0" x="1853.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="38.0" text-anchor="middle">0.83×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · rep/closures: 21.1 µs ± 1.36 µs, 0.84× the time of std</title><rect class="c0" x="2143.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="38.0" text-anchor="middle">0.84×</text></g><g><title>printer=itoa,env=smallvec · rep/closures: 21.0 µs ± 996 ns, 0.83× the time of std</title><rect class="c0" x="2433.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="38.0" text-anchor="middle">0.83×</text></g><g><title>reader=logos · rep/closures: 26.4 µs ± 3.13 µs, 1.0× the time of std</title><rect class="c0" x="2723.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa · rep/closures: 25.6 µs ± 2.60 µs, 1.0× the time of std</title><rect class="c0" x="3013.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>printer=itoa · rep/closures: 26.0 µs ± 3.27 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · rep/closures: 28.9 µs ± 1.40 µs, 1.1× the time of std</title><rect class="c0" x="3593.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="38.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · rep/closures: 29.4 µs ± 2.19 µs, 1.2× the time of std</title><rect class="c0" x="3883.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,env=imbl · rep/closures: 30.3 µs ± 3.46 µs, 1.2× the time of std</title><rect class="c0" x="4173.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,printer=itoa,env=imbl · rep/closures: 29.9 µs ± 2.06 µs, 1.2× the time of std</title><rect class="c0" x="4463.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>printer=itoa,env=imbl · rep/closures: 30.1 µs ± 1.70 µs, 1.2× the time of std</title><rect class="c0" x="4753.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>env=imbl · rep/closures: 30.5 µs ± 1.37 µs, 1.2× the time of std</title><rect class="c0" x="5043.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · rep/closures: 29.5 µs ± 1.50 µs, 1.2× the time of std</title><rect class="c0" x="5333.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,env=smallvec · rep/closures: 29.5 µs ± 1.83 µs, 1.2× the time of std</title><rect class="c0" x="5623.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom · rep/closures: 34.9 µs ± 4.35 µs, 1.4× the time of std</title><rect class="s1" x="5913.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="38.0" text-anchor="middle">1.4×</text></g><g><title>reader=nom,printer=itoa · rep/closures: 33.7 µs ± 1.02 µs, 1.3× the time of std</title><rect class="s1" x="6203.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="38.0" text-anchor="middle">1.3×</text></g><g><title>reader=nom,env=imbl · rep/closures: 38.6 µs ± 2.35 µs, 1.5× the time of std</title><rect class="s1" x="6493.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="38.0" text-anchor="middle">1.5×</text></g><g><title>reader=nom,printer=itoa,env=imbl · rep/closures: 38.3 µs ± 1.79 µs, 1.5× the time of std</title><rect class="s1" x="6783.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="38.0" text-anchor="middle">1.5×</text></g>
-<text class="t" x="102.0" y="62.0" text-anchor="end" font-family="monospace">rep/fib</text><g><title>std · rep/fib: 219 µs ± 21.5 µs (the baseline)</title><rect class="c0" x="113.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="62.0" text-anchor="middle" font-style="italic">219 µs</text></g><g><title>reader=logos,env=rustc-hash · rep/fib: 187 µs ± 12.8 µs, 0.85× the time of std</title><rect class="c0" x="403.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="62.0" text-anchor="middle">0.85×</text></g><g><title>env=rustc-hash · rep/fib: 183 µs ± 11.9 µs, 0.84× the time of std</title><rect class="c0" x="693.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="62.0" text-anchor="middle">0.84×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · rep/fib: 197 µs ± 16.6 µs, 0.90× the time of std</title><rect class="c0" x="983.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="62.0" text-anchor="middle">0.90×</text></g><g><title>printer=itoa,env=rustc-hash · rep/fib: 185 µs ± 9.30 µs, 0.84× the time of std</title><rect class="c0" x="1273.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="62.0" text-anchor="middle">0.84×</text></g><g><title>reader=logos,env=smallvec · rep/fib: 203 µs ± 11.2 µs, 0.92× the time of std</title><rect class="c0" x="1563.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="62.0" text-anchor="middle">0.92×</text></g><g><title>env=smallvec · rep/fib: 207 µs ± 16.0 µs, 0.94× the time of std</title><rect class="c0" x="1853.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="62.0" text-anchor="middle">0.94×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · rep/fib: 213 µs ± 26.8 µs, 0.97× the time of std</title><rect class="c0" x="2143.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="62.0" text-anchor="middle">0.97×</text></g><g><title>printer=itoa,env=smallvec · rep/fib: 211 µs ± 12.7 µs, 0.96× the time of std</title><rect class="c0" x="2433.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="62.0" text-anchor="middle">0.96×</text></g><g><title>reader=logos · rep/fib: 221 µs ± 13.5 µs, 1.0× the time of std</title><rect class="c0" x="2723.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa · rep/fib: 221 µs ± 16.5 µs, 1.0× the time of std</title><rect class="c0" x="3013.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>printer=itoa · rep/fib: 220 µs ± 10.3 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · rep/fib: 195 µs ± 18.2 µs, 0.89× the time of std</title><rect class="c0" x="3593.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="62.0" text-anchor="middle">0.89×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · rep/fib: 191 µs ± 13.8 µs, 0.87× the time of std</title><rect class="c0" x="3883.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="62.0" text-anchor="middle">0.87×</text></g><g><title>reader=logos,env=imbl · rep/fib: 264 µs ± 12.0 µs, 1.2× the time of std</title><rect class="c0" x="4173.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,printer=itoa,env=imbl · rep/fib: 272 µs ± 20.9 µs, 1.2× the time of std</title><rect class="c0" x="4463.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>printer=itoa,env=imbl · rep/fib: 273 µs ± 22.7 µs, 1.2× the time of std</title><rect class="c0" x="4753.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>env=imbl · rep/fib: 261 µs ± 8.29 µs, 1.2× the time of std</title><rect class="c0" x="5043.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · rep/fib: 205 µs ± 6.71 µs, 0.93× the time of std</title><rect class="c0" x="5333.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="62.0" text-anchor="middle">0.93×</text></g><g><title>reader=nom,env=smallvec · rep/fib: 214 µs ± 14.7 µs, 0.97× the time of std</title><rect class="c0" x="5623.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="62.0" text-anchor="middle">0.97×</text></g><g><title>reader=nom · rep/fib: 226 µs ± 15.2 µs, 1.0× the time of std</title><rect class="c0" x="5913.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,printer=itoa · rep/fib: 241 µs ± 35.0 µs, 1.1× the time of std</title><rect class="c0" x="6203.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="62.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,env=imbl · rep/fib: 269 µs ± 22.1 µs, 1.2× the time of std</title><rect class="c0" x="6493.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=imbl · rep/fib: 279 µs ± 22.2 µs, 1.3× the time of std</title><rect class="s1" x="6783.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="62.0" text-anchor="middle">1.3×</text></g>
-<text class="t" x="102.0" y="86.0" text-anchor="end" font-family="monospace">rep/sum-to</text><g><title>std · rep/sum-to: 566 µs ± 50.7 µs (the baseline)</title><rect class="c0" x="113.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="86.0" text-anchor="middle" font-style="italic">566 µs</text></g><g><title>reader=logos,env=rustc-hash · rep/sum-to: 439 µs ± 23.0 µs, 0.78× the time of std</title><rect class="f1" x="403.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="86.0" text-anchor="middle">0.78×</text></g><g><title>env=rustc-hash · rep/sum-to: 458 µs ± 43.0 µs, 0.81× the time of std</title><rect class="c0" x="693.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="86.0" text-anchor="middle">0.81×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · rep/sum-to: 455 µs ± 34.8 µs, 0.80× the time of std</title><rect class="c0" x="983.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="86.0" text-anchor="middle">0.80×</text></g><g><title>printer=itoa,env=rustc-hash · rep/sum-to: 458 µs ± 50.0 µs, 0.81× the time of std</title><rect class="c0" x="1273.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="86.0" text-anchor="middle">0.81×</text></g><g><title>reader=logos,env=smallvec · rep/sum-to: 537 µs ± 51.3 µs, 0.95× the time of std</title><rect class="c0" x="1563.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="86.0" text-anchor="middle">0.95×</text></g><g><title>env=smallvec · rep/sum-to: 517 µs ± 15.7 µs, 0.91× the time of std</title><rect class="c0" x="1853.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="86.0" text-anchor="middle">0.91×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · rep/sum-to: 529 µs ± 43.6 µs, 0.94× the time of std</title><rect class="c0" x="2143.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="86.0" text-anchor="middle">0.94×</text></g><g><title>printer=itoa,env=smallvec · rep/sum-to: 529 µs ± 39.4 µs, 0.93× the time of std</title><rect class="c0" x="2433.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="86.0" text-anchor="middle">0.93×</text></g><g><title>reader=logos · rep/sum-to: 562 µs ± 36.7 µs, 0.99× the time of std</title><rect class="c0" x="2723.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="86.0" text-anchor="middle">0.99×</text></g><g><title>reader=logos,printer=itoa · rep/sum-to: 597 µs ± 60.1 µs, 1.1× the time of std</title><rect class="c0" x="3013.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>printer=itoa · rep/sum-to: 583 µs ± 61.8 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="86.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · rep/sum-to: 459 µs ± 26.8 µs, 0.81× the time of std</title><rect class="c0" x="3593.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="86.0" text-anchor="middle">0.81×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · rep/sum-to: 481 µs ± 46.0 µs, 0.85× the time of std</title><rect class="c0" x="3883.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="86.0" text-anchor="middle">0.85×</text></g><g><title>reader=logos,env=imbl · rep/sum-to: 691 µs ± 49.0 µs, 1.2× the time of std</title><rect class="c0" x="4173.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,printer=itoa,env=imbl · rep/sum-to: 691 µs ± 45.8 µs, 1.2× the time of std</title><rect class="c0" x="4463.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>printer=itoa,env=imbl · rep/sum-to: 697 µs ± 62.4 µs, 1.2× the time of std</title><rect class="c0" x="4753.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>env=imbl · rep/sum-to: 716 µs ± 105 µs, 1.3× the time of std</title><rect class="s1" x="5043.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="86.0" text-anchor="middle">1.3×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · rep/sum-to: 529 µs ± 33.6 µs, 0.94× the time of std</title><rect class="c0" x="5333.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="86.0" text-anchor="middle">0.94×</text></g><g><title>reader=nom,env=smallvec · rep/sum-to: 523 µs ± 38.6 µs, 0.92× the time of std</title><rect class="c0" x="5623.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="86.0" text-anchor="middle">0.92×</text></g><g><title>reader=nom · rep/sum-to: 610 µs ± 68.4 µs, 1.1× the time of std</title><rect class="c0" x="5913.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,printer=itoa · rep/sum-to: 598 µs ± 50.0 µs, 1.1× the time of std</title><rect class="c0" x="6203.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,env=imbl · rep/sum-to: 685 µs ± 55.5 µs, 1.2× the time of std</title><rect class="c0" x="6493.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=imbl · rep/sum-to: 688 µs ± 57.1 µs, 1.2× the time of std</title><rect class="c0" x="6783.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="86.0" text-anchor="middle">1.2×</text></g>
-<text class="t" x="102.0" y="110.0" text-anchor="end" font-family="monospace">repl-session</text><g><title>std · repl-session: 54.8 µs ± 2.97 µs (the baseline)</title><rect class="c0" x="113.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="110.0" text-anchor="middle" font-style="italic">54.8 µs</text></g><g><title>reader=logos,env=rustc-hash · repl-session: 49.8 µs ± 4.92 µs, 0.91× the time of std</title><rect class="c0" x="403.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="110.0" text-anchor="middle">0.91×</text></g><g><title>env=rustc-hash · repl-session: 54.7 µs ± 3.91 µs, 1.0× the time of std</title><rect class="c0" x="693.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · repl-session: 50.7 µs ± 3.83 µs, 0.93× the time of std</title><rect class="c0" x="983.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="110.0" text-anchor="middle">0.93×</text></g><g><title>printer=itoa,env=rustc-hash · repl-session: 53.1 µs ± 1.58 µs, 0.97× the time of std</title><rect class="c0" x="1273.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="110.0" text-anchor="middle">0.97×</text></g><g><title>reader=logos,env=smallvec · repl-session: 54.3 µs ± 9.11 µs, 0.99× the time of std</title><rect class="c0" x="1563.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="110.0" text-anchor="middle">0.99×</text></g><g><title>env=smallvec · repl-session: 55.7 µs ± 3.60 µs, 1.0× the time of std</title><rect class="c0" x="1853.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · repl-session: 53.8 µs ± 6.58 µs, 0.98× the time of std</title><rect class="c0" x="2143.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="110.0" text-anchor="middle">0.98×</text></g><g><title>printer=itoa,env=smallvec · repl-session: 56.3 µs ± 4.31 µs, 1.0× the time of std</title><rect class="c0" x="2433.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos · repl-session: 52.0 µs ± 2.72 µs, 0.95× the time of std</title><rect class="c0" x="2723.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="110.0" text-anchor="middle">0.95×</text></g><g><title>reader=logos,printer=itoa · repl-session: 53.8 µs ± 5.01 µs, 0.98× the time of std</title><rect class="c0" x="3013.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="110.0" text-anchor="middle">0.98×</text></g><g><title>printer=itoa · repl-session: 54.9 µs ± 2.72 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · repl-session: 110 µs ± 4.58 µs, 2.0× the time of std</title><rect class="s2" x="3593.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="110.0" text-anchor="middle">2.0×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · repl-session: 114 µs ± 7.31 µs, 2.1× the time of std</title><rect class="s2" x="3883.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=logos,env=imbl · repl-session: 57.9 µs ± 4.86 µs, 1.1× the time of std</title><rect class="c0" x="4173.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>reader=logos,printer=itoa,env=imbl · repl-session: 57.2 µs ± 3.65 µs, 1.0× the time of std</title><rect class="c0" x="4463.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>printer=itoa,env=imbl · repl-session: 60.8 µs ± 4.52 µs, 1.1× the time of std</title><rect class="c0" x="4753.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>env=imbl · repl-session: 62.2 µs ± 5.56 µs, 1.1× the time of std</title><rect class="c0" x="5043.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · repl-session: 113 µs ± 2.76 µs, 2.1× the time of std</title><rect class="s2" x="5333.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,env=smallvec · repl-session: 112 µs ± 6.04 µs, 2.0× the time of std</title><rect class="s2" x="5623.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="110.0" text-anchor="middle">2.0×</text></g><g><title>reader=nom · repl-session: 113 µs ± 3.75 µs, 2.1× the time of std</title><rect class="s2" x="5913.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,printer=itoa · repl-session: 117 µs ± 9.37 µs, 2.1× the time of std</title><rect class="s2" x="6203.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,env=imbl · repl-session: 117 µs ± 5.89 µs, 2.1× the time of std</title><rect class="s2" x="6493.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,printer=itoa,env=imbl · repl-session: 121 µs ± 7.58 µs, 2.2× the time of std</title><rect class="s2" x="6783.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="110.0" text-anchor="middle">2.2×</text></g>
-<rect class="f4" x="5.0" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="396.4" y="157.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="789.9" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="1181.3" y="157.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="1574.8" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="1966.2" y="157.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="2359.7" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="2751.1" y="157.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="3144.6" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="3536.0" y="157.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="3929.4" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="4320.9" y="157.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="4714.3" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="5105.8" y="157.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="5499.2" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="5890.7" y="157.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="6284.1" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="6675.6" y="157.0" text-anchor="middle" font-size="11">&gt;8×</text>
-</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+From run [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) on `vm`.
 
 | stack | ratio | predicted | interaction |
 |---|---:|---:|---|
-| `reader=logos,env=rustc-hash` | 0.835× | 0.857× | 0.974× (noise) |
-| `env=rustc-hash` | 0.859× | - |  |
-| `reader=logos,printer=itoa,env=rustc-hash` | 0.860× | 0.871× | 0.986× (noise) |
-| `printer=itoa,env=rustc-hash` | 0.869× | 0.873× | 0.995× (noise) |
-| `reader=logos,env=smallvec` | 0.918× | 0.921× | 0.997× (noise) |
-| `env=smallvec` | 0.923× | - |  |
-| `reader=logos,printer=itoa,env=smallvec` | 0.929× | 0.936× | 0.992× (noise) |
-| `printer=itoa,env=smallvec` | 0.936× | 0.938× | 0.998× (noise) |
-| `reader=logos` | 0.998× | - |  |
+| `reader=logos,env=fnv` | 0.823× | 0.827× | 0.995× (noise) |
+| `reader=logos,env=rustc-hash` | 0.823× | 0.831× | 0.990× (noise) |
+| `reader=logos,env=foldhash` | 0.827× | 0.839× | 0.985× (noise) |
+| `reader=logos,env=rapidhash` | 0.828× | 0.833× | 0.994× (noise) |
+| `reader=parts,env=rustc-hash` | 0.834× | 0.839× | 0.994× (noise) |
+| `reader=logos,env=hashbrown` | 0.840× | 0.843× | 0.996× (noise) |
+| `reader=parts,env=fnv` | 0.844× | 0.834× | 1.012× (noise) |
+| `reader=stacker,env=fnv` | 0.845× | 0.844× | 1.001× (noise) |
+| `reader=parts,env=foldhash` | 0.845× | 0.847× | 0.998× (noise) |
+| `env=fnv` | 0.847× | - |  |
+| `reader=parts,env=rapidhash` | 0.848× | 0.841× | 1.009× (noise) |
+| `reader=stacker,env=rustc-hash` | 0.849× | 0.849× | 1.000× (noise) |
+| `env=rustc-hash` | 0.852× | - |  |
+| `reader=parts,env=hashbrown` | 0.852× | 0.851× | 1.001× (noise) |
+| `reader=stacker,env=rapidhash` | 0.853× | 0.850× | 1.003× (noise) |
+| `env=rapidhash` | 0.854× | - |  |
+| `reader=stacker,env=foldhash` | 0.855× | 0.857× | 0.997× (noise) |
+| `env=foldhash` | 0.860× | - |  |
+| `env=hashbrown` | 0.864× | - |  |
+| `reader=logos,env=ahash` | 0.865× | 0.883× | 0.980× (noise) |
+| `reader=stacker,env=hashbrown` | 0.866× | 0.861× | 1.006× (noise) |
+| `reader=logos,env=smallvec` | 0.886× | 0.891× | 0.994× (noise) |
+| `reader=parts,env=ahash` | 0.889× | 0.891× | 0.998× (noise) |
+| `reader=peg,env=rustc-hash` | 0.894× | 0.889× | 1.006× (noise) |
+| `reader=stacker,env=ahash` | 0.900× | 0.901× | 0.999× (noise) |
+| `reader=peg,env=rapidhash` | 0.901× | 0.891× | 1.011× (noise) |
+| `env=ahash` | 0.904× | - |  |
+| `reader=peg,env=foldhash` | 0.908× | 0.898× | 1.011× (noise) |
+| `reader=peg,env=fnv` | 0.910× | 0.884× | 1.029× (noise) |
+| `reader=parts,env=smallvec` | 0.910× | 0.899× | 1.013× (noise) |
+| `reader=stacker,env=smallvec` | 0.911× | 0.910× | 1.002× (noise) |
+| `env=smallvec` | 0.913× | - |  |
+| `reader=peg,env=hashbrown` | 0.917× | 0.902× | 1.017× (noise) |
+| `reader=winnow,env=rustc-hash` | 0.931× | 0.917× | 1.016× (noise) |
+| `reader=winnow,env=rapidhash` | 0.937× | 0.919× | 1.019× (noise) |
+| `reader=winnow,env=fnv` | 0.937× | 0.912× | 1.027× (noise) |
+| `reader=winnow,env=foldhash` | 0.937× | 0.926× | 1.012× (noise) |
+| `reader=peg,env=ahash` | 0.941× | 0.944× | 0.996× (noise) |
+| `reader=winnow,env=hashbrown` | 0.947× | 0.930× | 1.018× (noise) |
+| `reader=peg,env=smallvec` | 0.971× | 0.953× | 1.019× (noise) |
+| `reader=winnow,env=ahash` | 0.976× | 0.974× | 1.002× (noise) |
+| `reader=logos` | 0.976× | - |  |
+| `reader=parts` | 0.985× | - |  |
+| `printer=ufmt` | 0.993× | - |  |
+| `printer=parts` | 0.995× | - |  |
+| `printer=lexical` | 0.995× | - |  |
+| `printer=itoa` | 0.996× | - |  |
+| `reader=stacker` | 0.996× | - |  |
 | `std` | 1.000× | - |  |
-| `reader=logos,printer=itoa` | 1.014× | 1.014× | 0.999× (noise) |
-| `printer=itoa` | 1.016× | - |  |
-| `reader=nom,env=rustc-hash` | 1.133× | 1.144× | 0.990× (noise) |
-| `reader=nom,printer=itoa,env=rustc-hash` | 1.158× | 1.163× | 0.995× (noise) |
-| `reader=logos,env=imbl` | 1.169× | 1.196× | 0.977× (noise) |
-| `reader=logos,printer=itoa,env=imbl` | 1.170× | 1.216× | 0.962× (noise) |
-| `printer=itoa,env=imbl` | 1.194× | 1.218× | 0.980× (noise) |
-| `env=imbl` | 1.198× | - |  |
-| `reader=nom,printer=itoa,env=smallvec` | 1.205× | 1.250× | 0.965× (noise) |
-| `reader=nom,env=smallvec` | 1.210× | 1.229× | 0.984× (noise) |
-| `reader=nom` | 1.332× | - |  |
-| `reader=nom,printer=itoa` | 1.349× | 1.354× | 0.996× (noise) |
-| `reader=nom,env=imbl` | 1.483× | 1.596× | 0.929× (better together) |
-| `reader=nom,printer=itoa,env=imbl` | 1.509× | 1.623× | 0.930× (better together) |
+| `reader=winnow,env=smallvec` | 1.006× | 0.983× | 1.023× (noise) |
+| `printer=memchr` | 1.014× | - |  |
+| `printer=pretty` | 1.041× | - |  |
+| `reader=peg` | 1.044× | - |  |
+| `reader=logos,env=indexmap` | 1.052× | 1.056× | 0.996× (noise) |
+| `reader=parts,env=indexmap` | 1.069× | 1.066× | 1.003× (noise) |
+| `reader=logos,env=slotmap` | 1.072× | 1.071× | 1.001× (noise) |
+| `reader=winnow` | 1.077× | - |  |
+| `reader=stacker,env=indexmap` | 1.082× | 1.078× | 1.003× (noise) |
+| `env=indexmap` | 1.082× | - |  |
+| `reader=parts,env=slotmap` | 1.084× | 1.081× | 1.003× (noise) |
+| `reader=logos,env=lasso` | 1.096× | 1.099× | 0.997× (noise) |
+| `reader=stacker,env=slotmap` | 1.097× | 1.094× | 1.003× (noise) |
+| `env=slotmap` | 1.098× | - |  |
+| `reader=parts,env=lasso` | 1.109× | 1.109× | 1.001× (noise) |
+| `reader=nom,env=fnv` | 1.112× | 1.091× | 1.019× (noise) |
+| `reader=logos,env=parts` | 1.117× | 1.120× | 0.997× (noise) |
+| `reader=stacker,env=lasso` | 1.120× | 1.122× | 0.998× (noise) |
+| `reader=nom,env=rapidhash` | 1.120× | 1.100× | 1.018× (noise) |
+| `reader=nom,env=rustc-hash` | 1.121× | 1.097× | 1.021× (noise) |
+| `reader=nom,env=foldhash` | 1.123× | 1.108× | 1.014× (noise) |
+| `env=lasso` | 1.126× | - |  |
+| `reader=logos,env=imbl` | 1.132× | 1.125× | 1.007× (noise) |
+| `reader=nom,env=hashbrown` | 1.133× | 1.113× | 1.018× (noise) |
+| `reader=peg,env=indexmap` | 1.135× | 1.130× | 1.004× (noise) |
+| `reader=parts,env=parts` | 1.144× | 1.130× | 1.012× (noise) |
+| `reader=stacker,env=parts` | 1.144× | 1.144× | 1.000× (noise) |
+| `env=parts` | 1.148× | - |  |
+| `env=imbl` | 1.152× | - |  |
+| `reader=stacker,env=imbl` | 1.153× | 1.148× | 1.004× (noise) |
+| `reader=peg,env=slotmap` | 1.159× | 1.146× | 1.012× (noise) |
+| `reader=logos,env=rpds` | 1.167× | 1.160× | 1.006× (noise) |
+| `reader=winnow,env=indexmap` | 1.168× | 1.166× | 1.002× (noise) |
+| `reader=parts,env=imbl` | 1.173× | 1.135× | 1.034× (noise) |
+| `reader=peg,env=lasso` | 1.175× | 1.175× | 1.000× (noise) |
+| `reader=nom,env=ahash` | 1.181× | 1.165× | 1.014× (noise) |
+| `reader=stacker,env=rpds` | 1.185× | 1.184× | 1.001× (noise) |
+| `env=rpds` | 1.188× | - |  |
+| `reader=winnow,env=slotmap` | 1.189× | 1.182× | 1.006× (noise) |
+| `reader=nom,env=smallvec` | 1.191× | 1.176× | 1.012× (noise) |
+| `reader=parts,env=rpds` | 1.203× | 1.170× | 1.028× (noise) |
+| `reader=winnow,env=lasso` | 1.211× | 1.212× | 0.999× (noise) |
+| `reader=peg,env=parts` | 1.214× | 1.198× | 1.014× (noise) |
+| `reader=peg,env=imbl` | 1.217× | 1.203× | 1.012× (noise) |
+| `reader=winnow,env=parts` | 1.250× | 1.236× | 1.011× (noise) |
+| `reader=peg,env=rpds` | 1.253× | 1.240× | 1.010× (noise) |
+| `reader=winnow,env=imbl` | 1.254× | 1.241× | 1.010× (noise) |
+| `reader=regex,env=fnv` | 1.262× | 1.228× | 1.028× (noise) |
+| `reader=regex,env=rustc-hash` | 1.267× | 1.234× | 1.027× (noise) |
+| `reader=regex,env=rapidhash` | 1.271× | 1.237× | 1.028× (noise) |
+| `reader=regex,env=foldhash` | 1.283× | 1.247× | 1.029× (noise) |
+| `reader=regex,env=hashbrown` | 1.288× | 1.252× | 1.028× (noise) |
+| `reader=nom` | 1.288× | - |  |
+| `reader=winnow,env=rpds` | 1.291× | 1.280× | 1.009× (noise) |
+| `reader=regex,env=ahash` | 1.331× | 1.311× | 1.016× (noise) |
+| `reader=regex,env=smallvec` | 1.346× | 1.323× | 1.018× (noise) |
+| `reader=nom,env=indexmap` | 1.388× | 1.394× | 0.995× (noise) |
+| `reader=lalrpop,env=fnv` | 1.400× | 1.341× | 1.044× (noise) |
+| `reader=nom,env=slotmap` | 1.401× | 1.414× | 0.990× (noise) |
+| `reader=lalrpop,env=rustc-hash` | 1.410× | 1.348× | 1.046× (noise) |
+| `reader=lalrpop,env=rapidhash` | 1.413× | 1.351× | 1.046× (noise) |
+| `reader=lalrpop,env=foldhash` | 1.419× | 1.361× | 1.043× (noise) |
+| `reader=lalrpop,env=hashbrown` | 1.427× | 1.367× | 1.043× (noise) |
+| `reader=nom,env=lasso` | 1.432× | 1.450× | 0.987× (noise) |
+| `reader=regex` | 1.449× | - |  |
+| `reader=nom,env=imbl` | 1.455× | 1.484× | 0.980× (noise) |
+| `reader=nom,env=parts` | 1.456× | 1.479× | 0.985× (noise) |
+| `reader=lalrpop,env=ahash` | 1.467× | 1.431× | 1.025× (noise) |
+| `reader=lalrpop,env=smallvec` | 1.496× | 1.445× | 1.035× (noise) |
+| `reader=nom,env=rpds` | 1.504× | 1.531× | 0.983× (noise) |
+| `reader=regex,env=indexmap` | 1.556× | 1.569× | 0.992× (noise) |
+| `reader=regex,env=slotmap` | 1.569× | 1.591× | 0.986× (noise) |
+| `reader=combine,env=rapidhash` | 1.574× | 1.519× | 1.036× (noise) |
+| `reader=combine,env=rustc-hash` | 1.577× | 1.516× | 1.040× (noise) |
+| `reader=combine,env=fnv` | 1.578× | 1.508× | 1.046× (noise) |
+| `reader=lalrpop` | 1.582× | - |  |
+| `reader=combine,env=foldhash` | 1.582× | 1.531× | 1.034× (noise) |
+| `reader=combine,env=hashbrown` | 1.592× | 1.538× | 1.035× (noise) |
+| `reader=regex,env=lasso` | 1.605× | 1.631× | 0.984× (noise) |
+| `reader=combine,env=ahash` | 1.632× | 1.610× | 1.014× (noise) |
+| `reader=regex,env=parts` | 1.634× | 1.664× | 0.982× (noise) |
+| `reader=regex,env=imbl` | 1.636× | 1.670× | 0.979× (noise) |
+| `reader=combine,env=smallvec` | 1.675× | 1.625× | 1.031× (noise) |
+| `reader=regex,env=rpds` | 1.684× | 1.722× | 0.978× (noise) |
+| `reader=pest,env=rustc-hash` | 1.688× | 1.617× | 1.044× (noise) |
+| `reader=pest,env=rapidhash` | 1.690× | 1.621× | 1.043× (noise) |
+| `reader=pest,env=fnv` | 1.693× | 1.609× | 1.052× (worse together) |
+| `reader=pest,env=foldhash` | 1.696× | 1.633× | 1.038× (noise) |
+| `reader=lalrpop,env=indexmap` | 1.703× | 1.713× | 0.994× (noise) |
+| `reader=pest,env=hashbrown` | 1.710× | 1.641× | 1.042× (noise) |
+| `reader=lalrpop,env=slotmap` | 1.723× | 1.737× | 0.992× (noise) |
+| `reader=pest,env=ahash` | 1.753× | 1.717× | 1.021× (noise) |
+| `reader=lalrpop,env=lasso` | 1.763× | 1.781× | 0.989× (noise) |
+| `reader=combine` | 1.780× | - |  |
+| `reader=pest,env=smallvec` | 1.793× | 1.733× | 1.034× (noise) |
+| `reader=lalrpop,env=parts` | 1.794× | 1.817× | 0.988× (noise) |
+| `reader=lalrpop,env=imbl` | 1.819× | 1.823× | 0.997× (noise) |
+| `reader=lalrpop,env=rpds` | 1.861× | 1.880× | 0.989× (noise) |
+| `reader=pest` | 1.898× | - |  |
+| `reader=combine,env=indexmap` | 1.905× | 1.927× | 0.989× (noise) |
+| `reader=combine,env=slotmap` | 1.931× | 1.954× | 0.988× (noise) |
+| `reader=combine,env=lasso` | 1.958× | 2.004× | 0.977× (noise) |
+| `reader=combine,env=imbl` | 1.992× | 2.051× | 0.971× (noise) |
+| `reader=chumsky,env=rustc-hash` | 1.997× | 1.904× | 1.049× (noise) |
+| `reader=chumsky,env=fnv` | 2.000× | 1.893× | 1.056× (worse together) |
+| `reader=combine,env=parts` | 2.000× | 2.043× | 0.979× (noise) |
+| `reader=chumsky,env=rapidhash` | 2.005× | 1.908× | 1.051× (worse together) |
+| `reader=chumsky,env=foldhash` | 2.007× | 1.922× | 1.044× (noise) |
+| `reader=chumsky,env=hashbrown` | 2.019× | 1.931× | 1.046× (noise) |
+| `reader=pest,env=indexmap` | 2.037× | 2.055× | 0.991× (noise) |
+| `reader=pest,env=slotmap` | 2.055× | 2.084× | 0.986× (noise) |
+| `reader=combine,env=rpds` | 2.065× | 2.115× | 0.976× (noise) |
+| `reader=pest,env=lasso` | 2.079× | 2.137× | 0.973× (noise) |
+| `reader=chumsky,env=ahash` | 2.093× | 2.021× | 1.035× (noise) |
+| `reader=chumsky,env=smallvec` | 2.106× | 2.040× | 1.032× (noise) |
+| `reader=pest,env=imbl` | 2.120× | 2.188× | 0.969× (noise) |
+| `reader=pest,env=parts` | 2.132× | 2.180× | 0.978× (noise) |
+| `reader=pest,env=rpds` | 2.199× | 2.256× | 0.975× (noise) |
+| `reader=chumsky` | 2.235× | - |  |
+| `reader=chumsky,env=slotmap` | 2.368× | 2.453× | 0.965× (noise) |
+| `reader=chumsky,env=indexmap` | 2.387× | 2.419× | 0.987× (noise) |
+| `reader=chumsky,env=lasso` | 2.429× | 2.516× | 0.965× (noise) |
+| `reader=chumsky,env=imbl` | 2.436× | 2.575× | 0.946× (better together) |
+| `reader=chumsky,env=parts` | 2.493× | 2.566× | 0.972× (noise) |
+| `reader=chumsky,env=rpds` | 2.539× | 2.656× | 0.956× (noise) |
 
 <details><summary>Every stack benchmark</summary>
 
 | stack | workload | mean | std dev |
 |---|---|---:|---:|
-| `reader=logos,env=rustc-hash` | `rep/closures` | 20.4 µs | 1.81 µs |
-| `reader=logos,env=rustc-hash` | `rep/fib` | 187 µs | 12.8 µs |
-| `reader=logos,env=rustc-hash` | `rep/sum-to` | 439 µs | 23.0 µs |
-| `reader=logos,env=rustc-hash` | `repl-session` | 49.8 µs | 4.92 µs |
-| `env=rustc-hash` | `rep/closures` | 20.4 µs | 1.09 µs |
-| `env=rustc-hash` | `rep/fib` | 183 µs | 11.9 µs |
-| `env=rustc-hash` | `rep/sum-to` | 458 µs | 43.0 µs |
-| `env=rustc-hash` | `repl-session` | 54.7 µs | 3.91 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `rep/closures` | 20.7 µs | 1.48 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `rep/fib` | 197 µs | 16.6 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `rep/sum-to` | 455 µs | 34.8 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `repl-session` | 50.7 µs | 3.83 µs |
-| `printer=itoa,env=rustc-hash` | `rep/closures` | 21.7 µs | 2.22 µs |
-| `printer=itoa,env=rustc-hash` | `rep/fib` | 185 µs | 9.30 µs |
-| `printer=itoa,env=rustc-hash` | `rep/sum-to` | 458 µs | 50.0 µs |
-| `printer=itoa,env=rustc-hash` | `repl-session` | 53.1 µs | 1.58 µs |
-| `reader=logos,env=smallvec` | `rep/closures` | 20.7 µs | 1.46 µs |
-| `reader=logos,env=smallvec` | `rep/fib` | 203 µs | 11.2 µs |
-| `reader=logos,env=smallvec` | `rep/sum-to` | 537 µs | 51.3 µs |
-| `reader=logos,env=smallvec` | `repl-session` | 54.3 µs | 9.11 µs |
-| `env=smallvec` | `rep/closures` | 20.9 µs | 1.56 µs |
-| `env=smallvec` | `rep/fib` | 207 µs | 16.0 µs |
-| `env=smallvec` | `rep/sum-to` | 517 µs | 15.7 µs |
-| `env=smallvec` | `repl-session` | 55.7 µs | 3.60 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `rep/closures` | 21.1 µs | 1.36 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `rep/fib` | 213 µs | 26.8 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `rep/sum-to` | 529 µs | 43.6 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `repl-session` | 53.8 µs | 6.58 µs |
-| `printer=itoa,env=smallvec` | `rep/closures` | 21.0 µs | 996 ns |
-| `printer=itoa,env=smallvec` | `rep/fib` | 211 µs | 12.7 µs |
-| `printer=itoa,env=smallvec` | `rep/sum-to` | 529 µs | 39.4 µs |
-| `printer=itoa,env=smallvec` | `repl-session` | 56.3 µs | 4.31 µs |
-| `reader=logos` | `rep/closures` | 26.4 µs | 3.13 µs |
-| `reader=logos` | `rep/fib` | 221 µs | 13.5 µs |
-| `reader=logos` | `rep/sum-to` | 562 µs | 36.7 µs |
-| `reader=logos` | `repl-session` | 52.0 µs | 2.72 µs |
-| `std` | `rep/closures` | 25.3 µs | 1.80 µs |
-| `std` | `rep/fib` | 219 µs | 21.5 µs |
-| `std` | `rep/sum-to` | 566 µs | 50.7 µs |
-| `std` | `repl-session` | 54.8 µs | 2.97 µs |
-| `reader=logos,printer=itoa` | `rep/closures` | 25.6 µs | 2.60 µs |
-| `reader=logos,printer=itoa` | `rep/fib` | 221 µs | 16.5 µs |
-| `reader=logos,printer=itoa` | `rep/sum-to` | 597 µs | 60.1 µs |
-| `reader=logos,printer=itoa` | `repl-session` | 53.8 µs | 5.01 µs |
-| `printer=itoa` | `rep/closures` | 26.0 µs | 3.27 µs |
-| `printer=itoa` | `rep/fib` | 220 µs | 10.3 µs |
-| `printer=itoa` | `rep/sum-to` | 583 µs | 61.8 µs |
-| `printer=itoa` | `repl-session` | 54.9 µs | 2.72 µs |
-| `reader=nom,env=rustc-hash` | `rep/closures` | 28.9 µs | 1.40 µs |
-| `reader=nom,env=rustc-hash` | `rep/fib` | 195 µs | 18.2 µs |
-| `reader=nom,env=rustc-hash` | `rep/sum-to` | 459 µs | 26.8 µs |
-| `reader=nom,env=rustc-hash` | `repl-session` | 110 µs | 4.58 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `rep/closures` | 29.4 µs | 2.19 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `rep/fib` | 191 µs | 13.8 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `rep/sum-to` | 481 µs | 46.0 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `repl-session` | 114 µs | 7.31 µs |
-| `reader=logos,env=imbl` | `rep/closures` | 30.3 µs | 3.46 µs |
-| `reader=logos,env=imbl` | `rep/fib` | 264 µs | 12.0 µs |
-| `reader=logos,env=imbl` | `rep/sum-to` | 691 µs | 49.0 µs |
-| `reader=logos,env=imbl` | `repl-session` | 57.9 µs | 4.86 µs |
-| `reader=logos,printer=itoa,env=imbl` | `rep/closures` | 29.9 µs | 2.06 µs |
-| `reader=logos,printer=itoa,env=imbl` | `rep/fib` | 272 µs | 20.9 µs |
-| `reader=logos,printer=itoa,env=imbl` | `rep/sum-to` | 691 µs | 45.8 µs |
-| `reader=logos,printer=itoa,env=imbl` | `repl-session` | 57.2 µs | 3.65 µs |
-| `printer=itoa,env=imbl` | `rep/closures` | 30.1 µs | 1.70 µs |
-| `printer=itoa,env=imbl` | `rep/fib` | 273 µs | 22.7 µs |
-| `printer=itoa,env=imbl` | `rep/sum-to` | 697 µs | 62.4 µs |
-| `printer=itoa,env=imbl` | `repl-session` | 60.8 µs | 4.52 µs |
-| `env=imbl` | `rep/closures` | 30.5 µs | 1.37 µs |
-| `env=imbl` | `rep/fib` | 261 µs | 8.29 µs |
-| `env=imbl` | `rep/sum-to` | 716 µs | 105 µs |
-| `env=imbl` | `repl-session` | 62.2 µs | 5.56 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `rep/closures` | 29.5 µs | 1.50 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `rep/fib` | 205 µs | 6.71 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `rep/sum-to` | 529 µs | 33.6 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `repl-session` | 113 µs | 2.76 µs |
-| `reader=nom,env=smallvec` | `rep/closures` | 29.5 µs | 1.83 µs |
-| `reader=nom,env=smallvec` | `rep/fib` | 214 µs | 14.7 µs |
-| `reader=nom,env=smallvec` | `rep/sum-to` | 523 µs | 38.6 µs |
-| `reader=nom,env=smallvec` | `repl-session` | 112 µs | 6.04 µs |
-| `reader=nom` | `rep/closures` | 34.9 µs | 4.35 µs |
-| `reader=nom` | `rep/fib` | 226 µs | 15.2 µs |
-| `reader=nom` | `rep/sum-to` | 610 µs | 68.4 µs |
-| `reader=nom` | `repl-session` | 113 µs | 3.75 µs |
-| `reader=nom,printer=itoa` | `rep/closures` | 33.7 µs | 1.02 µs |
-| `reader=nom,printer=itoa` | `rep/fib` | 241 µs | 35.0 µs |
-| `reader=nom,printer=itoa` | `rep/sum-to` | 598 µs | 50.0 µs |
-| `reader=nom,printer=itoa` | `repl-session` | 117 µs | 9.37 µs |
-| `reader=nom,env=imbl` | `rep/closures` | 38.6 µs | 2.35 µs |
-| `reader=nom,env=imbl` | `rep/fib` | 269 µs | 22.1 µs |
-| `reader=nom,env=imbl` | `rep/sum-to` | 685 µs | 55.5 µs |
-| `reader=nom,env=imbl` | `repl-session` | 117 µs | 5.89 µs |
-| `reader=nom,printer=itoa,env=imbl` | `rep/closures` | 38.3 µs | 1.79 µs |
-| `reader=nom,printer=itoa,env=imbl` | `rep/fib` | 279 µs | 22.2 µs |
-| `reader=nom,printer=itoa,env=imbl` | `rep/sum-to` | 688 µs | 57.1 µs |
-| `reader=nom,printer=itoa,env=imbl` | `repl-session` | 121 µs | 7.58 µs |
+| `reader=logos,env=fnv` | `rep/closures` | 16.2 µs | 146 ns |
+| `reader=logos,env=fnv` | `rep/fib` | 152 µs | 1.32 µs |
+| `reader=logos,env=fnv` | `rep/sum-to` | 389 µs | 2.57 µs |
+| `reader=logos,env=fnv` | `repl-session` | 41.1 µs | 412 ns |
+| `reader=logos,env=rustc-hash` | `rep/closures` | 16.5 µs | 157 ns |
+| `reader=logos,env=rustc-hash` | `rep/fib` | 156 µs | 1.95 µs |
+| `reader=logos,env=rustc-hash` | `rep/sum-to` | 377 µs | 4.30 µs |
+| `reader=logos,env=rustc-hash` | `repl-session` | 40.6 µs | 232 ns |
+| `reader=logos,env=foldhash` | `rep/closures` | 16.6 µs | 216 ns |
+| `reader=logos,env=foldhash` | `rep/fib` | 158 µs | 1.78 µs |
+| `reader=logos,env=foldhash` | `rep/sum-to` | 376 µs | 4.26 µs |
+| `reader=logos,env=foldhash` | `repl-session` | 40.7 µs | 265 ns |
+| `reader=logos,env=rapidhash` | `rep/closures` | 16.6 µs | 182 ns |
+| `reader=logos,env=rapidhash` | `rep/fib` | 157 µs | 2.33 µs |
+| `reader=logos,env=rapidhash` | `rep/sum-to` | 376 µs | 5.03 µs |
+| `reader=logos,env=rapidhash` | `repl-session` | 40.9 µs | 467 ns |
+| `reader=parts,env=rustc-hash` | `rep/closures` | 16.6 µs | 182 ns |
+| `reader=parts,env=rustc-hash` | `rep/fib` | 156 µs | 2.30 µs |
+| `reader=parts,env=rustc-hash` | `rep/sum-to` | 372 µs | 3.87 µs |
+| `reader=parts,env=rustc-hash` | `repl-session` | 43.0 µs | 209 ns |
+| `reader=logos,env=hashbrown` | `rep/closures` | 16.9 µs | 164 ns |
+| `reader=logos,env=hashbrown` | `rep/fib` | 159 µs | 1.79 µs |
+| `reader=logos,env=hashbrown` | `rep/sum-to` | 386 µs | 3.19 µs |
+| `reader=logos,env=hashbrown` | `repl-session` | 41.2 µs | 267 ns |
+| `reader=parts,env=fnv` | `rep/closures` | 16.7 µs | 155 ns |
+| `reader=parts,env=fnv` | `rep/fib` | 152 µs | 1.33 µs |
+| `reader=parts,env=fnv` | `rep/sum-to` | 394 µs | 3.06 µs |
+| `reader=parts,env=fnv` | `repl-session` | 43.3 µs | 395 ns |
+| `reader=stacker,env=fnv` | `rep/closures` | 16.6 µs | 153 ns |
+| `reader=stacker,env=fnv` | `rep/fib` | 153 µs | 1.25 µs |
+| `reader=stacker,env=fnv` | `rep/sum-to` | 392 µs | 2.58 µs |
+| `reader=stacker,env=fnv` | `repl-session` | 43.9 µs | 327 ns |
+| `reader=parts,env=foldhash` | `rep/closures` | 16.8 µs | 226 ns |
+| `reader=parts,env=foldhash` | `rep/fib` | 157 µs | 1.36 µs |
+| `reader=parts,env=foldhash` | `rep/sum-to` | 380 µs | 3.84 µs |
+| `reader=parts,env=foldhash` | `repl-session` | 43.4 µs | 322 ns |
+| `env=fnv` | `rep/closures` | 16.7 µs | 250 ns |
+| `env=fnv` | `rep/fib` | 153 µs | 1.85 µs |
+| `env=fnv` | `rep/sum-to` | 391 µs | 2.13 µs |
+| `env=fnv` | `repl-session` | 44.2 µs | 276 ns |
+| `reader=parts,env=rapidhash` | `rep/closures` | 16.7 µs | 170 ns |
+| `reader=parts,env=rapidhash` | `rep/fib` | 156 µs | 1.73 µs |
+| `reader=parts,env=rapidhash` | `rep/sum-to` | 394 µs | 5.17 µs |
+| `reader=parts,env=rapidhash` | `repl-session` | 43.0 µs | 222 ns |
+| `reader=stacker,env=rustc-hash` | `rep/closures` | 16.8 µs | 141 ns |
+| `reader=stacker,env=rustc-hash` | `rep/fib` | 156 µs | 2.02 µs |
+| `reader=stacker,env=rustc-hash` | `rep/sum-to` | 383 µs | 2.61 µs |
+| `reader=stacker,env=rustc-hash` | `repl-session` | 44.1 µs | 326 ns |
+| `env=rustc-hash` | `rep/closures` | 16.9 µs | 221 ns |
+| `env=rustc-hash` | `rep/fib` | 156 µs | 2.28 µs |
+| `env=rustc-hash` | `rep/sum-to` | 384 µs | 6.84 µs |
+| `env=rustc-hash` | `repl-session` | 44.3 µs | 240 ns |
+| `reader=parts,env=hashbrown` | `rep/closures` | 17.0 µs | 202 ns |
+| `reader=parts,env=hashbrown` | `rep/fib` | 159 µs | 1.77 µs |
+| `reader=parts,env=hashbrown` | `rep/sum-to` | 387 µs | 2.46 µs |
+| `reader=parts,env=hashbrown` | `repl-session` | 43.1 µs | 302 ns |
+| `reader=stacker,env=rapidhash` | `rep/closures` | 17.0 µs | 178 ns |
+| `reader=stacker,env=rapidhash` | `rep/fib` | 156 µs | 1.58 µs |
+| `reader=stacker,env=rapidhash` | `rep/sum-to` | 387 µs | 3.75 µs |
+| `reader=stacker,env=rapidhash` | `repl-session` | 43.9 µs | 283 ns |
+| `env=rapidhash` | `rep/closures` | 17.0 µs | 156 ns |
+| `env=rapidhash` | `rep/fib` | 156 µs | 1.74 µs |
+| `env=rapidhash` | `rep/sum-to` | 385 µs | 3.85 µs |
+| `env=rapidhash` | `repl-session` | 44.4 µs | 236 ns |
+| `reader=stacker,env=foldhash` | `rep/closures` | 17.0 µs | 185 ns |
+| `reader=stacker,env=foldhash` | `rep/fib` | 158 µs | 1.77 µs |
+| `reader=stacker,env=foldhash` | `rep/sum-to` | 385 µs | 2.65 µs |
+| `reader=stacker,env=foldhash` | `repl-session` | 44.0 µs | 326 ns |
+| `env=foldhash` | `rep/closures` | 17.2 µs | 218 ns |
+| `env=foldhash` | `rep/fib` | 158 µs | 2.30 µs |
+| `env=foldhash` | `rep/sum-to` | 387 µs | 4.96 µs |
+| `env=foldhash` | `repl-session` | 44.5 µs | 237 ns |
+| `env=hashbrown` | `rep/closures` | 17.3 µs | 151 ns |
+| `env=hashbrown` | `rep/fib` | 159 µs | 1.76 µs |
+| `env=hashbrown` | `rep/sum-to` | 396 µs | 5.17 µs |
+| `env=hashbrown` | `repl-session` | 43.9 µs | 328 ns |
+| `reader=logos,env=ahash` | `rep/closures` | 17.6 µs | 236 ns |
+| `reader=logos,env=ahash` | `rep/fib` | 164 µs | 2.19 µs |
+| `reader=logos,env=ahash` | `rep/sum-to` | 404 µs | 6.79 µs |
+| `reader=logos,env=ahash` | `repl-session` | 41.2 µs | 209 ns |
+| `reader=stacker,env=hashbrown` | `rep/closures` | 17.4 µs | 156 ns |
+| `reader=stacker,env=hashbrown` | `rep/fib` | 159 µs | 2.03 µs |
+| `reader=stacker,env=hashbrown` | `rep/sum-to` | 397 µs | 3.01 µs |
+| `reader=stacker,env=hashbrown` | `repl-session` | 43.9 µs | 363 ns |
+| `reader=logos,env=smallvec` | `rep/closures` | 16.7 µs | 213 ns |
+| `reader=logos,env=smallvec` | `rep/fib` | 172 µs | 1.11 µs |
+| `reader=logos,env=smallvec` | `rep/sum-to` | 436 µs | 2.88 µs |
+| `reader=logos,env=smallvec` | `repl-session` | 42.2 µs | 262 ns |
+| `reader=parts,env=ahash` | `rep/closures` | 17.9 µs | 156 ns |
+| `reader=parts,env=ahash` | `rep/fib` | 167 µs | 2.80 µs |
+| `reader=parts,env=ahash` | `rep/sum-to` | 415 µs | 4.61 µs |
+| `reader=parts,env=ahash` | `repl-session` | 43.1 µs | 473 ns |
+| `reader=peg,env=rustc-hash` | `rep/closures` | 17.8 µs | 156 ns |
+| `reader=peg,env=rustc-hash` | `rep/fib` | 157 µs | 1.98 µs |
+| `reader=peg,env=rustc-hash` | `rep/sum-to` | 377 µs | 3.51 µs |
+| `reader=peg,env=rustc-hash` | `repl-session` | 51.8 µs | 300 ns |
+| `reader=stacker,env=ahash` | `rep/closures` | 17.8 µs | 133 ns |
+| `reader=stacker,env=ahash` | `rep/fib` | 166 µs | 1.98 µs |
+| `reader=stacker,env=ahash` | `rep/sum-to` | 430 µs | 4.89 µs |
+| `reader=stacker,env=ahash` | `repl-session` | 44.1 µs | 312 ns |
+| `reader=peg,env=rapidhash` | `rep/closures` | 18.1 µs | 150 ns |
+| `reader=peg,env=rapidhash` | `rep/fib` | 157 µs | 1.79 µs |
+| `reader=peg,env=rapidhash` | `rep/sum-to` | 382 µs | 2.38 µs |
+| `reader=peg,env=rapidhash` | `repl-session` | 51.8 µs | 291 ns |
+| `env=ahash` | `rep/closures` | 17.9 µs | 248 ns |
+| `env=ahash` | `rep/fib` | 166 µs | 2.41 µs |
+| `env=ahash` | `rep/sum-to` | 430 µs | 4.97 µs |
+| `env=ahash` | `repl-session` | 44.7 µs | 327 ns |
+| `reader=peg,env=foldhash` | `rep/closures` | 18.2 µs | 185 ns |
+| `reader=peg,env=foldhash` | `rep/fib` | 159 µs | 1.88 µs |
+| `reader=peg,env=foldhash` | `rep/sum-to` | 386 µs | 9.18 µs |
+| `reader=peg,env=foldhash` | `repl-session` | 52.1 µs | 341 ns |
+| `reader=peg,env=fnv` | `rep/closures` | 18.0 µs | 172 ns |
+| `reader=peg,env=fnv` | `rep/fib` | 154 µs | 1.24 µs |
+| `reader=peg,env=fnv` | `rep/sum-to` | 406 µs | 4.22 µs |
+| `reader=peg,env=fnv` | `repl-session` | 51.9 µs | 472 ns |
+| `reader=parts,env=smallvec` | `rep/closures` | 17.1 µs | 230 ns |
+| `reader=parts,env=smallvec` | `rep/fib` | 173 µs | 970 ns |
+| `reader=parts,env=smallvec` | `rep/sum-to` | 447 µs | 2.95 µs |
+| `reader=parts,env=smallvec` | `repl-session` | 44.3 µs | 347 ns |
+| `reader=stacker,env=smallvec` | `rep/closures` | 17.3 µs | 190 ns |
+| `reader=stacker,env=smallvec` | `rep/fib` | 173 µs | 1.11 µs |
+| `reader=stacker,env=smallvec` | `rep/sum-to` | 439 µs | 3.32 µs |
+| `reader=stacker,env=smallvec` | `repl-session` | 45.1 µs | 329 ns |
+| `env=smallvec` | `rep/closures` | 17.3 µs | 213 ns |
+| `env=smallvec` | `rep/fib` | 172 µs | 918 ns |
+| `env=smallvec` | `rep/sum-to` | 438 µs | 6.89 µs |
+| `env=smallvec` | `repl-session` | 45.5 µs | 379 ns |
+| `reader=peg,env=hashbrown` | `rep/closures` | 18.4 µs | 247 ns |
+| `reader=peg,env=hashbrown` | `rep/fib` | 160 µs | 1.72 µs |
+| `reader=peg,env=hashbrown` | `rep/sum-to` | 395 µs | 2.71 µs |
+| `reader=peg,env=hashbrown` | `repl-session` | 52.0 µs | 426 ns |
+| `reader=winnow,env=rustc-hash` | `rep/closures` | 19.0 µs | 139 ns |
+| `reader=winnow,env=rustc-hash` | `rep/fib` | 157 µs | 1.79 µs |
+| `reader=winnow,env=rustc-hash` | `rep/sum-to` | 379 µs | 5.66 µs |
+| `reader=winnow,env=rustc-hash` | `repl-session` | 56.9 µs | 387 ns |
+| `reader=winnow,env=rapidhash` | `rep/closures` | 19.2 µs | 200 ns |
+| `reader=winnow,env=rapidhash` | `rep/fib` | 158 µs | 2.18 µs |
+| `reader=winnow,env=rapidhash` | `rep/sum-to` | 384 µs | 3.66 µs |
+| `reader=winnow,env=rapidhash` | `repl-session` | 56.8 µs | 362 ns |
+| `reader=winnow,env=fnv` | `rep/closures` | 18.8 µs | 139 ns |
+| `reader=winnow,env=fnv` | `rep/fib` | 155 µs | 2.06 µs |
+| `reader=winnow,env=fnv` | `rep/sum-to` | 397 µs | 3.63 µs |
+| `reader=winnow,env=fnv` | `repl-session` | 56.9 µs | 472 ns |
+| `reader=winnow,env=foldhash` | `rep/closures` | 19.0 µs | 176 ns |
+| `reader=winnow,env=foldhash` | `rep/fib` | 159 µs | 1.47 µs |
+| `reader=winnow,env=foldhash` | `rep/sum-to` | 384 µs | 2.48 µs |
+| `reader=winnow,env=foldhash` | `repl-session` | 57.0 µs | 525 ns |
+| `reader=peg,env=ahash` | `rep/closures` | 19.2 µs | 172 ns |
+| `reader=peg,env=ahash` | `rep/fib` | 165 µs | 1.86 µs |
+| `reader=peg,env=ahash` | `rep/sum-to` | 403 µs | 3.96 µs |
+| `reader=peg,env=ahash` | `repl-session` | 52.6 µs | 323 ns |
+| `reader=winnow,env=hashbrown` | `rep/closures` | 19.1 µs | 113 ns |
+| `reader=winnow,env=hashbrown` | `rep/fib` | 161 µs | 1.85 µs |
+| `reader=winnow,env=hashbrown` | `rep/sum-to` | 397 µs | 2.61 µs |
+| `reader=winnow,env=hashbrown` | `repl-session` | 56.6 µs | 386 ns |
+| `reader=peg,env=smallvec` | `rep/closures` | 18.5 µs | 161 ns |
+| `reader=peg,env=smallvec` | `rep/fib` | 173 µs | 1.24 µs |
+| `reader=peg,env=smallvec` | `rep/sum-to` | 448 µs | 5.55 µs |
+| `reader=peg,env=smallvec` | `repl-session` | 53.0 µs | 417 ns |
+| `reader=winnow,env=ahash` | `rep/closures` | 20.0 µs | 144 ns |
+| `reader=winnow,env=ahash` | `rep/fib` | 166 µs | 2.67 µs |
+| `reader=winnow,env=ahash` | `rep/sum-to` | 406 µs | 3.45 µs |
+| `reader=winnow,env=ahash` | `repl-session` | 57.7 µs | 260 ns |
+| `reader=logos` | `rep/closures` | 20.3 µs | 175 ns |
+| `reader=logos` | `rep/fib` | 185 µs | 1.33 µs |
+| `reader=logos` | `rep/sum-to` | 490 µs | 3.50 µs |
+| `reader=logos` | `repl-session` | 42.1 µs | 450 ns |
+| `reader=parts` | `rep/closures` | 20.9 µs | 211 ns |
+| `reader=parts` | `rep/fib` | 185 µs | 1.41 µs |
+| `reader=parts` | `rep/sum-to` | 473 µs | 4.57 µs |
+| `reader=parts` | `repl-session` | 44.0 µs | 296 ns |
+| `printer=ufmt` | `rep/closures` | 20.8 µs | 165 ns |
+| `printer=ufmt` | `rep/fib` | 189 µs | 1.40 µs |
+| `printer=ufmt` | `rep/sum-to` | 467 µs | 3.35 µs |
+| `printer=ufmt` | `repl-session` | 45.4 µs | 219 ns |
+| `printer=parts` | `rep/closures` | 20.8 µs | 281 ns |
+| `printer=parts` | `rep/fib` | 189 µs | 1.83 µs |
+| `printer=parts` | `rep/sum-to` | 467 µs | 3.22 µs |
+| `printer=parts` | `repl-session` | 45.6 µs | 453 ns |
+| `printer=lexical` | `rep/closures` | 20.8 µs | 152 ns |
+| `printer=lexical` | `rep/fib` | 189 µs | 1.63 µs |
+| `printer=lexical` | `rep/sum-to` | 471 µs | 2.66 µs |
+| `printer=lexical` | `repl-session` | 45.5 µs | 244 ns |
+| `printer=itoa` | `rep/closures` | 20.8 µs | 397 ns |
+| `printer=itoa` | `rep/fib` | 189 µs | 1.52 µs |
+| `printer=itoa` | `rep/sum-to` | 470 µs | 4.26 µs |
+| `printer=itoa` | `repl-session` | 45.5 µs | 225 ns |
+| `reader=stacker` | `rep/closures` | 20.7 µs | 205 ns |
+| `reader=stacker` | `rep/fib` | 185 µs | 1.67 µs |
+| `reader=stacker` | `rep/sum-to` | 488 µs | 2.74 µs |
+| `reader=stacker` | `repl-session` | 45.2 µs | 228 ns |
+| `std` | `rep/closures` | 20.6 µs | 182 ns |
+| `std` | `rep/fib` | 185 µs | 3.15 µs |
+| `std` | `rep/sum-to` | 489 µs | 3.79 µs |
+| `std` | `repl-session` | 45.7 µs | 295 ns |
+| `reader=winnow,env=smallvec` | `rep/closures` | 19.3 µs | 259 ns |
+| `reader=winnow,env=smallvec` | `rep/fib` | 174 µs | 1.15 µs |
+| `reader=winnow,env=smallvec` | `rep/sum-to` | 448 µs | 2.92 µs |
+| `reader=winnow,env=smallvec` | `repl-session` | 58.3 µs | 258 ns |
+| `printer=memchr` | `rep/closures` | 21.3 µs | 171 ns |
+| `printer=memchr` | `rep/fib` | 185 µs | 1.50 µs |
+| `printer=memchr` | `rep/sum-to` | 504 µs | 5.20 µs |
+| `printer=memchr` | `repl-session` | 45.7 µs | 350 ns |
+| `printer=pretty` | `rep/closures` | 20.9 µs | 260 ns |
+| `printer=pretty` | `rep/fib` | 185 µs | 1.38 µs |
+| `printer=pretty` | `rep/sum-to` | 476 µs | 3.17 µs |
+| `printer=pretty` | `repl-session` | 54.7 µs | 396 ns |
+| `reader=peg` | `rep/closures` | 21.9 µs | 200 ns |
+| `reader=peg` | `rep/fib` | 186 µs | 2.18 µs |
+| `reader=peg` | `rep/sum-to` | 466 µs | 3.72 µs |
+| `reader=peg` | `repl-session` | 53.5 µs | 222 ns |
+| `reader=logos,env=indexmap` | `rep/closures` | 20.6 µs | 171 ns |
+| `reader=logos,env=indexmap` | `rep/fib` | 198 µs | 1.42 µs |
+| `reader=logos,env=indexmap` | `rep/sum-to` | 577 µs | 3.37 µs |
+| `reader=logos,env=indexmap` | `repl-session` | 44.6 µs | 242 ns |
+| `reader=parts,env=indexmap` | `rep/closures` | 20.9 µs | 186 ns |
+| `reader=parts,env=indexmap` | `rep/fib` | 198 µs | 1.82 µs |
+| `reader=parts,env=indexmap` | `rep/sum-to` | 590 µs | 4.22 µs |
+| `reader=parts,env=indexmap` | `repl-session` | 45.7 µs | 386 ns |
+| `reader=logos,env=slotmap` | `rep/closures` | 23.1 µs | 309 ns |
+| `reader=logos,env=slotmap` | `rep/fib` | 209 µs | 2.80 µs |
+| `reader=logos,env=slotmap` | `rep/sum-to` | 545 µs | 5.59 µs |
+| `reader=logos,env=slotmap` | `repl-session` | 43.1 µs | 509 ns |
+| `reader=winnow` | `rep/closures` | 22.8 µs | 272 ns |
+| `reader=winnow` | `rep/fib` | 186 µs | 1.85 µs |
+| `reader=winnow` | `rep/sum-to` | 465 µs | 2.51 µs |
+| `reader=winnow` | `repl-session` | 58.5 µs | 367 ns |
+| `reader=stacker,env=indexmap` | `rep/closures` | 20.9 µs | 123 ns |
+| `reader=stacker,env=indexmap` | `rep/fib` | 199 µs | 1.27 µs |
+| `reader=stacker,env=indexmap` | `rep/sum-to` | 596 µs | 4.45 µs |
+| `reader=stacker,env=indexmap` | `repl-session` | 47.1 µs | 333 ns |
+| `env=indexmap` | `rep/closures` | 21.0 µs | 168 ns |
+| `env=indexmap` | `rep/fib` | 199 µs | 1.67 µs |
+| `env=indexmap` | `rep/sum-to` | 595 µs | 3.79 µs |
+| `env=indexmap` | `repl-session` | 47.4 µs | 242 ns |
+| `reader=parts,env=slotmap` | `rep/closures` | 23.4 µs | 180 ns |
+| `reader=parts,env=slotmap` | `rep/fib` | 209 µs | 2.62 µs |
+| `reader=parts,env=slotmap` | `rep/sum-to` | 537 µs | 6.53 µs |
+| `reader=parts,env=slotmap` | `repl-session` | 45.0 µs | 380 ns |
+| `reader=logos,env=lasso` | `rep/closures` | 23.4 µs | 416 ns |
+| `reader=logos,env=lasso` | `rep/fib` | 216 µs | 2.25 µs |
+| `reader=logos,env=lasso` | `rep/sum-to` | 555 µs | 4.12 µs |
+| `reader=logos,env=lasso` | `repl-session` | 44.0 µs | 328 ns |
+| `reader=stacker,env=slotmap` | `rep/closures` | 23.5 µs | 217 ns |
+| `reader=stacker,env=slotmap` | `rep/fib` | 209 µs | 2.25 µs |
+| `reader=stacker,env=slotmap` | `rep/sum-to` | 539 µs | 6.12 µs |
+| `reader=stacker,env=slotmap` | `repl-session` | 46.9 µs | 245 ns |
+| `env=slotmap` | `rep/closures` | 23.5 µs | 340 ns |
+| `env=slotmap` | `rep/fib` | 209 µs | 3.16 µs |
+| `env=slotmap` | `rep/sum-to` | 537 µs | 7.47 µs |
+| `env=slotmap` | `repl-session` | 47.2 µs | 240 ns |
+| `reader=parts,env=lasso` | `rep/closures` | 23.9 µs | 216 ns |
+| `reader=parts,env=lasso` | `rep/fib` | 216 µs | 2.07 µs |
+| `reader=parts,env=lasso` | `rep/sum-to` | 556 µs | 4.53 µs |
+| `reader=parts,env=lasso` | `repl-session` | 45.2 µs | 273 ns |
+| `reader=nom,env=fnv` | `rep/closures` | 23.4 µs | 201 ns |
+| `reader=nom,env=fnv` | `rep/fib` | 157 µs | 1.61 µs |
+| `reader=nom,env=fnv` | `rep/sum-to` | 396 µs | 2.72 µs |
+| `reader=nom,env=fnv` | `repl-session` | 90.0 µs | 330 ns |
+| `reader=logos,env=parts` | `rep/closures` | 23.7 µs | 160 ns |
+| `reader=logos,env=parts` | `rep/fib` | 223 µs | 1.41 µs |
+| `reader=logos,env=parts` | `rep/sum-to` | 588 µs | 3.58 µs |
+| `reader=logos,env=parts` | `repl-session` | 43.0 µs | 365 ns |
+| `reader=stacker,env=lasso` | `rep/closures` | 23.7 µs | 246 ns |
+| `reader=stacker,env=lasso` | `rep/fib` | 215 µs | 1.73 µs |
+| `reader=stacker,env=lasso` | `rep/sum-to` | 567 µs | 2.98 µs |
+| `reader=stacker,env=lasso` | `repl-session` | 46.5 µs | 257 ns |
+| `reader=nom,env=rapidhash` | `rep/closures` | 23.8 µs | 133 ns |
+| `reader=nom,env=rapidhash` | `rep/fib` | 161 µs | 2.01 µs |
+| `reader=nom,env=rapidhash` | `rep/sum-to` | 389 µs | 2.53 µs |
+| `reader=nom,env=rapidhash` | `repl-session` | 90.2 µs | 426 ns |
+| `reader=nom,env=rustc-hash` | `rep/closures` | 24.0 µs | 198 ns |
+| `reader=nom,env=rustc-hash` | `rep/fib` | 160 µs | 2.08 µs |
+| `reader=nom,env=rustc-hash` | `rep/sum-to` | 388 µs | 5.54 µs |
+| `reader=nom,env=rustc-hash` | `repl-session` | 90.6 µs | 840 ns |
+| `reader=nom,env=foldhash` | `rep/closures` | 23.9 µs | 125 ns |
+| `reader=nom,env=foldhash` | `rep/fib` | 162 µs | 2.09 µs |
+| `reader=nom,env=foldhash` | `rep/sum-to` | 390 µs | 5.00 µs |
+| `reader=nom,env=foldhash` | `repl-session` | 90.3 µs | 464 ns |
+| `env=lasso` | `rep/closures` | 23.7 µs | 259 ns |
+| `env=lasso` | `rep/fib` | 215 µs | 1.44 µs |
+| `env=lasso` | `rep/sum-to` | 575 µs | 5.50 µs |
+| `env=lasso` | `repl-session` | 47.0 µs | 235 ns |
+| `reader=logos,env=imbl` | `rep/closures` | 24.5 µs | 356 ns |
+| `reader=logos,env=imbl` | `rep/fib` | 218 µs | 2.04 µs |
+| `reader=logos,env=imbl` | `rep/sum-to` | 570 µs | 4.26 µs |
+| `reader=logos,env=imbl` | `repl-session` | 46.2 µs | 248 ns |
+| `reader=nom,env=hashbrown` | `rep/closures` | 24.2 µs | 295 ns |
+| `reader=nom,env=hashbrown` | `rep/fib` | 163 µs | 2.13 µs |
+| `reader=nom,env=hashbrown` | `rep/sum-to` | 398 µs | 5.10 µs |
+| `reader=nom,env=hashbrown` | `repl-session` | 90.0 µs | 405 ns |
+| `reader=peg,env=indexmap` | `rep/closures` | 22.2 µs | 176 ns |
+| `reader=peg,env=indexmap` | `rep/fib` | 199 µs | 1.62 µs |
+| `reader=peg,env=indexmap` | `rep/sum-to` | 578 µs | 4.46 µs |
+| `reader=peg,env=indexmap` | `repl-session` | 55.5 µs | 368 ns |
+| `reader=parts,env=parts` | `rep/closures` | 24.3 µs | 167 ns |
+| `reader=parts,env=parts` | `rep/fib` | 224 µs | 1.67 µs |
+| `reader=parts,env=parts` | `rep/sum-to` | 589 µs | 2.62 µs |
+| `reader=parts,env=parts` | `repl-session` | 45.7 µs | 292 ns |
+| `reader=stacker,env=parts` | `rep/closures` | 24.2 µs | 180 ns |
+| `reader=stacker,env=parts` | `rep/fib` | 223 µs | 1.78 µs |
+| `reader=stacker,env=parts` | `rep/sum-to` | 582 µs | 5.71 µs |
+| `reader=stacker,env=parts` | `repl-session` | 46.6 µs | 295 ns |
+| `env=parts` | `rep/closures` | 24.4 µs | 247 ns |
+| `env=parts` | `rep/fib` | 223 µs | 1.56 µs |
+| `env=parts` | `rep/sum-to` | 578 µs | 3.66 µs |
+| `env=parts` | `repl-session` | 47.3 µs | 294 ns |
+| `env=imbl` | `rep/closures` | 24.8 µs | 343 ns |
+| `env=imbl` | `rep/fib` | 217 µs | 2.12 µs |
+| `env=imbl` | `rep/sum-to` | 567 µs | 4.57 µs |
+| `env=imbl` | `repl-session` | 49.5 µs | 271 ns |
+| `reader=stacker,env=imbl` | `rep/closures` | 24.7 µs | 351 ns |
+| `reader=stacker,env=imbl` | `rep/fib` | 218 µs | 1.98 µs |
+| `reader=stacker,env=imbl` | `rep/sum-to` | 566 µs | 4.39 µs |
+| `reader=stacker,env=imbl` | `repl-session` | 49.5 µs | 344 ns |
+| `reader=peg,env=slotmap` | `rep/closures` | 24.8 µs | 213 ns |
+| `reader=peg,env=slotmap` | `rep/fib` | 209 µs | 2.41 µs |
+| `reader=peg,env=slotmap` | `rep/sum-to` | 545 µs | 6.19 µs |
+| `reader=peg,env=slotmap` | `repl-session` | 54.7 µs | 545 ns |
+| `reader=logos,env=rpds` | `rep/closures` | 25.3 µs | 432 ns |
+| `reader=logos,env=rpds` | `rep/fib` | 229 µs | 3.43 µs |
+| `reader=logos,env=rpds` | `rep/sum-to` | 621 µs | 7.67 µs |
+| `reader=logos,env=rpds` | `repl-session` | 44.0 µs | 408 ns |
+| `reader=winnow,env=indexmap` | `rep/closures` | 23.0 µs | 175 ns |
+| `reader=winnow,env=indexmap` | `rep/fib` | 199 µs | 1.27 µs |
+| `reader=winnow,env=indexmap` | `rep/sum-to` | 577 µs | 3.72 µs |
+| `reader=winnow,env=indexmap` | `repl-session` | 60.2 µs | 430 ns |
+| `reader=parts,env=imbl` | `rep/closures` | 25.4 µs | 399 ns |
+| `reader=parts,env=imbl` | `rep/fib` | 222 µs | 1.96 µs |
+| `reader=parts,env=imbl` | `rep/sum-to` | 598 µs | 4.47 µs |
+| `reader=parts,env=imbl` | `repl-session` | 48.0 µs | 270 ns |
+| `reader=peg,env=lasso` | `rep/closures` | 25.1 µs | 242 ns |
+| `reader=peg,env=lasso` | `rep/fib` | 216 µs | 1.98 µs |
+| `reader=peg,env=lasso` | `rep/sum-to` | 549 µs | 5.88 µs |
+| `reader=peg,env=lasso` | `repl-session` | 55.0 µs | 2.46 µs |
+| `reader=nom,env=ahash` | `rep/closures` | 24.9 µs | 587 ns |
+| `reader=nom,env=ahash` | `rep/fib` | 170 µs | 2.36 µs |
+| `reader=nom,env=ahash` | `rep/sum-to` | 433 µs | 4.09 µs |
+| `reader=nom,env=ahash` | `repl-session` | 90.7 µs | 1.08 µs |
+| `reader=stacker,env=rpds` | `rep/closures` | 25.5 µs | 373 ns |
+| `reader=stacker,env=rpds` | `rep/fib` | 229 µs | 3.04 µs |
+| `reader=stacker,env=rpds` | `rep/sum-to` | 619 µs | 7.16 µs |
+| `reader=stacker,env=rpds` | `repl-session` | 46.9 µs | 421 ns |
+| `env=rpds` | `rep/closures` | 25.5 µs | 382 ns |
+| `env=rpds` | `rep/fib` | 228 µs | 2.78 µs |
+| `env=rpds` | `rep/sum-to` | 618 µs | 6.28 µs |
+| `env=rpds` | `repl-session` | 47.6 µs | 374 ns |
+| `reader=winnow,env=slotmap` | `rep/closures` | 25.4 µs | 295 ns |
+| `reader=winnow,env=slotmap` | `rep/fib` | 211 µs | 2.78 µs |
+| `reader=winnow,env=slotmap` | `rep/sum-to` | 540 µs | 5.27 µs |
+| `reader=winnow,env=slotmap` | `repl-session` | 59.1 µs | 476 ns |
+| `reader=nom,env=smallvec` | `rep/closures` | 24.1 µs | 229 ns |
+| `reader=nom,env=smallvec` | `rep/fib` | 176 µs | 1.24 µs |
+| `reader=nom,env=smallvec` | `rep/sum-to` | 443 µs | 2.49 µs |
+| `reader=nom,env=smallvec` | `repl-session` | 91.4 µs | 412 ns |
+| `reader=parts,env=rpds` | `rep/closures` | 25.5 µs | 358 ns |
+| `reader=parts,env=rpds` | `rep/fib` | 234 µs | 3.01 µs |
+| `reader=parts,env=rpds` | `rep/sum-to` | 651 µs | 6.10 µs |
+| `reader=parts,env=rpds` | `repl-session` | 46.0 µs | 290 ns |
+| `reader=winnow,env=lasso` | `rep/closures` | 25.8 µs | 198 ns |
+| `reader=winnow,env=lasso` | `rep/fib` | 217 µs | 1.93 µs |
+| `reader=winnow,env=lasso` | `rep/sum-to` | 553 µs | 5.39 µs |
+| `reader=winnow,env=lasso` | `repl-session` | 59.6 µs | 638 ns |
+| `reader=peg,env=parts` | `rep/closures` | 25.7 µs | 288 ns |
+| `reader=peg,env=parts` | `rep/fib` | 224 µs | 1.77 µs |
+| `reader=peg,env=parts` | `rep/sum-to` | 592 µs | 3.31 µs |
+| `reader=peg,env=parts` | `repl-session` | 54.6 µs | 398 ns |
+| `reader=peg,env=imbl` | `rep/closures` | 26.0 µs | 419 ns |
+| `reader=peg,env=imbl` | `rep/fib` | 219 µs | 2.34 µs |
+| `reader=peg,env=imbl` | `rep/sum-to` | 572 µs | 4.33 µs |
+| `reader=peg,env=imbl` | `repl-session` | 57.5 µs | 511 ns |
+| `reader=winnow,env=parts` | `rep/closures` | 26.5 µs | 181 ns |
+| `reader=winnow,env=parts` | `rep/fib` | 224 µs | 1.21 µs |
+| `reader=winnow,env=parts` | `rep/sum-to` | 591 µs | 2.45 µs |
+| `reader=winnow,env=parts` | `repl-session` | 59.6 µs | 338 ns |
+| `reader=peg,env=rpds` | `rep/closures` | 26.7 µs | 402 ns |
+| `reader=peg,env=rpds` | `rep/fib` | 231 µs | 3.00 µs |
+| `reader=peg,env=rpds` | `rep/sum-to` | 621 µs | 6.61 µs |
+| `reader=peg,env=rpds` | `repl-session` | 54.9 µs | 346 ns |
+| `reader=winnow,env=imbl` | `rep/closures` | 26.6 µs | 336 ns |
+| `reader=winnow,env=imbl` | `rep/fib` | 222 µs | 2.41 µs |
+| `reader=winnow,env=imbl` | `rep/sum-to` | 574 µs | 5.66 µs |
+| `reader=winnow,env=imbl` | `repl-session` | 62.3 µs | 492 ns |
+| `reader=regex,env=fnv` | `rep/closures` | 27.1 µs | 514 ns |
+| `reader=regex,env=fnv` | `rep/fib` | 160 µs | 1.29 µs |
+| `reader=regex,env=fnv` | `rep/sum-to` | 399 µs | 1.91 µs |
+| `reader=regex,env=fnv` | `repl-session` | 126 µs | 851 ns |
+| `reader=regex,env=rustc-hash` | `rep/closures` | 27.5 µs | 431 ns |
+| `reader=regex,env=rustc-hash` | `rep/fib` | 163 µs | 1.96 µs |
+| `reader=regex,env=rustc-hash` | `rep/sum-to` | 391 µs | 2.83 µs |
+| `reader=regex,env=rustc-hash` | `repl-session` | 126 µs | 1.57 µs |
+| `reader=regex,env=rapidhash` | `rep/closures` | 27.6 µs | 378 ns |
+| `reader=regex,env=rapidhash` | `rep/fib` | 164 µs | 2.36 µs |
+| `reader=regex,env=rapidhash` | `rep/sum-to` | 393 µs | 2.84 µs |
+| `reader=regex,env=rapidhash` | `repl-session` | 126 µs | 795 ns |
+| `reader=regex,env=foldhash` | `rep/closures` | 27.7 µs | 509 ns |
+| `reader=regex,env=foldhash` | `rep/fib` | 165 µs | 1.74 µs |
+| `reader=regex,env=foldhash` | `rep/sum-to` | 403 µs | 6.44 µs |
+| `reader=regex,env=foldhash` | `repl-session` | 126 µs | 597 ns |
+| `reader=regex,env=hashbrown` | `rep/closures` | 28.0 µs | 569 ns |
+| `reader=regex,env=hashbrown` | `rep/fib` | 166 µs | 1.92 µs |
+| `reader=regex,env=hashbrown` | `rep/sum-to` | 401 µs | 2.51 µs |
+| `reader=regex,env=hashbrown` | `repl-session` | 126 µs | 844 ns |
+| `reader=nom` | `rep/closures` | 27.6 µs | 233 ns |
+| `reader=nom` | `rep/fib` | 189 µs | 1.66 µs |
+| `reader=nom` | `rep/sum-to` | 492 µs | 3.03 µs |
+| `reader=nom` | `repl-session` | 91.5 µs | 424 ns |
+| `reader=winnow,env=rpds` | `rep/closures` | 27.4 µs | 400 ns |
+| `reader=winnow,env=rpds` | `rep/fib` | 232 µs | 2.50 µs |
+| `reader=winnow,env=rpds` | `rep/sum-to` | 623 µs | 6.15 µs |
+| `reader=winnow,env=rpds` | `repl-session` | 60.2 µs | 554 ns |
+| `reader=regex,env=ahash` | `rep/closures` | 28.1 µs | 440 ns |
+| `reader=regex,env=ahash` | `rep/fib` | 173 µs | 2.10 µs |
+| `reader=regex,env=ahash` | `rep/sum-to` | 438 µs | 4.49 µs |
+| `reader=regex,env=ahash` | `repl-session` | 126 µs | 963 ns |
+| `reader=regex,env=smallvec` | `rep/closures` | 27.8 µs | 635 ns |
+| `reader=regex,env=smallvec` | `rep/fib` | 179 µs | 1.05 µs |
+| `reader=regex,env=smallvec` | `rep/sum-to` | 445 µs | 4.06 µs |
+| `reader=regex,env=smallvec` | `repl-session` | 127 µs | 1.51 µs |
+| `reader=nom,env=indexmap` | `rep/closures` | 27.7 µs | 136 ns |
+| `reader=nom,env=indexmap` | `rep/fib` | 204 µs | 2.33 µs |
+| `reader=nom,env=indexmap` | `rep/sum-to` | 603 µs | 8.84 µs |
+| `reader=nom,env=indexmap` | `repl-session` | 93.2 µs | 542 ns |
+| `reader=lalrpop,env=fnv` | `rep/closures` | 30.9 µs | 270 ns |
+| `reader=lalrpop,env=fnv` | `rep/fib` | 165 µs | 925 ns |
+| `reader=lalrpop,env=fnv` | `rep/sum-to` | 407 µs | 1.87 µs |
+| `reader=lalrpop,env=fnv` | `repl-session` | 159 µs | 919 ns |
+| `reader=nom,env=slotmap` | `rep/closures` | 30.4 µs | 195 ns |
+| `reader=nom,env=slotmap` | `rep/fib` | 213 µs | 2.75 µs |
+| `reader=nom,env=slotmap` | `rep/sum-to` | 545 µs | 11.0 µs |
+| `reader=nom,env=slotmap` | `repl-session` | 93.1 µs | 397 ns |
+| `reader=lalrpop,env=rustc-hash` | `rep/closures` | 31.3 µs | 256 ns |
+| `reader=lalrpop,env=rustc-hash` | `rep/fib` | 169 µs | 1.54 µs |
+| `reader=lalrpop,env=rustc-hash` | `rep/sum-to` | 402 µs | 5.76 µs |
+| `reader=lalrpop,env=rustc-hash` | `repl-session` | 159 µs | 1.73 µs |
+| `reader=lalrpop,env=rapidhash` | `rep/closures` | 31.3 µs | 305 ns |
+| `reader=lalrpop,env=rapidhash` | `rep/fib` | 170 µs | 1.40 µs |
+| `reader=lalrpop,env=rapidhash` | `rep/sum-to` | 401 µs | 3.29 µs |
+| `reader=lalrpop,env=rapidhash` | `repl-session` | 160 µs | 1.92 µs |
+| `reader=lalrpop,env=foldhash` | `rep/closures` | 31.5 µs | 391 ns |
+| `reader=lalrpop,env=foldhash` | `rep/fib` | 171 µs | 1.09 µs |
+| `reader=lalrpop,env=foldhash` | `rep/sum-to` | 406 µs | 7.74 µs |
+| `reader=lalrpop,env=foldhash` | `repl-session` | 159 µs | 855 ns |
+| `reader=lalrpop,env=hashbrown` | `rep/closures` | 31.7 µs | 275 ns |
+| `reader=lalrpop,env=hashbrown` | `rep/fib` | 172 µs | 1.44 µs |
+| `reader=lalrpop,env=hashbrown` | `rep/sum-to` | 409 µs | 3.42 µs |
+| `reader=lalrpop,env=hashbrown` | `repl-session` | 159 µs | 1.02 µs |
+| `reader=nom,env=lasso` | `rep/closures` | 30.5 µs | 238 ns |
+| `reader=nom,env=lasso` | `rep/fib` | 220 µs | 1.95 µs |
+| `reader=nom,env=lasso` | `rep/sum-to` | 572 µs | 3.55 µs |
+| `reader=nom,env=lasso` | `repl-session` | 93.6 µs | 540 ns |
+| `reader=regex` | `rep/closures` | 31.1 µs | 467 ns |
+| `reader=regex` | `rep/fib` | 192 µs | 1.92 µs |
+| `reader=regex` | `rep/sum-to` | 497 µs | 2.85 µs |
+| `reader=regex` | `repl-session` | 127 µs | 807 ns |
+| `reader=nom,env=imbl` | `rep/closures` | 31.5 µs | 318 ns |
+| `reader=nom,env=imbl` | `rep/fib` | 224 µs | 2.46 µs |
+| `reader=nom,env=imbl` | `rep/sum-to` | 570 µs | 4.01 µs |
+| `reader=nom,env=imbl` | `repl-session` | 95.6 µs | 471 ns |
+| `reader=nom,env=parts` | `rep/closures` | 31.6 µs | 188 ns |
+| `reader=nom,env=parts` | `rep/fib` | 228 µs | 1.85 µs |
+| `reader=nom,env=parts` | `rep/sum-to` | 581 µs | 3.44 µs |
+| `reader=nom,env=parts` | `repl-session` | 91.9 µs | 295 ns |
+| `reader=lalrpop,env=ahash` | `rep/closures` | 32.2 µs | 310 ns |
+| `reader=lalrpop,env=ahash` | `rep/fib` | 184 µs | 1.36 µs |
+| `reader=lalrpop,env=ahash` | `rep/sum-to` | 421 µs | 2.70 µs |
+| `reader=lalrpop,env=ahash` | `repl-session` | 159 µs | 1.43 µs |
+| `reader=lalrpop,env=smallvec` | `rep/closures` | 31.7 µs | 327 ns |
+| `reader=lalrpop,env=smallvec` | `rep/fib` | 185 µs | 523 ns |
+| `reader=lalrpop,env=smallvec` | `rep/sum-to` | 455 µs | 2.53 µs |
+| `reader=lalrpop,env=smallvec` | `repl-session` | 161 µs | 1.35 µs |
+| `reader=nom,env=rpds` | `rep/closures` | 32.2 µs | 392 ns |
+| `reader=nom,env=rpds` | `rep/fib` | 233 µs | 2.99 µs |
+| `reader=nom,env=rpds` | `rep/sum-to` | 622 µs | 7.21 µs |
+| `reader=nom,env=rpds` | `repl-session` | 93.7 µs | 378 ns |
+| `reader=regex,env=indexmap` | `rep/closures` | 31.5 µs | 370 ns |
+| `reader=regex,env=indexmap` | `rep/fib` | 205 µs | 1.31 µs |
+| `reader=regex,env=indexmap` | `rep/sum-to` | 603 µs | 3.78 µs |
+| `reader=regex,env=indexmap` | `repl-session` | 129 µs | 710 ns |
+| `reader=regex,env=slotmap` | `rep/closures` | 34.2 µs | 418 ns |
+| `reader=regex,env=slotmap` | `rep/fib` | 216 µs | 2.38 µs |
+| `reader=regex,env=slotmap` | `rep/sum-to` | 545 µs | 4.36 µs |
+| `reader=regex,env=slotmap` | `repl-session` | 129 µs | 624 ns |
+| `reader=combine,env=rapidhash` | `rep/closures` | 38.5 µs | 241 ns |
+| `reader=combine,env=rapidhash` | `rep/fib` | 170 µs | 1.93 µs |
+| `reader=combine,env=rapidhash` | `rep/sum-to` | 388 µs | 3.42 µs |
+| `reader=combine,env=rapidhash` | `repl-session` | 207 µs | 1.19 µs |
+| `reader=combine,env=rustc-hash` | `rep/closures` | 38.9 µs | 341 ns |
+| `reader=combine,env=rustc-hash` | `rep/fib` | 170 µs | 2.16 µs |
+| `reader=combine,env=rustc-hash` | `rep/sum-to` | 387 µs | 4.03 µs |
+| `reader=combine,env=rustc-hash` | `repl-session` | 207 µs | 1.44 µs |
+| `reader=combine,env=fnv` | `rep/closures` | 38.5 µs | 382 ns |
+| `reader=combine,env=fnv` | `rep/fib` | 166 µs | 2.22 µs |
+| `reader=combine,env=fnv` | `rep/sum-to` | 403 µs | 6.97 µs |
+| `reader=combine,env=fnv` | `repl-session` | 206 µs | 970 ns |
+| `reader=lalrpop` | `rep/closures` | 35.0 µs | 344 ns |
+| `reader=lalrpop` | `rep/fib` | 198 µs | 1.60 µs |
+| `reader=lalrpop` | `rep/sum-to` | 483 µs | 3.33 µs |
+| `reader=lalrpop` | `repl-session` | 160 µs | 1.38 µs |
+| `reader=combine,env=foldhash` | `rep/closures` | 38.7 µs | 152 ns |
+| `reader=combine,env=foldhash` | `rep/fib` | 171 µs | 2.03 µs |
+| `reader=combine,env=foldhash` | `rep/sum-to` | 391 µs | 6.43 µs |
+| `reader=combine,env=foldhash` | `repl-session` | 207 µs | 1.44 µs |
+| `reader=combine,env=hashbrown` | `rep/closures` | 39.0 µs | 195 ns |
+| `reader=combine,env=hashbrown` | `rep/fib` | 172 µs | 1.88 µs |
+| `reader=combine,env=hashbrown` | `rep/sum-to` | 397 µs | 2.84 µs |
+| `reader=combine,env=hashbrown` | `repl-session` | 206 µs | 793 ns |
+| `reader=regex,env=lasso` | `rep/closures` | 34.4 µs | 437 ns |
+| `reader=regex,env=lasso` | `rep/fib` | 222 µs | 2.06 µs |
+| `reader=regex,env=lasso` | `rep/sum-to` | 578 µs | 4.12 µs |
+| `reader=regex,env=lasso` | `repl-session` | 129 µs | 1.18 µs |
+| `reader=combine,env=ahash` | `rep/closures` | 39.7 µs | 251 ns |
+| `reader=combine,env=ahash` | `rep/fib` | 177 µs | 1.68 µs |
+| `reader=combine,env=ahash` | `rep/sum-to` | 415 µs | 3.21 µs |
+| `reader=combine,env=ahash` | `repl-session` | 207 µs | 1.17 µs |
+| `reader=regex,env=parts` | `rep/closures` | 35.1 µs | 600 ns |
+| `reader=regex,env=parts` | `rep/fib` | 230 µs | 1.31 µs |
+| `reader=regex,env=parts` | `rep/sum-to` | 587 µs | 3.19 µs |
+| `reader=regex,env=parts` | `repl-session` | 129 µs | 1.01 µs |
+| `reader=regex,env=imbl` | `rep/closures` | 35.5 µs | 493 ns |
+| `reader=regex,env=imbl` | `rep/fib` | 226 µs | 2.22 µs |
+| `reader=regex,env=imbl` | `rep/sum-to` | 583 µs | 5.41 µs |
+| `reader=regex,env=imbl` | `repl-session` | 131 µs | 1.14 µs |
+| `reader=combine,env=smallvec` | `rep/closures` | 38.9 µs | 278 ns |
+| `reader=combine,env=smallvec` | `rep/fib` | 185 µs | 1.22 µs |
+| `reader=combine,env=smallvec` | `rep/sum-to` | 449 µs | 2.72 µs |
+| `reader=combine,env=smallvec` | `repl-session` | 208 µs | 721 ns |
+| `reader=regex,env=rpds` | `rep/closures` | 35.8 µs | 565 ns |
+| `reader=regex,env=rpds` | `rep/fib` | 237 µs | 3.27 µs |
+| `reader=regex,env=rpds` | `rep/sum-to` | 626 µs | 6.96 µs |
+| `reader=regex,env=rpds` | `repl-session` | 130 µs | 1.05 µs |
+| `reader=pest,env=rustc-hash` | `rep/closures` | 43.1 µs | 374 ns |
+| `reader=pest,env=rustc-hash` | `rep/fib` | 172 µs | 1.59 µs |
+| `reader=pest,env=rustc-hash` | `rep/sum-to` | 391 µs | 3.36 µs |
+| `reader=pest,env=rustc-hash` | `repl-session` | 239 µs | 1.55 µs |
+| `reader=pest,env=rapidhash` | `rep/closures` | 43.0 µs | 163 ns |
+| `reader=pest,env=rapidhash` | `rep/fib` | 173 µs | 1.83 µs |
+| `reader=pest,env=rapidhash` | `rep/sum-to` | 392 µs | 2.47 µs |
+| `reader=pest,env=rapidhash` | `repl-session` | 239 µs | 2.27 µs |
+| `reader=pest,env=fnv` | `rep/closures` | 42.9 µs | 186 ns |
+| `reader=pest,env=fnv` | `rep/fib` | 168 µs | 1.36 µs |
+| `reader=pest,env=fnv` | `rep/sum-to` | 407 µs | 4.79 µs |
+| `reader=pest,env=fnv` | `repl-session` | 239 µs | 1.17 µs |
+| `reader=pest,env=foldhash` | `rep/closures` | 43.2 µs | 210 ns |
+| `reader=pest,env=foldhash` | `rep/fib` | 175 µs | 2.23 µs |
+| `reader=pest,env=foldhash` | `rep/sum-to` | 392 µs | 4.41 µs |
+| `reader=pest,env=foldhash` | `repl-session` | 238 µs | 1.25 µs |
+| `reader=lalrpop,env=indexmap` | `rep/closures` | 35.1 µs | 268 ns |
+| `reader=lalrpop,env=indexmap` | `rep/fib` | 212 µs | 1.55 µs |
+| `reader=lalrpop,env=indexmap` | `rep/sum-to` | 596 µs | 2.83 µs |
+| `reader=lalrpop,env=indexmap` | `repl-session` | 162 µs | 1.97 µs |
+| `reader=pest,env=hashbrown` | `rep/closures` | 43.6 µs | 259 ns |
+| `reader=pest,env=hashbrown` | `rep/fib` | 176 µs | 1.60 µs |
+| `reader=pest,env=hashbrown` | `rep/sum-to` | 401 µs | 2.53 µs |
+| `reader=pest,env=hashbrown` | `repl-session` | 238 µs | 1.79 µs |
+| `reader=lalrpop,env=slotmap` | `rep/closures` | 38.1 µs | 351 ns |
+| `reader=lalrpop,env=slotmap` | `rep/fib` | 221 µs | 2.25 µs |
+| `reader=lalrpop,env=slotmap` | `rep/sum-to` | 555 µs | 9.26 µs |
+| `reader=lalrpop,env=slotmap` | `repl-session` | 161 µs | 958 ns |
+| `reader=pest,env=ahash` | `rep/closures` | 44.8 µs | 2.11 µs |
+| `reader=pest,env=ahash` | `rep/fib` | 181 µs | 2.04 µs |
+| `reader=pest,env=ahash` | `rep/sum-to` | 418 µs | 3.81 µs |
+| `reader=pest,env=ahash` | `repl-session` | 239 µs | 1.21 µs |
+| `reader=lalrpop,env=lasso` | `rep/closures` | 38.0 µs | 275 ns |
+| `reader=lalrpop,env=lasso` | `rep/fib` | 229 µs | 1.75 µs |
+| `reader=lalrpop,env=lasso` | `rep/sum-to` | 590 µs | 5.64 µs |
+| `reader=lalrpop,env=lasso` | `repl-session` | 161 µs | 1.15 µs |
+| `reader=combine` | `rep/closures` | 42.7 µs | 203 ns |
+| `reader=combine` | `rep/fib` | 199 µs | 1.32 µs |
+| `reader=combine` | `rep/sum-to` | 487 µs | 3.47 µs |
+| `reader=combine` | `repl-session` | 208 µs | 640 ns |
+| `reader=pest,env=smallvec` | `rep/closures` | 43.2 µs | 271 ns |
+| `reader=pest,env=smallvec` | `rep/fib` | 188 µs | 968 ns |
+| `reader=pest,env=smallvec` | `rep/sum-to` | 453 µs | 3.88 µs |
+| `reader=pest,env=smallvec` | `repl-session` | 240 µs | 1.44 µs |
+| `reader=lalrpop,env=parts` | `rep/closures` | 38.7 µs | 304 ns |
+| `reader=lalrpop,env=parts` | `rep/fib` | 238 µs | 1.76 µs |
+| `reader=lalrpop,env=parts` | `rep/sum-to` | 595 µs | 4.45 µs |
+| `reader=lalrpop,env=parts` | `repl-session` | 162 µs | 1.13 µs |
+| `reader=lalrpop,env=imbl` | `rep/closures` | 40.4 µs | 487 ns |
+| `reader=lalrpop,env=imbl` | `rep/fib` | 238 µs | 3.07 µs |
+| `reader=lalrpop,env=imbl` | `rep/sum-to` | 594 µs | 6.27 µs |
+| `reader=lalrpop,env=imbl` | `repl-session` | 164 µs | 1.37 µs |
+| `reader=lalrpop,env=rpds` | `rep/closures` | 40.5 µs | 434 ns |
+| `reader=lalrpop,env=rpds` | `rep/fib` | 245 µs | 3.17 µs |
+| `reader=lalrpop,env=rpds` | `rep/sum-to` | 635 µs | 8.47 µs |
+| `reader=lalrpop,env=rpds` | `repl-session` | 163 µs | 1.73 µs |
+| `reader=pest` | `rep/closures` | 46.9 µs | 300 ns |
+| `reader=pest` | `rep/fib` | 201 µs | 1.57 µs |
+| `reader=pest` | `rep/sum-to` | 491 µs | 3.01 µs |
+| `reader=pest` | `repl-session` | 240 µs | 1.65 µs |
+| `reader=combine,env=indexmap` | `rep/closures` | 42.7 µs | 192 ns |
+| `reader=combine,env=indexmap` | `rep/fib` | 212 µs | 1.45 µs |
+| `reader=combine,env=indexmap` | `rep/sum-to` | 594 µs | 3.83 µs |
+| `reader=combine,env=indexmap` | `repl-session` | 210 µs | 672 ns |
+| `reader=combine,env=slotmap` | `rep/closures` | 45.6 µs | 387 ns |
+| `reader=combine,env=slotmap` | `rep/fib` | 222 µs | 2.40 µs |
+| `reader=combine,env=slotmap` | `rep/sum-to` | 560 µs | 4.98 µs |
+| `reader=combine,env=slotmap` | `repl-session` | 209 µs | 926 ns |
+| `reader=combine,env=lasso` | `rep/closures` | 45.4 µs | 265 ns |
+| `reader=combine,env=lasso` | `rep/fib` | 230 µs | 1.72 µs |
+| `reader=combine,env=lasso` | `rep/sum-to` | 574 µs | 6.57 µs |
+| `reader=combine,env=lasso` | `repl-session` | 210 µs | 904 ns |
+| `reader=combine,env=imbl` | `rep/closures` | 46.7 µs | 462 ns |
+| `reader=combine,env=imbl` | `rep/fib` | 233 µs | 2.60 µs |
+| `reader=combine,env=imbl` | `rep/sum-to` | 585 µs | 5.49 µs |
+| `reader=combine,env=imbl` | `repl-session` | 212 µs | 1.31 µs |
+| `reader=chumsky,env=rustc-hash` | `rep/closures` | 56.3 µs | 559 ns |
+| `reader=chumsky,env=rustc-hash` | `rep/fib` | 181 µs | 1.59 µs |
+| `reader=chumsky,env=rustc-hash` | `rep/sum-to` | 407 µs | 3.74 µs |
+| `reader=chumsky,env=rustc-hash` | `repl-session` | 329 µs | 2.59 µs |
+| `reader=chumsky,env=fnv` | `rep/closures` | 56.0 µs | 294 ns |
+| `reader=chumsky,env=fnv` | `rep/fib` | 178 µs | 2.82 µs |
+| `reader=chumsky,env=fnv` | `rep/sum-to` | 417 µs | 1.67 µs |
+| `reader=chumsky,env=fnv` | `repl-session` | 329 µs | 3.18 µs |
+| `reader=combine,env=parts` | `rep/closures` | 45.9 µs | 237 ns |
+| `reader=combine,env=parts` | `rep/fib` | 237 µs | 2.18 µs |
+| `reader=combine,env=parts` | `rep/sum-to` | 607 µs | 3.86 µs |
+| `reader=combine,env=parts` | `repl-session` | 208 µs | 689 ns |
+| `reader=chumsky,env=rapidhash` | `rep/closures` | 56.4 µs | 351 ns |
+| `reader=chumsky,env=rapidhash` | `rep/fib` | 181 µs | 1.73 µs |
+| `reader=chumsky,env=rapidhash` | `rep/sum-to` | 410 µs | 5.10 µs |
+| `reader=chumsky,env=rapidhash` | `repl-session` | 330 µs | 2.39 µs |
+| `reader=chumsky,env=foldhash` | `rep/closures` | 56.3 µs | 467 ns |
+| `reader=chumsky,env=foldhash` | `rep/fib` | 183 µs | 2.21 µs |
+| `reader=chumsky,env=foldhash` | `rep/sum-to` | 411 µs | 4.13 µs |
+| `reader=chumsky,env=foldhash` | `repl-session` | 328 µs | 4.10 µs |
+| `reader=chumsky,env=hashbrown` | `rep/closures` | 56.4 µs | 455 ns |
+| `reader=chumsky,env=hashbrown` | `rep/fib` | 184 µs | 2.08 µs |
+| `reader=chumsky,env=hashbrown` | `rep/sum-to` | 416 µs | 2.82 µs |
+| `reader=chumsky,env=hashbrown` | `repl-session` | 330 µs | 3.19 µs |
+| `reader=pest,env=indexmap` | `rep/closures` | 47.4 µs | 371 ns |
+| `reader=pest,env=indexmap` | `rep/fib` | 216 µs | 2.62 µs |
+| `reader=pest,env=indexmap` | `rep/sum-to` | 596 µs | 4.69 µs |
+| `reader=pest,env=indexmap` | `repl-session` | 242 µs | 1.65 µs |
+| `reader=pest,env=slotmap` | `rep/closures` | 49.5 µs | 254 ns |
+| `reader=pest,env=slotmap` | `rep/fib` | 226 µs | 3.14 µs |
+| `reader=pest,env=slotmap` | `rep/sum-to` | 567 µs | 6.06 µs |
+| `reader=pest,env=slotmap` | `repl-session` | 241 µs | 1.46 µs |
+| `reader=combine,env=rpds` | `rep/closures` | 47.7 µs | 541 ns |
+| `reader=combine,env=rpds` | `rep/fib` | 243 µs | 2.89 µs |
+| `reader=combine,env=rpds` | `rep/sum-to` | 636 µs | 6.78 µs |
+| `reader=combine,env=rpds` | `repl-session` | 211 µs | 803 ns |
+| `reader=pest,env=lasso` | `rep/closures` | 49.7 µs | 267 ns |
+| `reader=pest,env=lasso` | `rep/fib` | 233 µs | 1.94 µs |
+| `reader=pest,env=lasso` | `rep/sum-to` | 573 µs | 5.45 µs |
+| `reader=pest,env=lasso` | `repl-session` | 241 µs | 1.10 µs |
+| `reader=chumsky,env=ahash` | `rep/closures` | 57.4 µs | 468 ns |
+| `reader=chumsky,env=ahash` | `rep/fib` | 191 µs | 3.03 µs |
+| `reader=chumsky,env=ahash` | `rep/sum-to` | 452 µs | 4.74 µs |
+| `reader=chumsky,env=ahash` | `repl-session` | 331 µs | 6.48 µs |
+| `reader=chumsky,env=smallvec` | `rep/closures` | 56.1 µs | 455 ns |
+| `reader=chumsky,env=smallvec` | `rep/fib` | 196 µs | 891 ns |
+| `reader=chumsky,env=smallvec` | `rep/sum-to` | 462 µs | 3.03 µs |
+| `reader=chumsky,env=smallvec` | `repl-session` | 330 µs | 2.35 µs |
+| `reader=pest,env=imbl` | `rep/closures` | 51.1 µs | 305 ns |
+| `reader=pest,env=imbl` | `rep/fib` | 237 µs | 3.39 µs |
+| `reader=pest,env=imbl` | `rep/sum-to` | 588 µs | 5.82 µs |
+| `reader=pest,env=imbl` | `repl-session` | 242 µs | 2.18 µs |
+| `reader=pest,env=parts` | `rep/closures` | 50.4 µs | 305 ns |
+| `reader=pest,env=parts` | `rep/fib` | 240 µs | 1.29 µs |
+| `reader=pest,env=parts` | `rep/sum-to` | 604 µs | 3.60 µs |
+| `reader=pest,env=parts` | `repl-session` | 242 µs | 2.22 µs |
+| `reader=pest,env=rpds` | `rep/closures` | 52.2 µs | 371 ns |
+| `reader=pest,env=rpds` | `rep/fib` | 249 µs | 2.67 µs |
+| `reader=pest,env=rpds` | `rep/sum-to` | 639 µs | 7.08 µs |
+| `reader=pest,env=rpds` | `repl-session` | 241 µs | 1.57 µs |
+| `reader=chumsky` | `rep/closures` | 59.8 µs | 330 ns |
+| `reader=chumsky` | `rep/fib` | 209 µs | 1.85 µs |
+| `reader=chumsky` | `rep/sum-to` | 519 µs | 4.25 µs |
+| `reader=chumsky` | `repl-session` | 329 µs | 1.73 µs |
+| `reader=chumsky,env=slotmap` | `rep/closures` | 62.3 µs | 430 ns |
+| `reader=chumsky,env=slotmap` | `rep/fib` | 233 µs | 2.91 µs |
+| `reader=chumsky,env=slotmap` | `rep/sum-to` | 561 µs | 5.01 µs |
+| `reader=chumsky,env=slotmap` | `repl-session` | 330 µs | 1.81 µs |
+| `reader=chumsky,env=indexmap` | `rep/closures` | 60.1 µs | 302 ns |
+| `reader=chumsky,env=indexmap` | `rep/fib` | 224 µs | 2.07 µs |
+| `reader=chumsky,env=indexmap` | `rep/sum-to` | 624 µs | 4.12 µs |
+| `reader=chumsky,env=indexmap` | `repl-session` | 331 µs | 2.13 µs |
+| `reader=chumsky,env=lasso` | `rep/closures` | 63.1 µs | 2.33 µs |
+| `reader=chumsky,env=lasso` | `rep/fib` | 241 µs | 1.43 µs |
+| `reader=chumsky,env=lasso` | `rep/sum-to` | 594 µs | 11.9 µs |
+| `reader=chumsky,env=lasso` | `repl-session` | 331 µs | 1.33 µs |
+| `reader=chumsky,env=imbl` | `rep/closures` | 64.1 µs | 563 ns |
+| `reader=chumsky,env=imbl` | `rep/fib` | 241 µs | 2.55 µs |
+| `reader=chumsky,env=imbl` | `rep/sum-to` | 590 µs | 5.72 µs |
+| `reader=chumsky,env=imbl` | `repl-session` | 331 µs | 1.60 µs |
+| `reader=chumsky,env=parts` | `rep/closures` | 65.7 µs | 393 ns |
+| `reader=chumsky,env=parts` | `rep/fib` | 249 µs | 1.77 µs |
+| `reader=chumsky,env=parts` | `rep/sum-to` | 603 µs | 3.94 µs |
+| `reader=chumsky,env=parts` | `repl-session` | 335 µs | 1.67 µs |
+| `reader=chumsky,env=rpds` | `rep/closures` | 65.1 µs | 571 ns |
+| `reader=chumsky,env=rpds` | `rep/fib` | 256 µs | 3.01 µs |
+| `reader=chumsky,env=rpds` | `rep/sum-to` | 641 µs | 6.32 µs |
+| `reader=chumsky,env=rpds` | `repl-session` | 334 µs | 2.65 µs |
 
 </details>
 
@@ -1484,6 +2197,7 @@ prints the benchmarks two runs share.
 
 | run | recorded (UTC) | host | toolchain | commit | benchmarks |
 |---|---|---|---|---|---:|
+| [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) | 2026-12-24 06:42:25 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 696 |
 | [`20261224-052839-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-052839-vm/results.json) | 2026-12-24 05:28:39 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 342 |
 | [`20261224-043459-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-043459-vm/results.json) | 2026-12-24 04:34:59 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 236 |
 | [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) | 2026-11-25 01:58:31 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `90b555bc0ef7` | 96 |
