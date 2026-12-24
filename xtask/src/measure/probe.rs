@@ -243,14 +243,31 @@ impl<'a> Probes<'a> {
         &self,
         f: impl Fn(&Worker, &Target) -> Result<T> + Sync,
     ) -> Result<Vec<T>> {
+        self.workers(&self.context.targets, f)
+    }
+
+    /// The same for packages the probes are built from.
+    pub fn packages<T: Send>(
+        &self,
+        names: &[&str],
+        f: impl Fn(&Worker, &str) -> Result<T> + Sync,
+    ) -> Result<Vec<T>> {
+        self.workers(names, |worker, name| f(worker, name))
+    }
+
+    fn workers<I: Sync, T: Send>(
+        &self,
+        items: &[I],
+        f: impl Fn(&Worker, &I) -> Result<T> + Sync,
+    ) -> Result<Vec<T>> {
         let (cargo, dir) = (&self.context.cargo, &self.dir);
-        in_parallel(&self.context.targets, |n, target| {
+        in_parallel(items, |n, item| {
             let worker = Worker {
                 cargo: cargo.clone(),
                 dir: dir.clone(),
                 target: dir.join(format!("target-{n}")),
             };
-            f(&worker, target)
+            f(&worker, item)
         })
     }
 }

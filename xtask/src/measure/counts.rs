@@ -85,7 +85,9 @@ pub fn instructions(context: &Context) -> Result<Vec<Measurement>> {
     let bench = bench_executable(context, "instructions", false)?;
     let dir = context.target.join("measure").join("callgrind");
     let mut samples: BTreeMap<(String, String, &str), Vec<f64>> = BTreeMap::new();
-    for _ in 0..context.samples(5) {
+    // A thousand stacks take a quarter of an hour each time.
+    let full = if context.stacks.is_some() { 3 } else { 5 };
+    for _ in 0..context.samples(full) {
         if dir.is_dir() {
             fs::remove_dir_all(&dir)?;
         }
