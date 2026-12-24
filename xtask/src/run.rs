@@ -5,6 +5,7 @@
 //! follow `mal_bench::group_id`: `<component>/<implementation>/<workload>`,
 //! which is what lets the report join numbers back to the registry.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -20,7 +21,7 @@ pub const SCHEMA: u32 = 1;
 pub const RUNS_DIR: &str = "runs";
 
 /// One recorded benchmark run.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Run {
     /// Layout version, see [`SCHEMA`].
     pub schema: u32,
@@ -39,12 +40,117 @@ pub struct Run {
     pub dirty: bool,
     /// The benchmark command, for reproduction.
     pub command: Vec<String>,
-    /// Every measurement, sorted by id.
+    /// Every timing, sorted by id.
+    #[serde(default)]
     pub benchmarks: Vec<Benchmark>,
+    /// The external tools used, by name, with their versions.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tools: BTreeMap<String, String>,
+    /// The git object id of `Cargo.lock`: equal ids, equal dependencies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lockfile: Option<String>,
+    /// Everything recorded by `cargo xtask measure`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub measurements: Vec<Measurement>,
+}
+
+/// One value of one [`Metric`](crate::metrics::Metric).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Measurement {
+    /// `Metric::key`.
+    pub metric: String,
+    /// `<slot>/<name>`, e.g. `reader/nom` or `hasher/fnv`.
+    pub implementation: String,
+    /// What was measured, for metrics with several workloads.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workload: Option<String>,
+    /// The value, in `Metric::unit`: the median if there are several samples.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    /// What a number cannot say, or a remark on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// The distance between the upper and lower quartile of the samples.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spread: Option<f64>,
+    /// How many samples there are, if more than one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub samples: Option<usize>,
+    /// Why there is no value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skipped: Option<String>,
+}
+
+impl Measurement {
+    /// A single value.
+    pub fn new(metric: &str, implementation: &str, value: f64) -> Self {
+        Self {
+            metric: metric.to_owned(),
+            implementation: implementation.to_owned(),
+            value: Some(round(value)),
+            ..Self::default()
+        }
+    }
+
+    /// The median of several values, and how far apart they are.
+    ///
+    /// # Panics
+    ///
+    /// If there are none.
+    pub fn sampled(metric: &str, implementation: &str, mut samples: Vec<f64>) -> Self {
+        assert!(
+            !samples.is_empty(),
+            "{metric} of {implementation}: no samples"
+        );
+        samples.sort_by(f64::total_cmp);
+        let n = samples.len();
+        let median = f64::midpoint(samples[(n - 1) / 2], samples[n / 2]);
+        let mut measurement = Self::new(metric, implementation, median);
+        if n > 1 {
+            measurement.samples = Some(n);
+            measurement.spread = Some(round(samples[n * 3 / 4] - samples[n / 4]));
+        }
+        measurement
+    }
+
+    /// A measurement that could not be made, and why.
+    pub fn skipped(metric: &str, implementation: &str, reason: impl Into<String>) -> Self {
+        Self {
+            metric: metric.to_owned(),
+            implementation: implementation.to_owned(),
+            skipped: Some(reason.into()),
+            ..Self::default()
+        }
+    }
+
+    /// The same for one of several workloads.
+    #[must_use]
+    pub fn on(mut self, workload: &str) -> Self {
+        self.workload = Some(workload.to_owned());
+        self
+    }
+
+    /// With a remark.
+    #[must_use]
+    pub fn with_text(mut self, text: impl Into<String>) -> Self {
+        self.text = Some(text.into());
+        self
+    }
+}
+
+/// Six significant digits: more would be noise in the file.
+fn round(value: f64) -> f64 {
+    if value == 0.0 {
+        return 0.0; // Not the -0.0 an empty sum is.
+    }
+    if !value.is_finite() || value.fract() == 0.0 {
+        return value;
+    }
+    format!("{value:.5e}").parse().unwrap_or(value)
 }
 
 /// Where a run was recorded.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Host {
     /// Host name, sanitised for use in the run id.
     pub name: String,
@@ -59,7 +165,7 @@ pub struct Host {
 }
 
 /// The compiler a run was built with.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Toolchain {
     /// First line of `rustc -vV`, e.g. `rustc 1.85.0 (4d91de4e4 2025-02-17)`.
     pub rustc: String,
@@ -137,10 +243,31 @@ impl Run {
         let dir = root.join(RUNS_DIR).join(&self.id);
         fs::create_dir_all(&dir)?;
         let path = dir.join("results.json");
-        let mut text = serde_json::to_string_pretty(self)?;
-        text.push('\n');
-        fs::write(&path, text)?;
+        fs::write(&path, self.to_json()?)?;
         Ok(path)
+    }
+
+    /// Indented, except that a measurement takes one line: there are thousands,
+    /// and a changed value should be a changed line.
+    fn to_json(&self) -> Result<String> {
+        let head = Run {
+            measurements: Vec::new(),
+            ..self.clone()
+        };
+        let mut text = serde_json::to_string_pretty(&head)?;
+        if !self.measurements.is_empty() {
+            text.truncate(text.trim_end_matches(['}', '\n']).len());
+            text.push_str(",\n  \"measurements\": [\n");
+            let lines = self
+                .measurements
+                .iter()
+                .map(|m| Ok(format!("    {}", serde_json::to_string(m)?)))
+                .collect::<Result<Vec<_>>>()?;
+            text.push_str(&lines.join(",\n"));
+            text.push_str("\n  ]\n}");
+        }
+        text.push('\n');
+        Ok(text)
     }
 
     /// The benchmark with this id, if the run has it.
@@ -319,11 +446,40 @@ mod tests {
             commit: Some("abc".into()),
             dirty: false,
             command: vec!["cargo".into(), "bench".into()],
-            benchmarks: vec![],
+            ..Run::default()
         };
-        let text = serde_json::to_string(&run).unwrap();
+        let text = run.to_json().unwrap();
         let back: Run = serde_json::from_str(&text).unwrap();
         assert_eq!(back.id, run.id);
-        assert!(text.contains(r#""schema":1"#));
+        assert!(text.contains(r#""schema": 1"#));
+        assert!(!text.contains("measurements") && !text.contains("tools"));
+
+        let run = Run {
+            tools: BTreeMap::from([("dhat".into(), "0.3.3".into())]),
+            lockfile: Some("abc".into()),
+            measurements: vec![
+                Measurement::new("alloc.bytes", "reader/nom", 12.0).on("read_str/atom"),
+                Measurement::skipped("run.suite", "reader/lexpr", "stops at step 0"),
+            ],
+            ..run
+        };
+        let text = run.to_json().unwrap();
+        let back: Run = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.measurements, run.measurements);
+        assert_eq!(back.tools, run.tools);
+        assert_eq!(text.lines().filter(|l| l.contains("metric")).count(), 2);
+    }
+
+    #[test]
+    fn samples_become_a_median_and_a_spread() {
+        let m = Measurement::sampled("m", "i", vec![3.0, 1.0, 2.0]);
+        assert_eq!(
+            (m.value, m.spread, m.samples),
+            (Some(2.0), Some(2.0), Some(3))
+        );
+        let m = Measurement::sampled("m", "i", vec![1.0, 2.0]);
+        assert_eq!(m.value, Some(1.5));
+        let m = Measurement::sampled("m", "i", vec![1.234_567_89]);
+        assert_eq!((m.value, m.spread, m.samples), (Some(1.23457), None, None));
     }
 }

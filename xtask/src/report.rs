@@ -449,6 +449,7 @@ mod tests {
                 std_dev_ns: 1.5,
                 throughput: Some(Throughput::Bytes(2)),
             }],
+            ..Run::default()
         }
     }
 

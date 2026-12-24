@@ -99,5 +99,17 @@ harness = false
 name = "stacks"
 harness = false
 
+[[bench]]
+name = "scaling"
+harness = false
+
+[[bench]]
+name = "allocations"
+harness = false
+
+[[bench]]
+name = "instructions"
+harness = false
+
 [lints]
 workspace = true

@@ -29,6 +29,8 @@ pub struct Choice<T: ?Sized> {
     pub part: &'static PartImplementation,
     /// Makes a fresh one.
     pub make: fn() -> Rc<T>,
+    /// The type, as written in the list.
+    ty: &'static str,
 }
 
 /// The implementations of an object-safe part. With a visitor, also a
@@ -57,6 +59,7 @@ macro_rules! choices {
         pub const $list: &[Choice<dyn $part>] = &[$(Choice {
             part: <$ty as PartRow>::PART,
             make: || Rc::new(<$ty>::default()),
+            ty: stringify!($ty),
         }),+];
     };
 }
@@ -182,10 +185,13 @@ macro_rules! part_types {
     (
         $(#[$list_doc:meta])* $list:ident,
         $(#[$pick_doc:meta])* $pick:ident($visitor:ident :: $method:ident),
+        $types:ident,
         [$($ty:ty),+ $(,)?]
     ) => {
         $(#[$list_doc])*
         pub const $list: &[&PartImplementation] = &[$(<$ty as PartRow>::PART),+];
+
+        const $types: &[&str] = &[$(stringify!($ty)),+];
 
         $(#[$pick_doc])*
         pub fn $pick<V: $visitor>(name: &str, visitor: V) -> Option<V::Output> {
@@ -236,6 +242,7 @@ part_types!(
     SYMBOLS,
     /// Call `visitor` with the symbol table called `name`, if there is one.
     pick_symbols(PickSymbols::symbols),
+    SYMBOLS_TYPES,
     [
         mal_parts::OwnedSymbols,
         mal_parts::SharedSymbols,
@@ -249,6 +256,7 @@ part_types!(
     SCOPE_MAPS,
     /// Call `visitor` with the scope map called `name`, if there is one.
     pick_scope_map(PickScopeMap::scope_map),
+    SCOPE_MAP_TYPES,
     [
         mal_parts::StdScope,
         mal_parts::BTreeScope,
@@ -266,6 +274,7 @@ part_types!(
     HASHERS,
     /// Call `visitor` with the hasher called `name`, if there is one.
     pick_hasher(PickHasher::hasher),
+    HASHER_TYPES,
     [
         mal_parts::SipHasher,
         env_rustc_hash::FxHasher,
@@ -282,6 +291,7 @@ part_types!(
     STACK_GUARDS,
     /// Call `visitor` with the stack guard called `name`, if there is one.
     pick_guard(PickGuard::guard),
+    STACK_GUARD_TYPES,
     [NoGuard, DepthLimit, stack_guard_stacker::StackerGuard]
 );
 
@@ -364,6 +374,35 @@ pub fn implementations(part: Part) -> Vec<&'static PartImplementation> {
     }
 }
 
+/// The type of the implementation of `part` called `name`, as written in the
+/// lists above: for tools that generate code which names it. `None` if there
+/// is no such implementation.
+pub fn part_type(part: Part, name: &str) -> Option<&'static str> {
+    fn types<T: ?Sized>(choices: &[Choice<T>]) -> Vec<&'static str> {
+        choices.iter().map(|choice| choice.ty).collect()
+    }
+    let types = match part {
+        Part::Lexer => types(LEXERS),
+        Part::Diagnostics => types(DIAGNOSTICS),
+        Part::IntFormat => types(INT_FORMATS),
+        Part::Escape => types(ESCAPES),
+        Part::Symbols => SYMBOLS_TYPES.to_vec(),
+        Part::ScopeMap => SCOPE_MAP_TYPES.to_vec(),
+        Part::Hasher => HASHER_TYPES.to_vec(),
+        Part::StackGuard => STACK_GUARD_TYPES.to_vec(),
+        Part::Observer => vec!["mal_parts::NoObserver", "mal_parts::DebugEval"],
+        Part::Clock => types(CLOCKS),
+        Part::Files => types(FILES),
+        Part::Segmenter => types(SEGMENTERS),
+        Part::Console => types(CONSOLES),
+        other => unreachable!("part `{other}` has no list of implementations"),
+    };
+    let index = implementations(part)
+        .iter()
+        .position(|imp| imp.name == name)?;
+    Some(types[index])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -394,6 +433,20 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn every_part_has_a_type() {
+        for part in Part::ALL {
+            for imp in implementations(part) {
+                assert!(part_type(part, imp.name).is_some(), "{part}/{}", imp.name);
+            }
+            assert_eq!(part_type(part, "nope"), None);
+        }
+        assert_eq!(
+            part_type(Part::Hasher, "fnv").map(|ty| ty.replace(' ', "")),
+            Some("env_fnv::FnvHasher".to_owned())
+        );
     }
 
     /// Every environment the parts can make behaves like every other: the

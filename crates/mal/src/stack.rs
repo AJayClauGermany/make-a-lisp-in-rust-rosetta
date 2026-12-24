@@ -172,11 +172,14 @@ macro_rules! rows {
     (
         $(#[$list_doc:meta])* $list:ident,
         $(#[$pick_doc:meta])* $pick:ident($visitor:ident :: $method:ident),
+        $types:ident,
         $row_trait:ident,
         [$($ty:ty),+ $(,)?]
     ) => {
         $(#[$list_doc])*
         pub const $list: &[&Implementation] = &[$(<$ty as $row_trait>::IMPLEMENTATION),+];
+
+        const $types: &[&str] = &[$(stringify!($ty)),+];
 
         $(#[$pick_doc])*
         pub fn $pick<V: $visitor>(name: &str, visitor: V) -> Option<V::Output> {
@@ -235,6 +238,7 @@ rows!(
     READERS,
     /// Call `visitor` with the reader row called `name`, if there is one.
     pick_reader(PickReader::reader),
+    READER_TYPES,
     Row,
     [
         reader_std::StdReader,
@@ -258,6 +262,7 @@ rows!(
     PRINTERS,
     /// Call `visitor` with the printer row called `name`, if there is one.
     pick_printer(PickPrinter::printer),
+    PRINTER_TYPES,
     Row,
     [
         printer_std::StdPrinter,
@@ -275,6 +280,7 @@ rows!(
     ENVS,
     /// Call `visitor` with the environment row called `name`, if there is one.
     pick_env(PickEnv::env),
+    ENV_TYPES,
     Row,
     [
         env_std::StdEnv<Value>,
@@ -301,6 +307,7 @@ rows!(
     EVALS,
     /// Call `visitor` with the evaluator row called `name`, if there is one.
     pick_eval(PickEval::eval),
+    EVAL_TYPES,
     EvalRow,
     [StdEvalRow]
 );
@@ -310,6 +317,7 @@ rows!(
     CORES,
     /// Call `visitor` with the core row called `name`, if there is one.
     pick_core(PickCore::core),
+    CORE_TYPES,
     CoreRow,
     [StdCoreRow]
 );
@@ -328,6 +336,22 @@ pub fn rows(component: Component) -> &'static [&'static Implementation] {
         Component::Core => CORES,
         other => panic!("{other} rows are not part of a stack"),
     }
+}
+
+/// The type of the row called `name`, as written in the list above: for tools
+/// that generate code which names the row. `Value` in it is
+/// [`mal_types::Value`]. `None` if there is no such row.
+pub fn row_type(component: Component, name: &str) -> Option<&'static str> {
+    let types = match component {
+        Component::Reader => READER_TYPES,
+        Component::Printer => PRINTER_TYPES,
+        Component::Env => ENV_TYPES,
+        Component::Evaluator => EVAL_TYPES,
+        Component::Core => CORE_TYPES,
+        _ => return None,
+    };
+    let index = rows(component).iter().position(|imp| imp.name == name)?;
+    Some(types[index])
 }
 
 // ---------------------------------------------------------------------------
@@ -983,6 +1007,21 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn row_types_are_the_ones_listed() {
+        let ty = |component, name| row_type(component, name).map(|ty| ty.replace(' ', ""));
+        assert_eq!(
+            ty(Component::Reader, "nom").as_deref(),
+            Some("reader_nom::NomReader")
+        );
+        assert_eq!(
+            ty(Component::Env, "fnv").as_deref(),
+            Some("env_fnv::FnvEnv<Value>")
+        );
+        assert_eq!(ty(Component::Env, "nope"), None);
+        assert_eq!(ty(Component::LineEditor, "std"), None);
     }
 
     #[test]
