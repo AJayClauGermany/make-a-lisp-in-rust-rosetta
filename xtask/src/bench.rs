@@ -1,5 +1,6 @@
 //! `cargo xtask bench`: run the benchmarks and record them as a run.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -114,27 +115,8 @@ pub fn run(args: &[String]) -> Result<()> {
         return Err(format!("no benchmarks found under {}", criterion_dir.display()).into());
     }
 
-    let (date, time, recorded_at) = timestamp();
-    let host = host(host_override);
-    let run = Run {
-        schema: run::SCHEMA,
-        id: format!("{date}-{time}-{}", host.name),
-        recorded_at,
-        host,
-        toolchain: Toolchain {
-            rustc: rustc_version(),
-        },
-        commit: git(&root, &["rev-parse", "--short=12", "HEAD"]),
-        // Runs recorded earlier and not committed yet do not change what is
-        // measured.
-        dirty: git(
-            &root,
-            &["status", "--porcelain", "--", ".", ":!runs", ":!docs"],
-        )
-        .is_some_and(|s| !s.is_empty()),
-        command,
-        benchmarks,
-    };
+    let mut run = new_run(&root, host_override, command);
+    run.benchmarks = benchmarks;
     let path = run.save(&root)?;
     eprintln!(
         "recorded {} benchmarks in {}",
@@ -148,9 +130,37 @@ pub fn run(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// A run recorded now, on this machine, with nothing in it yet.
+pub fn new_run(root: &Path, host_override: Option<String>, command: Vec<String>) -> Run {
+    let (date, time, recorded_at) = timestamp();
+    let host = host(host_override);
+    Run {
+        schema: run::SCHEMA,
+        id: format!("{date}-{time}-{}", host.name),
+        recorded_at,
+        host,
+        toolchain: Toolchain {
+            rustc: rustc_version(),
+        },
+        commit: git(root, &["rev-parse", "--short=12", "HEAD"]),
+        // Runs recorded earlier and not committed yet do not change what is
+        // measured.
+        dirty: git(
+            root,
+            &["status", "--porcelain", "--", ".", ":!runs", ":!docs"],
+        )
+        .is_some_and(|s| !s.is_empty()),
+        command,
+        benchmarks: Vec::new(),
+        tools: BTreeMap::new(),
+        lockfile: git(root, &["hash-object", "Cargo.lock"]),
+        measurements: Vec::new(),
+    }
+}
+
 /// Ask cargo where the target directory is, honouring `CARGO_TARGET_DIR`
 /// and `.cargo/config.toml`.
-fn target_dir(root: &Path, cargo: &std::ffi::OsStr) -> Result<PathBuf> {
+pub fn target_dir(root: &Path, cargo: &std::ffi::OsStr) -> Result<PathBuf> {
     let output = Command::new(cargo)
         .args(["metadata", "--format-version", "1", "--no-deps"])
         .current_dir(root)

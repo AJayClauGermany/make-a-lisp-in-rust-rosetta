@@ -15,6 +15,9 @@ mal-traits = { path = "../mal-traits" }
 # Plots and rayon are left out: the numbers are exported to `runs/` by
 # `cargo xtask bench` and rendered into the docs from there.
 criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
+# Counts allocations. It brings its own global allocator, so nothing here needs
+# `unsafe`.
+dhat = "0.3.3"
 
 [lints]
 workspace = true

@@ -149,7 +149,7 @@ checked on crates.io on 2026-11-25.
 | crate(s) | what it changes | why combinations matter | needs |
 |----------|-----------------|-------------------------|-------|
 | [mimalloc] 0.1.52, [tikv-jemallocator] 0.7.0, [snmalloc-rs] 0.7.6 | the global allocator | every row allocates (`Rc` values, scopes, strings); an allocator can favour one row's pattern over another's | a build axis (cargo feature per allocator; one binary per allocator), not a trait |
-| [dhat] 0.3.3, [stats_alloc] 0.1.10 | counts allocations | separates "allocates less" from "computes faster" in a combination | a counting allocator in the bench binary |
+| [dhat] 0.3.3, [stats_alloc] 0.1.10 | counts allocations | separates "allocates less" from "computes faster" in a combination | `cargo xtask measure alloc` counts with dhat for single rows and parts; combinations are next |
 | [ustr] 1.1.0, [string-interner] 0.20.0, [symbol_table] 0.5.0 + [nohash-hasher] 0.2.0 | interned symbols with precomputed hashes | the reader interns once; the env hashes nothing. Only pays off if both rows use it, which is an interaction by construction | an interned symbol in `Value`; the env half is the `symbols` [part](parts.md) (string-interner is one now) |
 | [compact_str] 0.10.0, [smol_str] 0.3.7, [ecow] 0.3.1, [arcstr] 1.2.0, [hipstr] 0.8.0 | small or shared strings for `Str`/`Symbol` | changes allocation in the reader, key cost in the env, and copies in the printer | a `Value` representation choice |
 | [triomphe] 0.1.17, [rclite] 0.4.2, [archery] 1.2.3 | `Rc` without weak counts, smaller counts, or `Rc`/`Arc` behind one type | every clone in every row | a `Value` representation choice |

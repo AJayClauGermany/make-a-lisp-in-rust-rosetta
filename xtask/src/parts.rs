@@ -117,7 +117,7 @@ fn section<'a>(
     for name in names {
         let ratio = geo_mean(log_ratios(&of(name), &std).into_values())
             .map_or_else(|| "*not measured*".to_owned(), |r| format!("{r:.2}×"));
-        let _ = writeln!(out, "| {name} | {ratio} | {} |", notes(name));
+        let _ = writeln!(out, "| {name} | {ratio} | {} |", chart::esc(notes(name)));
     }
     out.push('\n');
     if let Some(charts) = chart::render(title, names, measured) {

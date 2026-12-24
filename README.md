@@ -32,8 +32,8 @@ implementations and the published results.
 | [`crates/mal-parts`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-parts) | Reader, printer and environment assembled from [parts], and the part implementations that need no crate. No third-party dependencies. |
 | [`crates/mal-testkit`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-testkit) | Unit checks every reader, printer and environment row and every part runs (dev-dependency only). |
 | [`crates/mal`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal) | The `mal` binary: a stepA interpreter assembled from rows, `--<component> <name>` to swap one in, and `mal --list`. Its `src/stack.rs` is the single list of rows (what gets selected, listed and benchmarked, and how rows combine into stacks), and `tests/conformance.rs` runs the mal test suite against every row. |
-| [`crates/mal-bench`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-bench) | The benchmark harness: fixed workloads and one generic [Criterion] benchmark per component trait. |
-| [`xtask/`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/xtask) | `cargo xtask bench` records a run under `runs/`; `cargo xtask report` renders the newest runs into the results page. |
+| [`crates/mal-bench`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-bench) | The benchmark harness: fixed workloads and one generic benchmark per component trait, run by [Criterion], an allocation counter or an instruction counter. |
+| [`xtask/`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/xtask) | `cargo xtask bench` and `cargo xtask measure` record a run under `runs/`; `cargo xtask report` renders the newest runs into the results, scorecards and explorer pages. |
 | [`comparisons/`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/comparisons) | One crate per `<component>/<crate>` pair. Each exports an `Implementation` record and depends only on `mal-traits`, `mal-types` and the crate it compares. |
 | [`docs/`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/docs) | The [mdBook] behind the documentation site: methodology, per-component pages, results. |
 | [`oranda.json`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/oranda.json) | [oranda] configuration for the site, built and published from `main` by `.github/workflows/web.yml`. |
@@ -138,9 +138,16 @@ Every implementation is timed with Criterion on the same fixed workloads.
 newest runs (components, parts and [stacks]) together with the implementation registry, so it always shows
 every registered row, measured or not. Above each table, charts drawn from
 the same numbers show each implementation's time relative to `std`, overall
-and per workload. CI fails if the page is stale. The
-binary-size, build-time and test-suite columns of the methodology are not
-measured yet; see the [benchmarking page][benchmarking].
+and per workload. CI fails if the page is stale. See the
+[benchmarking page][benchmarking] for the mechanics.
+
+Run time is one metric of about twenty. `cargo xtask measure` records the
+others for every row and part, each swapped in alone: allocations, peak heap,
+instructions, scaling with input size, start-up, memory, nesting limits,
+binary size, build time, dependencies, `unsafe` and more
+([what and how][metrics]). The [scorecards][scorecards] show them side by
+side, and the [explorer][explorer] compares the crates you pick on all axes
+at once.
 
 ## Running
 
@@ -154,7 +161,8 @@ cargo test --workspace                # includes the mal test suite for every ro
 cargo xtask bench                     # benchmark, record under runs/, regenerate docs/src/results.md
 cargo xtask bench --parts             # benchmark the parts inside the components
 cargo xtask bench --stacks 'reader=* env=*'   # benchmark whole interpreters built from combinations of rows
-cargo xtask report --check            # verify the results page matches the newest runs
+cargo xtask measure all               # every other metric; see the metrics page for the tools it needs
+cargo xtask report --check            # verify the generated pages match the newest runs
 ```
 
 To preview the documentation site locally, install [oranda] and run
@@ -179,4 +187,7 @@ Licensed under the [Mozilla Public License 2.0](https://github.com/AJayClauGerma
 [parts]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/parts.html
 [stacks]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/stacks.html
 [benchmarking]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/benchmarking.html
+[metrics]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/metrics.html
+[scorecards]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/scorecards.html
+[explorer]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/explorer.html
 [trait-notes]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/trait-notes.html

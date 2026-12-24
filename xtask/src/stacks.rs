@@ -233,6 +233,7 @@ mod tests {
             dirty: false,
             command: vec![],
             benchmarks,
+            ..Run::default()
         }
     }
 

@@ -12,10 +12,12 @@ use mal_traits::{Component, Implementation};
 
 use crate::chart;
 use crate::run::{Benchmark, Run, Throughput};
-use crate::{Result, parts, stacks, workspace_root};
+use crate::{Result, explorer, parts, scorecards, scores, stacks, workspace_root};
 
-/// Where the generated page lives, relative to the workspace root.
-pub const RESULTS_PAGE: &str = "docs/src/results.md";
+/// Where the generated pages live, relative to the workspace root.
+const RESULTS_PAGE: &str = "docs/src/results.md";
+const SCORECARDS_PAGE: &str = "docs/src/scorecards.md";
+const EXPLORER_PAGE: &str = "docs/src/explorer.md";
 
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 
@@ -28,22 +30,32 @@ pub fn run(args: &[String]) -> Result<()> {
     };
     let root = workspace_root();
     let runs = Run::load_all(&root)?;
-    let rendered = render(&runs, &mal::registry::all());
-    let path = root.join(RESULTS_PAGE);
-    let current = fs::read_to_string(&path).unwrap_or_default();
-    if current == rendered {
-        eprintln!("{RESULTS_PAGE} is up to date");
+    let slots = scores::collect(&runs);
+    let pages = [
+        (RESULTS_PAGE, render(&runs, &mal::registry::all())),
+        (SCORECARDS_PAGE, scorecards::render(&slots, &runs)),
+        (EXPLORER_PAGE, explorer::render(&slots)?),
+    ];
+    let mut stale = Vec::new();
+    for (page, rendered) in pages {
+        let path = root.join(page);
+        if fs::read_to_string(&path).unwrap_or_default() == rendered {
+            eprintln!("{page} is up to date");
+        } else if check {
+            stale.push(page);
+        } else {
+            fs::write(&path, rendered)?;
+            eprintln!("wrote {page}");
+        }
+    }
+    if stale.is_empty() {
         return Ok(());
     }
-    if check {
-        return Err(format!(
-            "{RESULTS_PAGE} is out of date; run `cargo xtask report` and commit the result"
-        )
-        .into());
-    }
-    fs::write(&path, rendered)?;
-    eprintln!("wrote {RESULTS_PAGE}");
-    Ok(())
+    Err(format!(
+        "out of date: {}; run `cargo xtask report` and commit the result",
+        stale.join(", ")
+    )
+    .into())
 }
 
 /// `compare <RUN> <RUN>`: the benchmarks both runs have, side by side.
@@ -326,7 +338,7 @@ fn render_runs_index(out: &mut String, runs: &[Run]) {
         "Newest first. Each row links to the raw `results.json`; `cargo xtask compare <a> <b>`\n\
          prints the benchmarks two runs share.\n\n",
     );
-    out.push_str("| run | recorded (UTC) | host | toolchain | commit | benchmarks |\n|---|---|---|---|---|---:|\n");
+    out.push_str("| run | recorded (UTC) | host | toolchain | commit | benchmarks | measurements |\n|---|---|---|---|---|---:|---:|\n");
     for run in runs {
         let commit = run
             .commit
@@ -334,14 +346,15 @@ fn render_runs_index(out: &mut String, runs: &[Run]) {
             .map_or_else(|| "-".to_owned(), |c| format!("`{c}`"));
         let _ = writeln!(
             out,
-            "| [`{}`]({REPOSITORY}/blob/main/runs/{}/results.json) | {} | `{}` | `{}` | {} | {} |",
+            "| [`{}`]({REPOSITORY}/blob/main/runs/{}/results.json) | {} | `{}` | `{}` | {} | {} | {} |",
             run.id,
             run.id,
             run.recorded_at.replace('T', " ").trim_end_matches('Z'),
             run.host.name,
             run.toolchain.rustc,
             commit,
-            run.benchmarks.len()
+            run.benchmarks.len(),
+            run.measurements.len()
         );
     }
 }
@@ -406,7 +419,7 @@ pub fn delta(new: f64, old: f64) -> String {
 }
 
 /// Three significant digits, without scientific notation.
-fn significant(value: f64) -> String {
+pub fn significant(value: f64) -> String {
     if value >= 100.0 {
         format!("{value:.0}")
     } else if value >= 10.0 {
@@ -449,6 +462,7 @@ mod tests {
                 std_dev_ns: 1.5,
                 throughput: Some(Throughput::Bytes(2)),
             }],
+            ..Run::default()
         }
     }
 

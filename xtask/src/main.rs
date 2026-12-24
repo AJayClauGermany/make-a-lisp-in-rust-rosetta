@@ -3,8 +3,10 @@
 //!
 //! * `bench`: run the Criterion benchmarks, store the results as one run
 //!   under `runs/`, and regenerate the results page.
-//! * `report`: regenerate `docs/src/results.md` from the newest
-//!   component, part and stack runs (or check that it is current, for CI).
+//! * `measure`: record every other metric (allocations, instructions, sizes,
+//!   build times, ...) as a run.
+//! * `report`: regenerate the results, scorecards and explorer pages from the
+//!   newest runs (or check that they are current, for CI).
 //! * `compare`: print two recorded runs side by side.
 //!
 //! The binary and library crates of the comparison are kept dependency-free;
@@ -12,10 +14,17 @@
 
 mod bench;
 mod chart;
+mod explorer;
+mod measure;
+mod metrics;
 mod parts;
 mod report;
 mod run;
+mod scale_sizes;
+mod scorecards;
+mod scores;
 mod stacks;
+mod subject;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -25,7 +34,7 @@ pub type Error = Box<dyn std::error::Error>;
 /// Result alias for task functions.
 pub type Result<T> = std::result::Result<T, Error>;
 
-const USAGE: &str = "\
+const USAGE_BEFORE: &str = "\
 Usage: cargo xtask <COMMAND>
 
 Commands:
@@ -35,14 +44,20 @@ Commands:
           interpreters built from combinations of rows instead of the
           components: SPEC is `sweep` (each row swapped into std alone),
           `all`, or e.g. 'reader=nom,winnow env=*' (see docs/src/stacks.md).
-          With --parts, benchmark the parts inside the components
+          With --parts, benchmark the parts inside the components";
+
+const USAGE_AFTER: &str = "\
   report [--check]
-          Regenerate docs/src/results.md from the newest component, part and
-          stack runs under runs/.
-          With --check, exit 1 instead if the page would change
+          Regenerate results.md, scorecards.md and explorer.md under docs/src/
+          from the newest runs under runs/.
+          With --check, exit 1 instead if a page would change
   compare <RUN> <RUN>
           Print the benchmarks two runs have in common, with the change
   help    Print this help";
+
+fn usage() -> String {
+    format!("{USAGE_BEFORE}\n{}\n{USAGE_AFTER}", measure::USAGE)
+}
 
 /// The repository root: the parent of this crate's directory.
 ///
@@ -61,14 +76,15 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
         Some("bench") => bench::run(&args[1..]),
+        Some("measure") => measure::run(&args[1..]),
         Some("report") => report::run(&args[1..]),
         Some("compare") => report::compare(&args[1..]),
         Some("help" | "-h" | "--help") => {
-            println!("{USAGE}");
+            println!("{}", usage());
             Ok(())
         }
-        Some(other) => Err(format!("unknown command `{other}`\n\n{USAGE}").into()),
-        None => Err(USAGE.into()),
+        Some(other) => Err(format!("unknown command `{other}`\n\n{}", usage()).into()),
+        None => Err(usage().into()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

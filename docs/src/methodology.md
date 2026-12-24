@@ -22,11 +22,11 @@ Every component has a `std` row: the smallest implementation using only the
 standard library. It is the `null` row of the rosetta tables and the zero
 point for the overhead columns.
 
-The `mal` binary currently links every row, so that the conformance tests
-and `mal --reader nom` can select any of them at run time. The planned
-binary-size column needs a `mal` built with only the baselines plus the one
-row being measured; that means putting each non-`std` row behind a cargo
-feature, which is not done yet.
+The `mal` binary links every row, so that the conformance tests and `mal
+--reader nom` can select any of them at run time. Its size and start-up
+therefore say nothing about one row. Those are measured on generated *probe*
+binaries, which link the baselines and the one implementation being measured;
+see [Metrics](metrics.md#size-and-behaviour-m13-to-m17-m19).
 
 ## Columns
 
@@ -43,18 +43,21 @@ Produced by `cargo xtask bench` and committed under `runs/`, one directory
 per run; the [Results](results.md) page is generated from the newest run
 that measured components and, for its Stacks section, the newest that
 measured stacks.
-See [Benchmarking](benchmarking.md) for the mechanics, and the
-[metrics plan](metrics.md) for the further metrics intended.
+See [Benchmarking](benchmarking.md) for the mechanics. `cargo xtask measure`
+records the other metrics, one implementation swapped in at a time, for the
+[scorecards](scorecards.md) and the [explorer](explorer.md).
 
-| column | how it is measured | status |
-|--------|--------------------|--------|
-| Run time (micro) | Criterion benchmarks of the row's trait methods on the fixed workloads in `mal_bench::corpus`: mean and standard deviation per iteration, throughput where the workload has a size. One Criterion group per row, `<component>/<name>`. | recorded |
-| Overhead (release) | Release binary size of `mal` with only this row wired in, minus the size with only the `std` baselines. Built with the workspace `release` profile (fat LTO, one codegen unit, symbols stripped). Needs per-row cargo features first (see above). | planned |
-| Build (debug) | Wall-clock time of a from-scratch `cargo build` of the row's package in the `dev` profile. | planned |
-| Run (release) | Wall-clock time of the mal test suite for the row's highest step, release build. | planned |
-| Step reached | The highest `stepN` of the mal test suite the row passes. Steps are cumulative. | from the registry |
-| Downloads | crates.io recent downloads badge for the headline crate. | planned |
-| Version | The exact version compiled against. | from the registry |
+| column | how it is measured | where |
+|--------|--------------------|-------|
+| Run time (micro) | Criterion benchmarks of the row's trait methods on the fixed workloads in `mal_bench::corpus`: mean and standard deviation per iteration, throughput where the workload has a size. One Criterion group per row, `<component>/<name>`. | results |
+| Binary size | A release build of the interpreter with only this row swapped in, compared with the all-`std` one. Built with the workspace `release` profile (fat LTO, one codegen unit, symbols stripped). | scorecards |
+| Build | Wall-clock time of a from-scratch `cargo build` of the row's package, in the `dev` and `release` profiles. | scorecards |
+| Run (release) | Wall-clock time of a process evaluating the mal test suite. | scorecards |
+| Step reached | The highest `stepN` of the mal test suite the row passes. Steps are cumulative. | both, from the registry |
+| Downloads | crates.io downloads of the headline crate over the 90 days before the run. | scorecards |
+| Version | The exact version compiled against. | both, from the registry |
+
+[Metrics](metrics.md) has the full list, with what each number leaves out.
 
 The host (name, OS, architecture, CPU model and count), toolchain, commit
 and exact benchmark command of every run are recorded alongside the numbers,

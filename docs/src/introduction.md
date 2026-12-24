@@ -14,6 +14,7 @@ crate, built and measured identically, presented in a table.
 ## What you will find here
 
 - **Methodology**: what is measured, how, and what the columns mean.
+- **Metrics**: everything measured beside run time, how, and its limits.
 - **The Make-a-Lisp steps**: the ladder every implementation climbs, and
   which component each step exercises.
 - **Architecture**: the traits in `mal-traits` that all implementations are
@@ -24,7 +25,9 @@ crate, built and measured identically, presented in a table.
   crate's idioms, and the refinements proposed.
 - **Components**: one page per component with the candidate crates, the
   qualitative comparison table and notes on what the job demands.
-- **Results**: the measured tables from the most recent runs.
+- **Results**: the run times from the most recent runs.
+- **Scorecards**: every metric of every implementation, side by side.
+- **Explorer**: pick implementations and compare them on all axes at once.
 
 ## Status
 

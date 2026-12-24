@@ -109,7 +109,7 @@ pub fn render(title: &str, order: &[&str], measured: &[&Benchmark]) -> Option<St
 /// Time of `b` relative to the baseline's time on the same workload.
 fn ratio(b: &Benchmark, baseline: &[&Benchmark]) -> Option<f64> {
     let base = baseline.iter().find(|x| x.workload == b.workload)?;
-    (base.mean_ns > 0.0 && b.mean_ns > 0.0).then(|| b.mean_ns / base.mean_ns)
+    (base.mean_ns > 0.0 && b.mean_ns > 0.0).then_some(b.mean_ns / base.mean_ns)
 }
 
 fn bucket(r: f64) -> usize {
@@ -120,7 +120,7 @@ fn bucket(r: f64) -> usize {
 }
 
 /// A ratio as printed on the charts: two significant figures below 10.
-fn times(r: f64) -> String {
+pub fn times(r: f64) -> String {
     if r >= 9.95 {
         format!("{r:.0}×")
     } else if r >= 0.995 {
@@ -141,7 +141,7 @@ fn pow2_label(k: i32) -> String {
     }
 }
 
-fn esc(s: &str) -> String {
+pub fn esc(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
@@ -345,78 +345,77 @@ fn summary(
     );
 }
 
-/// Geometry of one heatmap cell.
-struct Cell {
-    x: f64,
-    y: f64,
-    w: f64,
-    h: f64,
+/// What one heatmap cell shows.
+pub struct Cell {
+    /// How many times as costly as the baseline, which decides the colour;
+    /// `None` is neutral.
+    pub cost: Option<f64>,
+    /// The text in the cell.
+    pub label: String,
+    /// The hover text.
+    pub tip: String,
+    pub kind: CellKind,
 }
 
-/// One heatmap cell: `b` is the measurement, if there is one.
-fn heat_cell(
-    out: &mut String,
-    cell: &Cell,
-    name: &str,
-    workload: &str,
-    b: Option<&Benchmark>,
-    baseline: &[&Benchmark],
-) {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum CellKind {
+    /// A comparison with the baseline.
+    Value,
+    /// The baseline's own value.
+    Baseline,
+    /// Nothing was measured.
+    Missing,
+}
+
+impl Cell {
+    /// An outlined cell with a dash.
+    pub fn missing(tip: String) -> Self {
+        Self {
+            cost: None,
+            label: "–".to_owned(),
+            tip,
+            kind: CellKind::Missing,
+        }
+    }
+}
+
+/// A heatmap: named columns, and rows of as many cells.
+pub struct Grid<'a> {
+    /// What it shows, for readers who cannot see it.
+    pub label: String,
+    pub cols: &'a [&'a str],
+    pub rows: Vec<(&'a str, Vec<Cell>)>,
+    /// Whether the row names are code.
+    pub mono: bool,
+    /// HTML below the chart.
+    pub caption: String,
+}
+
+fn grid_cell(out: &mut String, (left, top): (f64, f64), (width, height): (f64, f64), cell: &Cell) {
     let gap = 2.0;
     let rect = format!(
         "x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"3\"",
-        cell.x + gap / 2.0,
-        cell.y + gap / 2.0,
-        cell.w - gap,
-        cell.h - gap
+        left + gap / 2.0,
+        top + gap / 2.0,
+        width - gap,
+        height - gap
     );
     let at = format!(
         "x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"middle\"",
-        cell.x + cell.w / 2.0,
-        cell.y + cell.h / 2.0 + 4.0
+        left + width / 2.0,
+        top + height / 2.0 + 4.0
     );
-    let Some(b) = b else {
-        let _ = write!(
-            out,
-            "<g><title>{}: {} not measured</title><rect class=\"none\" {rect}/><text class=\"m\" {at}>–</text></g>",
-            esc(name),
-            esc(workload)
-        );
-        return;
+    let class = match (cell.kind, cell.cost) {
+        (CellKind::Missing, _) => "none",
+        (_, Some(cost)) => BUCKETS[bucket(cost)].1,
+        (_, None) => "c0",
     };
-    let time = format!("{} ± {}", duration(b.mean_ns), duration(b.std_dev_ns));
-    let is_baseline = name == BASELINE;
-    let r = if is_baseline {
-        None
-    } else {
-        ratio(b, baseline)
+    let ink = match class {
+        "none" => "m",
+        "f3" | "f4" | "s3" | "s4" => "w",
+        _ => "t",
     };
-    let (class, label, tip) = match r {
-        Some(r) => (
-            BUCKETS[bucket(r)].1,
-            times(r),
-            format!(
-                "{name} · {workload}: {time}, {} the time of {BASELINE}",
-                times(r)
-            ),
-        ),
-        None if is_baseline => (
-            "c0",
-            duration(b.mean_ns),
-            format!("{name} · {workload}: {time} (the baseline)"),
-        ),
-        None => (
-            "c0",
-            duration(b.mean_ns),
-            format!("{name} · {workload}: {time}; {BASELINE} has no measurement to compare with"),
-        ),
-    };
-    let ink = if matches!(class, "f3" | "f4" | "s3" | "s4") {
-        "w"
-    } else {
-        "t"
-    };
-    let style = if is_baseline {
+    let style = if cell.kind == CellKind::Baseline {
         " font-style=\"italic\""
     } else {
         ""
@@ -424,14 +423,114 @@ fn heat_cell(
     let _ = write!(
         out,
         "<g><title>{}</title><rect class=\"{class}\" {rect}/><text class=\"{ink}\" {at}{style}>{}</text></g>",
-        esc(&tip),
-        esc(&label)
+        esc(&cell.tip),
+        esc(&cell.label)
     );
+}
+
+/// Draw a heatmap with its legend and caption.
+#[allow(clippy::cast_precision_loss)]
+pub fn grid(out: &mut String, grid: &Grid) {
+    let row_label_width = if grid.mono { mono_width } else { text_width };
+    let label_w = grid
+        .rows
+        .iter()
+        .map(|(name, _)| row_label_width(name))
+        .fold(0.0, f64::max)
+        + 16.0;
+    let col_w = grid
+        .cols
+        .iter()
+        .map(|c| text_width(c) + 10.0)
+        .fold(text_width("1.58 µs") + 14.0, f64::max);
+    let cell_h = 24.0;
+    let head_h = 22.0;
+    let legend_top = head_h + cell_h * grid.rows.len() as f64 + 14.0;
+    let width = (label_w + col_w * grid.cols.len() as f64).max(BUCKETS.len() as f64 * 66.0 + 8.0);
+    let height = legend_top + 40.0;
+
+    open(out, width, height, &grid.label);
+    for (j, name) in grid.cols.iter().enumerate() {
+        let _ = write!(
+            out,
+            "<text class=\"t\" x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"middle\" font-weight=\"600\">{}</text>",
+            label_w + col_w * j as f64 + col_w / 2.0,
+            head_h - 8.0,
+            esc(name)
+        );
+    }
+    out.push('\n');
+    let font = if grid.mono {
+        " font-family=\"monospace\""
+    } else {
+        ""
+    };
+    for (i, (name, cells)) in grid.rows.iter().enumerate() {
+        let row_y = head_h + cell_h * i as f64;
+        let _ = write!(
+            out,
+            "<text class=\"t\" x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"end\"{font}>{}</text>",
+            label_w - 10.0,
+            row_y + cell_h / 2.0 + 4.0,
+            esc(name)
+        );
+        for (j, cell) in cells.iter().enumerate() {
+            let left = label_w + col_w * j as f64;
+            grid_cell(out, (left, row_y), (col_w, cell_h), cell);
+        }
+        out.push('\n');
+    }
+    legend(out, width, legend_top);
+    let _ = writeln!(
+        out,
+        "\n</svg><figcaption>{}</figcaption></figure>",
+        grid.caption
+    );
+}
+
+/// The cell of one workload: `b` is the measurement, if there is one.
+fn workload_cell(
+    name: &str,
+    workload: &str,
+    b: Option<&Benchmark>,
+    baseline: &[&Benchmark],
+) -> Cell {
+    let Some(b) = b else {
+        return Cell::missing(format!("{name}: {workload} not measured"));
+    };
+    let time = format!("{} ± {}", duration(b.mean_ns), duration(b.std_dev_ns));
+    if name == BASELINE {
+        return Cell {
+            cost: None,
+            label: duration(b.mean_ns),
+            tip: format!("{name} · {workload}: {time} (the baseline)"),
+            kind: CellKind::Baseline,
+        };
+    }
+    let cost = ratio(b, baseline);
+    let (label, tip) = match cost {
+        Some(r) => (
+            times(r),
+            format!(
+                "{name} · {workload}: {time}, {} the time of {BASELINE}",
+                times(r)
+            ),
+        ),
+        None => (
+            duration(b.mean_ns),
+            format!("{name} · {workload}: {time}; {BASELINE} has no measurement to compare with"),
+        ),
+    };
+    Cell {
+        cost,
+        label,
+        tip,
+        kind: CellKind::Value,
+    }
 }
 
 /// One row per workload, one column per measured implementation; each cell
 /// is coloured by its ratio to the baseline on the same workload.
-#[allow(clippy::cast_precision_loss)]
 fn heatmap(
     out: &mut String,
     title: &str,
@@ -455,64 +554,38 @@ fn heatmap(
     }
     workloads.sort_unstable();
 
-    let label_w = workloads.iter().map(|w| mono_width(w)).fold(0.0, f64::max) + 16.0;
-    let col_w = cols
-        .iter()
-        .map(|c| text_width(c) + 10.0)
-        .fold(text_width("1.58 µs") + 14.0, f64::max);
-    let cell_h = 24.0;
-    let head_h = 22.0;
-    let legend_top = head_h + cell_h * workloads.len() as f64 + 14.0;
-    let width = (label_w + col_w * cols.len() as f64).max(BUCKETS.len() as f64 * 66.0 + 8.0);
-    let height = legend_top + 40.0;
-
-    open(
-        out,
-        width,
-        height,
-        &format!("{title}: time of each implementation relative to {BASELINE}, per workload"),
-    );
-    for (j, name) in cols.iter().enumerate() {
-        let _ = write!(
-            out,
-            "<text class=\"t\" x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"middle\" font-weight=\"600\">{}</text>",
-            label_w + col_w * j as f64 + col_w / 2.0,
-            head_h - 8.0,
-            esc(name)
-        );
-    }
-    out.push('\n');
-    for (i, workload) in workloads.iter().enumerate() {
-        let row_y = head_h + cell_h * i as f64;
-        let _ = write!(
-            out,
-            "<text class=\"t\" x=\"{:.1}\" y=\"{:.1}\" text-anchor=\"end\" font-family=\"monospace\">{}</text>",
-            label_w - 10.0,
-            row_y + cell_h / 2.0 + 4.0,
-            esc(workload)
-        );
-        for (j, name) in cols.iter().enumerate() {
-            let cell = Cell {
-                x: label_w + col_w * j as f64,
-                y: row_y,
-                w: col_w,
-                h: cell_h,
-            };
-            let b = measured
+    let rows = workloads
+        .into_iter()
+        .map(|workload| {
+            let cells = cols
                 .iter()
-                .copied()
-                .find(|b| b.implementation == *name && b.workload == *workload);
-            heat_cell(out, &cell, name, workload, b, baseline);
-        }
-        out.push('\n');
-    }
-    legend(out, width, legend_top);
-    let _ = writeln!(
+                .map(|name| {
+                    let b = measured
+                        .iter()
+                        .copied()
+                        .find(|b| b.implementation == *name && b.workload == workload);
+                    workload_cell(name, workload, b, baseline)
+                })
+                .collect();
+            (workload, cells)
+        })
+        .collect();
+    grid(
         out,
-        "\n</svg><figcaption>Each cell is that implementation's mean time divided by \
-         <code>{BASELINE}</code>'s on the same workload; the <code>{BASELINE}</code> column shows \
-         its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and \
-         standard deviation; the table below has every value.</figcaption></figure>"
+        &Grid {
+            label: format!(
+                "{title}: time of each implementation relative to {BASELINE}, per workload"
+            ),
+            cols: &cols,
+            rows,
+            mono: true,
+            caption: format!(
+                "Each cell is that implementation's mean time divided by \
+                 <code>{BASELINE}</code>'s on the same workload; the <code>{BASELINE}</code> column shows \
+                 its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and \
+                 standard deviation; the table below has every value."
+            ),
+        },
     );
 }
 

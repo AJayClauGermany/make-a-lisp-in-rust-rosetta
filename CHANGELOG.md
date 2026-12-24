@@ -7,6 +7,18 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- `cargo xtask measure` records twenty metrics beside run time for every row
+  and part, each swapped in alone: allocations and peak heap (dhat),
+  instructions and simulated cache misses (callgrind), scaling with input
+  size, test-suite time, start-up, resident memory, nesting limits, binary
+  size, LLVM IR, build and rebuild time, dependencies, build scripts, `unsafe`
+  (cargo-geiger), adapter code, minimum Rust version, licences and downloads.
+  Size and process metrics come from a generated interpreter per
+  implementation. See `docs/src/metrics.md`.
+- Two generated pages: the scorecards, one heatmap of all metrics per component
+  and part, and the explorer, where implementations are switched on and off
+  and compared on a radar chart, in bars per metric, over input size and in a
+  table.
 - Parts: thirteen separable jobs below the components (lexer, diagnostics,
   int-format, escape, symbols, scope-map, hasher, stack-guard, observer,
   clock, files, segmenter, console), one small trait each in
