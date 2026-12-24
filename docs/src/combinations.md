@@ -23,8 +23,12 @@ where it is not. [Stacks](stacks.md) explains how they are built and
 - The **interaction** is measured over predicted. At 1× the two do not affect
   each other. Whether below or above is better depends on the metric; the
   tables say which.
-- Interactions count from 5% for timings, memory and instructions, and from 1%
-  for the rest.
+- Interactions count from 10% for what a whole process does (test suite,
+  start-up, resident memory), from 5% for the other timings, peak heap and
+  instructions, and from 1% for the rest. Environments with the same map and
+  different hashers show the noise: `btree`, `litemap` and `smallvec` do not
+  hash, so all their stacks should be equal. Those processes differ by 2%, and
+  an interaction compares four of them.
 - All stacks are measured in one binary. Code that several of them use, such as
   the lookup in one kind of map, may not be inlined where code that only one
   uses is. That moves instructions by a few percent.
@@ -52,10 +56,10 @@ for parts.
 | Allocations | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
 | Bytes allocated | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
 | Peak heap | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
-| mal test suite | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Start-up | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Resident memory | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Deepest nesting | 0 | 0 | 0 | 0 | not recorded for stacks yet |
+| mal test suite | 287 | 0 | 224 | 15 | [`20261224-222441-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-222441-vm/results.json) |
+| Start-up | 287 | 0 | 224 | 15 | [`20261224-222441-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-222441-vm/results.json) |
+| Resident memory | 287 | 0 | 224 | 15 | [`20261224-222441-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-222441-vm/results.json) |
+| Deepest nesting | 287 | 0 | 224 | 15 | [`20261224-222441-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-222441-vm/results.json) |
 | Binary size | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
 | Generated LLVM IR | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
 | Clean build, release | 0 | 0 | 0 | 0 | not recorded for stacks yet |
@@ -69,7 +73,7 @@ for parts.
 ## Do they affect each other?
 
 How far the interactions are from 1×, by what is combined. *Beyond* counts the
-stacks that are further off than noise (5% for timings, memory and instructions, else 1%).
+stacks that are further off than the noise given above.
 
 | metric | combined | stacks | median | 95th percentile | beyond | furthest | stack |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -91,6 +95,22 @@ stacks that are further off than noise (5% for timings, memory and instructions,
 | Peak heap | three rows | 858 | 0% | 3.6% | 20 | 0.778× | `reader=lalrpop,printer=pretty,env=imbl` |
 | Peak heap | environment parts | 207 | 1.3% | 18% | 54 | 0.785× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
 | Peak heap | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| mal test suite | two rows | 287 | 2.8% | 7.7% | 6 | 1.207× | `reader=winnow,env=indexmap` |
+| mal test suite | environment parts | 207 | 5.3% | 20% | 43 | 0.748× | `env=parts,symbols=lasso,scope-map=litemap,hasher=xxhash-rust` |
+| mal test suite | printer parts | 8 | 4.9% | 14% | 1 | 0.857× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| mal test suite | other | 60 | 2.9% | 7.3% | 0 | 1.094× | `env=ahash,stack-guard=limit` |
+| Start-up | two rows | 287 | 2.5% | 8.0% | 3 | 0.891× | `reader=nom,printer=pretty` |
+| Start-up | environment parts | 207 | 3.6% | 9.4% | 6 | 1.167× | `env=parts,symbols=lasso,scope-map=rpds,hasher=xxhash-rust` |
+| Start-up | printer parts | 8 | 2.3% | 5.7% | 0 | 0.943× | `printer=parts,int-format=ufmt,escape=memchr` |
+| Start-up | other | 60 | 2.7% | 8.5% | 2 | 1.124× | `env=parts,hasher=xxhash-rust,stack-guard=limit` |
+| Resident memory | two rows | 287 | 1.3% | 3.5% | 0 | 1.056× | `reader=lalrpop,env=rapidhash` |
+| Resident memory | environment parts | 207 | 2.5% | 5.8% | 0 | 1.081× | `env=parts,symbols=string-interner,scope-map=litemap,hasher=ahash` |
+| Resident memory | printer parts | 8 | 1.7% | 3.2% | 0 | 1.032× | `printer=parts,int-format=numtoa,escape=aho-corasick` |
+| Resident memory | other | 60 | 1.1% | 2.8% | 0 | 1.043× | `reader=lalrpop,stack-guard=stacker` |
+| Deepest nesting | two rows | 287 | 0.1% | 1.1% | 29 | 1.014× | `reader=lalrpop,env=foldhash` |
+| Deepest nesting | environment parts | 207 | 1.0% | 17% | 108 | 1.253× | `env=parts,symbols=string-interner,scope-map=smallvec,hasher=xxhash-rust` |
+| Deepest nesting | printer parts | 8 | 0.2% | 4.3% | 4 | 1.043× | `printer=parts,int-format=numtoa,escape=memchr` |
+| Deepest nesting | other | 60 | 0.2% | 14% | 13 | 1.938× | `env=parts,hasher=xxhash-rust,stack-guard=stacker` |
 | Binary size | two rows | 287 | 0.0% | 0.2% | 0 | 1.002× | `reader=parts,env=smallvec` |
 | Binary size | environment parts | 207 | 0.4% | 1.1% | 16 | 0.979× | `env=parts,symbols=string-interner,scope-map=imbl,hasher=xxhash-rust` |
 | Binary size | printer parts | 8 | 0.0% | 0.1% | 0 | 1.001× | `printer=parts,int-format=lexical,escape=aho-corasick` |
@@ -195,6 +215,67 @@ Of 376 pairs, 14 do better together than predicted and 0 worse. Off: `scope-map=
 | `env=parts,scope-map=imbl,hasher=rapidhash` | 2.196× | 2.382× | 0.922× (better together) |
 | `env=parts,scope-map=imbl,hasher=rustc-hash` | 2.196× | 2.382× | 0.922× (better together) |
 
+### mal test suite
+
+Of 436 pairs, 7 do better together than predicted and 7 worse. Off: `int-format=itoa` 1 of 2, `escape=aho-corasick` 1 of 4, `symbols=lasso` 3 of 13, `scope-map=btree` 2 of 9, `scope-map=litemap` 2 of 9.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `env=parts,symbols=lasso,scope-map=litemap` | 1.179× | 1.576× | 0.748× (better together) |
+| `env=parts,symbols=string-interner,scope-map=litemap` | 1.037× | 1.373× | 0.755× (better together) |
+| `env=parts,symbols=lasso,hasher=xxhash-rust` | 1.131× | 1.334× | 0.848× (better together) |
+| `printer=parts,int-format=itoa,escape=aho-corasick` | 1.010× | 1.180× | 0.857× (better together) |
+| `printer=parts,env=rustc-hash` | 0.829× | 0.937× | 0.884× (better together) |
+| `printer=parts,env=rpds` | 1.167× | 1.316× | 0.887× (better together) |
+| `env=parts,symbols=lasso,hasher=rustc-hash` | 1.110× | 1.245× | 0.892× (better together) |
+| `reader=winnow,env=indexmap` | 1.312× | 1.087× | 1.207× (worse together) |
+| `env=parts,scope-map=btree,hasher=rapidhash` | 1.088× | 0.917× | 1.187× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=rapidhash` | 1.016× | 0.863× | 1.178× (worse together) |
+| `printer=itoa,env=lasso` | 1.242× | 1.092× | 1.137× (worse together) |
+| `reader=parts,env=ahash` | 0.947× | 0.851× | 1.113× (worse together) |
+| `env=parts,scope-map=btree,hasher=fnv` | 1.051× | 0.953× | 1.103× (worse together) |
+| `reader=logos,env=lasso` | 1.169× | 1.062× | 1.100× (worse together) |
+
+### Start-up
+
+Of 436 pairs, 3 do better together than predicted and 3 worse. Off: `hasher=xxhash-rust` 3 of 12, `scope-map=litemap` 1 of 9, `reader=logos` 2 of 21, `env=rustc-hash` 1 of 19, `reader=nom` 1 of 21.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `reader=nom,printer=pretty` | 0.915× | 1.027× | 0.891× (better together) |
+| `reader=logos,printer=itoa` | 0.940× | 1.050× | 0.895× (better together) |
+| `reader=logos,env=rustc-hash` | 0.916× | 1.019× | 0.899× (better together) |
+| `env=parts,hasher=xxhash-rust,stack-guard=limit` | 0.939× | 0.835× | 1.124× (worse together) |
+| `env=parts,hasher=xxhash-rust,stack-guard=stacker` | 0.984× | 0.878× | 1.121× (worse together) |
+| `env=parts,scope-map=litemap,hasher=xxhash-rust` | 0.993× | 0.901× | 1.102× (worse together) |
+
+### Resident memory
+
+None of 436 pairs is more than 10% off.
+
+### Deepest nesting
+
+Of 436 pairs, 74 do better together than predicted and 6 worse. Off: `int-format=numtoa` 2 of 2, `hasher=rustc-hash` 9 of 12, `escape=aho-corasick` 3 of 4, `hasher=xxhash-rust` 8 of 12, `scope-map=btree` 6 of 9.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `env=parts,hasher=xxhash-rust,stack-guard=stacker` | 2.213× | 1.142× | 1.938× (better together) |
+| `env=smallvec,stack-guard=stacker` | 2.208× | 1.391× | 1.588× (better together) |
+| `env=slotmap,stack-guard=stacker` | 2.213× | 1.691× | 1.308× (better together) |
+| `env=parts,scope-map=btree,hasher=xxhash-rust` | 1.026× | 0.865× | 1.186× (better together) |
+| `env=parts,scope-map=litemap,hasher=xxhash-rust` | 1.017× | 0.864× | 1.177× (better together) |
+| `env=parts,symbols=string-interner,hasher=xxhash-rust` | 0.984× | 0.845× | 1.164× (better together) |
+| `env=parts,symbols=lasso,hasher=xxhash-rust` | 0.984× | 0.847× | 1.161× (better together) |
+| `env=lasso,stack-guard=stacker` | 2.208× | 1.938× | 1.139× (better together) |
+| `env=parts,scope-map=smallvec,hasher=xxhash-rust` | 0.899× | 0.796× | 1.129× (better together) |
+| `env=parts,symbols=string-interner,scope-map=smallvec` | 0.986× | 0.882× | 1.118× (better together) |
+| `printer=parts,int-format=ufmt,escape=aho-corasick` | 0.823× | 0.845× | 0.975× (worse together) |
+| `printer=parts,int-format=numtoa,escape=aho-corasick` | 0.808× | 0.827× | 0.977× (worse together) |
+| `env=parts,scope-map=indexmap,hasher=rustc-hash` | 0.971× | 0.989× | 0.982× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=imbl` | 0.984× | 0.997× | 0.987× (worse together) |
+| `env=parts,symbols=lasso,scope-map=imbl` | 0.986× | 0.999× | 0.987× (worse together) |
+| `env=parts,symbols=lasso,scope-map=btree` | 0.984× | 0.996× | 0.988× (worse together) |
+
 ### Binary size
 
 Of 436 pairs, 1 do better together than predicted and 0 worse. Off: `hasher=xxhash-rust` 1 of 12, `symbols=string-interner` 1 of 13.
@@ -287,6 +368,10 @@ left is what only happens when all three meet.
 | Allocations | 984 | 0% | 0.0% | 0 | 0.999× | `env=parts,symbols=string-interner,scope-map=imbl,hasher=foldhash` |
 | Bytes allocated | 984 | 0% | 0.1% | 0 | 0.996× | `env=parts,symbols=lasso,scope-map=imbl,hasher=foldhash` |
 | Peak heap | 984 | 0% | 3.6% | 15 | 1.099× | `reader=chumsky,printer=pretty,env=imbl` |
+| mal test suite | 126 | 6.5% | 17% | 32 | 1.285× | `env=parts,symbols=lasso,scope-map=litemap,hasher=xxhash-rust` |
+| Start-up | 126 | 5.1% | 14% | 17 | 1.182× | `env=parts,symbols=rc-str,scope-map=indexmap,hasher=foldhash` |
+| Resident memory | 126 | 2.8% | 6.9% | 1 | 0.899× | `env=parts,symbols=rc-str,scope-map=litemap,hasher=foldhash` |
+| Deepest nesting | 126 | 0.6% | 3.8% | 47 | 0.742× | `env=parts,symbols=string-interner,scope-map=litemap,hasher=xxhash-rust` |
 | Binary size | 126 | 0.1% | 0.6% | 3 | 1.016× | `env=parts,symbols=string-interner,scope-map=litemap,hasher=xxhash-rust` |
 | Generated LLVM IR | 126 | 0% | 0.3% | 3 | 1.011× | `env=parts,symbols=string-interner,scope-map=litemap,hasher=rapidhash` |
 | Dependencies | 126 | 0% | 0% | 2 | 1.125× | `env=parts,symbols=string-interner,scope-map=hashbrown,hasher=foldhash` |
@@ -308,6 +393,22 @@ Up to 5 of the furthest per metric:
 | Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=ahash` | 2.013× | 1.093× (worse together) |
 | Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` | 1.849× | 1.093× (worse together) |
 | Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=rapidhash` | 1.849× | 1.093× (worse together) |
+| mal test suite | `env=parts,symbols=lasso,scope-map=litemap,hasher=xxhash-rust` | 1.203× | 1.285× (worse together) |
+| mal test suite | `env=parts,symbols=lasso,scope-map=btree,hasher=xxhash-rust` | 1.142× | 1.261× (worse together) |
+| mal test suite | `env=parts,symbols=rc-str,scope-map=indexmap,hasher=rustc-hash` | 1.051× | 1.237× (worse together) |
+| mal test suite | `env=parts,symbols=lasso,scope-map=litemap,hasher=foldhash` | 1.179× | 1.208× (worse together) |
+| mal test suite | `env=parts,symbols=lasso,scope-map=indexmap,hasher=rustc-hash` | 1.188× | 1.189× (worse together) |
+| Start-up | `env=parts,symbols=rc-str,scope-map=indexmap,hasher=foldhash` | 0.985× | 1.182× (worse together) |
+| Start-up | `env=parts,symbols=lasso,scope-map=btree,hasher=xxhash-rust` | 0.913× | 0.852× (better together) |
+| Start-up | `env=parts,symbols=lasso,scope-map=hashbrown,hasher=rustc-hash` | 0.955× | 1.159× (worse together) |
+| Start-up | `env=parts,symbols=rc-str,scope-map=indexmap,hasher=rustc-hash` | 0.992× | 1.152× (worse together) |
+| Start-up | `env=parts,symbols=lasso,scope-map=smallvec,hasher=xxhash-rust` | 0.926× | 0.870× (better together) |
+| Resident memory | `env=parts,symbols=rc-str,scope-map=litemap,hasher=foldhash` | 0.995× | 0.899× (better together) |
+| Deepest nesting | `env=parts,symbols=string-interner,scope-map=litemap,hasher=xxhash-rust` | 0.991× | 0.742× (worse together) |
+| Deepest nesting | `env=parts,symbols=string-interner,scope-map=btree,hasher=xxhash-rust` | 0.986× | 0.745× (worse together) |
+| Deepest nesting | `env=parts,symbols=lasso,scope-map=litemap,hasher=xxhash-rust` | 0.993× | 0.746× (worse together) |
+| Deepest nesting | `env=parts,symbols=lasso,scope-map=btree,hasher=xxhash-rust` | 0.986× | 0.748× (worse together) |
+| Deepest nesting | `env=parts,symbols=string-interner,scope-map=smallvec,hasher=xxhash-rust` | 0.984× | 0.750× (worse together) |
 | Binary size | `env=parts,symbols=string-interner,scope-map=litemap,hasher=xxhash-rust` | 1.005× | 1.016× (worse together) |
 | Binary size | `env=parts,symbols=string-interner,scope-map=smallvec,hasher=xxhash-rust` | 1.008× | 1.016× (worse together) |
 | Binary size | `env=parts,symbols=string-interner,scope-map=btree,hasher=xxhash-rust` | 1.012× | 1.016× (worse together) |
@@ -333,6 +434,10 @@ that tie share a rank.
 | Allocations | `reader=logos,env=lasso` | 0.835× | `reader=logos,env=lasso` | 0.835× | 1 of 1176 |
 | Bytes allocated | `reader=logos,env=lasso` | 0.925× | `reader=logos,env=lasso` | 0.925× | 1 of 1176 |
 | Peak heap | `env=lasso` | 0.956× | `env=lasso` | 0.956× | 1 of 1176 |
+| mal test suite | `printer=memchr,env=foldhash` | 0.816× | `reader=logos,printer=pretty,env=fnv` | - | not measured |
+| Start-up | `reader=stacker,env=fnv` | 0.877× | `reader=winnow,printer=ufmt,env=ahash` | - | not measured |
+| Resident memory | `printer=parts,env=hashbrown` | 0.980× | `reader=winnow,env=ahash` | 1.006× | 68 of 318 |
+| Deepest nesting | `reader=chumsky,printer=parts` | 1.801× | `reader=chumsky,printer=parts,env=imbl` | - | not measured |
 | Binary size | `printer=parts,env=smallvec` | 0.989× | `printer=parts,env=smallvec` | 0.989× | 1 of 318 |
 | Generated LLVM IR | `reader=parts,env=smallvec` | 0.983× | `reader=parts,printer=parts,env=smallvec` | - | not measured |
 | Dependencies | `std` | 1.000× | `std` | 1.000× | 1 of 318 |
@@ -369,6 +474,26 @@ that tie share a rank.
 | Peak heap | 1 | `printer=lexical,env=lasso` | 0.956× |
 | Peak heap | 1 | `printer=memchr,env=lasso` | 0.956× |
 | Peak heap | 1 | `printer=parts,env=lasso` | 0.956× |
+| mal test suite | 1 | `printer=memchr,env=foldhash` | 0.816× |
+| mal test suite | 2 | `reader=logos,env=rustc-hash` | 0.819× |
+| mal test suite | 3 | `printer=ufmt,env=rustc-hash` | 0.820× |
+| mal test suite | 4 | `reader=winnow,env=foldhash` | 0.826× |
+| mal test suite | 5 | `printer=memchr,env=rapidhash` | 0.826× |
+| Start-up | 1 | `reader=stacker,env=fnv` | 0.877× |
+| Start-up | 2 | `reader=parts,env=imbl` | 0.893× |
+| Start-up | 3 | `printer=memchr,env=indexmap` | 0.904× |
+| Start-up | 4 | `reader=parts,env=hashbrown` | 0.909× |
+| Start-up | 5 | `reader=winnow,printer=ufmt` | 0.911× |
+| Resident memory | 1 | `printer=parts,env=hashbrown` | 0.980× |
+| Resident memory | 2 | `reader=parts,env=parts` | 0.992× |
+| Resident memory | 3 | `printer=lexical,env=rapidhash` | 0.992× |
+| Resident memory | 4 | `printer=itoa,env=fnv` | 0.993× |
+| Resident memory | 5 | `reader=peg,printer=ufmt` | 0.993× |
+| Deepest nesting | 1 | `reader=chumsky,printer=parts` | 1.801× |
+| Deepest nesting | 1 | `reader=lalrpop,printer=parts` | 1.801× |
+| Deepest nesting | 1 | `reader=stacker,printer=parts` | 1.801× |
+| Deepest nesting | 4 | `reader=chumsky,env=imbl` | 1.777× |
+| Deepest nesting | 4 | `reader=lalrpop,env=imbl` | 1.777× |
 | Binary size | 1 | `printer=parts,env=smallvec` | 0.989× |
 | Binary size | 2 | `printer=ufmt,env=smallvec` | 0.989× |
 | Binary size | 3 | `printer=itoa,env=smallvec` | 0.990× |
@@ -410,6 +535,10 @@ that tie share a rank.
 | Allocations | `env=parts,symbols=lasso,scope-map=smallvec` | 0.709× | `env=parts,symbols=rc-str,scope-map=smallvec` | 0.709× | 1 of 224 |
 | Bytes allocated | `env=parts,symbols=lasso,scope-map=litemap` | 0.868× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.868× | 1 of 224 |
 | Peak heap | `env=parts,symbols=lasso,scope-map=litemap` | 0.920× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.920× | 1 of 224 |
+| mal test suite | `env=parts,symbols=rc-str,hasher=fnv` | 0.975× | `env=parts,symbols=string-interner,scope-map=smallvec,hasher=rapidhash` | 1.027× | 40 of 224 |
+| Start-up | `env=parts,hasher=xxhash-rust` | 0.884× | `env=parts,symbols=lasso,scope-map=btree,hasher=xxhash-rust` | 0.913× | 6 of 224 |
+| Resident memory | `env=parts,symbols=lasso,scope-map=litemap,hasher=foldhash` | 0.987× | `env=parts,symbols=string-interner,scope-map=litemap,hasher=rapidhash` | 0.999× | 35 of 224 |
+| Deepest nesting | `env=parts,scope-map=btree,hasher=rapidhash` | 1.026× | `env=parts,scope-map=imbl` | 1.024× | 7 of 224 |
 | Binary size | `env=parts,scope-map=litemap` | 0.989× | `env=parts,symbols=rc-str,scope-map=litemap,hasher=fnv` | 0.989× | 8 of 224 |
 | Generated LLVM IR | `env=parts,scope-map=litemap` | 0.983× | `env=parts,scope-map=litemap,hasher=fnv` | 0.983× | 1 of 224 |
 | Dependencies | `env=parts` | 1.000× | `env=parts` | 1.000× | 1 of 224 |
@@ -441,6 +570,26 @@ that tie share a rank.
 | Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=ahash` | 0.920× |
 | Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=fnv` | 0.920× |
 | Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=foldhash` | 0.920× |
+| mal test suite | 1 | `env=parts,symbols=rc-str,hasher=fnv` | 0.975× |
+| mal test suite | 2 | `env=parts,symbols=rc-str,scope-map=hashbrown,hasher=rapidhash` | 0.982× |
+| mal test suite | 3 | `env=parts,scope-map=smallvec,hasher=fnv` | 0.983× |
+| mal test suite | 4 | `env=parts,hasher=rapidhash` | 0.985× |
+| mal test suite | 5 | `env=parts,symbols=rc-str,scope-map=hashbrown,hasher=rustc-hash` | 0.985× |
+| Start-up | 1 | `env=parts,hasher=xxhash-rust` | 0.884× |
+| Start-up | 2 | `env=parts,symbols=rc-str,scope-map=imbl` | 0.906× |
+| Start-up | 3 | `env=parts,scope-map=hashbrown,hasher=rustc-hash` | 0.907× |
+| Start-up | 4 | `env=parts,scope-map=rpds,hasher=xxhash-rust` | 0.910× |
+| Start-up | 5 | `env=parts,scope-map=imbl,hasher=ahash` | 0.913× |
+| Resident memory | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=foldhash` | 0.987× |
+| Resident memory | 2 | `env=parts,scope-map=smallvec,hasher=xxhash-rust` | 0.990× |
+| Resident memory | 3 | `env=parts,scope-map=hashbrown,hasher=fnv` | 0.990× |
+| Resident memory | 4 | `env=parts,scope-map=hashbrown,hasher=rustc-hash` | 0.992× |
+| Resident memory | 5 | `env=parts,symbols=string-interner,scope-map=litemap,hasher=rustc-hash` | 0.992× |
+| Deepest nesting | 1 | `env=parts,scope-map=btree,hasher=rapidhash` | 1.026× |
+| Deepest nesting | 1 | `env=parts,scope-map=btree,hasher=rustc-hash` | 1.026× |
+| Deepest nesting | 1 | `env=parts,scope-map=btree,hasher=xxhash-rust` | 1.026× |
+| Deepest nesting | 1 | `env=parts,symbols=rc-str,scope-map=btree` | 1.026× |
+| Deepest nesting | 1 | `env=parts,symbols=rc-str,scope-map=btree,hasher=rustc-hash` | 1.026× |
 | Binary size | 1 | `env=parts,scope-map=litemap` | 0.989× |
 | Binary size | 1 | `env=parts,scope-map=litemap,hasher=ahash` | 0.989× |
 | Binary size | 1 | `env=parts,scope-map=litemap,hasher=fnv` | 0.989× |
@@ -482,6 +631,10 @@ that tie share a rank.
 | Allocations | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
 | Bytes allocated | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
 | Peak heap | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+| mal test suite | `printer=parts,escape=memchr` | 0.986× | `printer=parts,int-format=lexical,escape=memchr` | 1.038× | 12 of 15 |
+| Start-up | `printer=parts,int-format=numtoa` | 0.951× | `printer=parts,int-format=numtoa` | 0.951× | 1 of 15 |
+| Resident memory | `printer=parts,int-format=itoa,escape=memchr` | 1.003× | `printer=parts` | 1.003× | 2 of 15 |
+| Deepest nesting | `printer=parts,int-format=ufmt` | 1.087× | `printer=parts,int-format=ufmt` | 1.087× | 1 of 15 |
 | Binary size | `printer=parts` | 0.998× | `printer=parts` | 0.998× | 1 of 15 |
 | Generated LLVM IR | `printer=parts` | 0.997× | `printer=parts` | 0.997× | 1 of 15 |
 | Dependencies | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
@@ -513,6 +666,26 @@ that tie share a rank.
 | Peak heap | 1 | `printer=parts,escape=memchr` | 1.000× |
 | Peak heap | 1 | `printer=parts,int-format=itoa` | 1.000× |
 | Peak heap | 1 | `printer=parts,int-format=lexical` | 1.000× |
+| mal test suite | 1 | `printer=parts,escape=memchr` | 0.986× |
+| mal test suite | 2 | `printer=parts,int-format=lexical,escape=aho-corasick` | 0.993× |
+| mal test suite | 3 | `printer=parts,int-format=ufmt,escape=aho-corasick` | 0.995× |
+| mal test suite | 4 | `printer=parts,int-format=itoa,escape=memchr` | 1.004× |
+| mal test suite | 5 | `printer=parts,int-format=numtoa,escape=memchr` | 1.007× |
+| Start-up | 1 | `printer=parts,int-format=numtoa` | 0.951× |
+| Start-up | 2 | `printer=parts,int-format=itoa` | 0.961× |
+| Start-up | 3 | `printer=parts,int-format=itoa,escape=aho-corasick` | 0.968× |
+| Start-up | 4 | `printer=parts` | 0.968× |
+| Start-up | 5 | `printer=parts,int-format=lexical,escape=memchr` | 0.973× |
+| Resident memory | 1 | `printer=parts,int-format=itoa,escape=memchr` | 1.003× |
+| Resident memory | 2 | `printer=parts` | 1.003× |
+| Resident memory | 3 | `printer=parts,int-format=numtoa` | 1.005× |
+| Resident memory | 4 | `printer=parts,int-format=itoa` | 1.007× |
+| Resident memory | 5 | `printer=parts,int-format=ufmt,escape=memchr` | 1.009× |
+| Deepest nesting | 1 | `printer=parts,int-format=ufmt` | 1.087× |
+| Deepest nesting | 1 | `printer=parts,int-format=ufmt,escape=memchr` | 1.087× |
+| Deepest nesting | 3 | `printer=parts,int-format=numtoa,escape=memchr` | 1.084× |
+| Deepest nesting | 4 | `printer=parts,int-format=numtoa` | 1.040× |
+| Deepest nesting | 5 | `printer=parts` | 1.037× |
 | Binary size | 1 | `printer=parts` | 0.998× |
 | Binary size | 2 | `printer=parts,int-format=ufmt` | 0.999× |
 | Binary size | 3 | `printer=parts,int-format=itoa` | 1.000× |

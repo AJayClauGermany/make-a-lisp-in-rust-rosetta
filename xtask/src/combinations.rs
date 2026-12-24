@@ -113,8 +113,12 @@ where it is not. [Stacks](stacks.md) explains how they are built and
 - The **interaction** is measured over predicted. At 1× the two do not affect
   each other. Whether below or above is better depends on the metric; the
   tables say which.
-- Interactions count from 5% for timings, memory and instructions, and from 1%
-  for the rest.
+- Interactions count from 10% for what a whole process does (test suite,
+  start-up, resident memory), from 5% for the other timings, peak heap and
+  instructions, and from 1% for the rest. Environments with the same map and
+  different hashers show the noise: `btree`, `litemap` and `smallvec` do not
+  hash, so all their stacks should be equal. Those processes differ by 2%, and
+  an interaction compares four of them.
 - All stacks are measured in one binary. Code that several of them use, such as
   the lookup in one kind of map, may not be inlined where code that only one
   uses is. That moves instructions by a few percent.
@@ -288,7 +292,7 @@ fn summary(out: &mut String, sheets: &[Sheet]) {
     out.push_str(
         "## Do they affect each other?\n\n\
          How far the interactions are from 1×, by what is combined. *Beyond* counts the\n\
-         stacks that are further off than noise (5% for timings, memory and instructions, else 1%).\n\n\
+         stacks that are further off than the noise given above.\n\n\
          | metric | combined | stacks | median | 95th percentile | beyond | furthest | stack |\n\
          |---|---|---:|---:|---:|---:|---:|---|\n",
     );

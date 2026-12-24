@@ -95,6 +95,9 @@ pub struct Combined<'a> {
 /// spread of a timing, or the odd allocation of a count.
 pub fn threshold(metric: &Metric) -> f64 {
     match metric.stability {
+        // Whole processes: probes that run the same code differ by 2% (standard
+        // deviation), and an interaction compares four of them.
+        _ if metric.key.starts_with("run.") => 0.1,
         Stability::Machine => 0.05,
         // Whether two names share a node of a hash trie depends on the random
         // seed. In a small program one such node is a sixth of the peak.
