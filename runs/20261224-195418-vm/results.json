@@ -1,0 +1,2492 @@
+{
+  "schema": 1,
+  "id": "20261224-195418-vm",
+  "recorded_at": "2026-12-24T19:54:18Z",
+  "host": {
+    "name": "vm",
+    "os": "linux",
+    "arch": "x86_64",
+    "cpus": 4,
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+  },
+  "commit": "b448bde3e3cb",
+  "dirty": false,
+  "command": [
+    "cargo",
+    "bench",
+    "--package",
+    "mal",
+    "--bench",
+    "parts",
+    "--",
+    "--noplot",
+    "--warm-up-time",
+    "1",
+    "--measurement-time",
+    "3"
+  ],
+  "benchmarks": [
+    {
+      "id": "clock/jiff/now_ms",
+      "component": "clock",
+      "implementation": "jiff",
+      "workload": "now_ms",
+      "mean_ns": 39.33287679467392,
+      "median_ns": 39.341787749692315,
+      "std_dev_ns": 0.21515056356203485,
+      "throughput": null
+    },
+    {
+      "id": "clock/quanta/now_ms",
+      "component": "clock",
+      "implementation": "quanta",
+      "workload": "now_ms",
+      "mean_ns": 27.687321200133628,
+      "median_ns": 27.79837313544774,
+      "std_dev_ns": 1.2449815294281714,
+      "throughput": null
+    },
+    {
+      "id": "clock/std/now_ms",
+      "component": "clock",
+      "implementation": "std",
+      "workload": "now_ms",
+      "mean_ns": 37.40661305679976,
+      "median_ns": 37.39908591422039,
+      "std_dev_ns": 0.1379298471959745,
+      "throughput": null
+    },
+    {
+      "id": "diagnostics/annotate-snippets/render",
+      "component": "diagnostics",
+      "implementation": "annotate-snippets",
+      "workload": "render",
+      "mean_ns": 2063.1120818854256,
+      "median_ns": 2093.515886939571,
+      "std_dev_ns": 51.165393889594334,
+      "throughput": null
+    },
+    {
+      "id": "diagnostics/ariadne/render",
+      "component": "diagnostics",
+      "implementation": "ariadne",
+      "workload": "render",
+      "mean_ns": 2150.8789547828223,
+      "median_ns": 2149.495944444445,
+      "std_dev_ns": 17.230605946608534,
+      "throughput": null
+    },
+    {
+      "id": "diagnostics/caret/render",
+      "component": "diagnostics",
+      "implementation": "caret",
+      "workload": "render",
+      "mean_ns": 216.07669685046963,
+      "median_ns": 215.41713550035016,
+      "std_dev_ns": 5.075339974058464,
+      "throughput": null
+    },
+    {
+      "id": "diagnostics/codespan-reporting/render",
+      "component": "diagnostics",
+      "implementation": "codespan-reporting",
+      "workload": "render",
+      "mean_ns": 1321.6970190480745,
+      "median_ns": 1327.2474000866123,
+      "std_dev_ns": 16.584134750927088,
+      "throughput": null
+    },
+    {
+      "id": "diagnostics/std/render",
+      "component": "diagnostics",
+      "implementation": "std",
+      "workload": "render",
+      "mean_ns": 31.071190547332225,
+      "median_ns": 30.009347649637068,
+      "std_dev_ns": 2.783847050001691,
+      "throughput": null
+    },
+    {
+      "id": "escape/aho-corasick/escape/dense",
+      "component": "escape",
+      "implementation": "aho-corasick",
+      "workload": "escape/dense",
+      "mean_ns": 5416.448612189826,
+      "median_ns": 5358.5789991672345,
+      "std_dev_ns": 221.4262057672115,
+      "throughput": {
+        "bytes": 760
+      }
+    },
+    {
+      "id": "escape/aho-corasick/escape/plain",
+      "component": "escape",
+      "implementation": "aho-corasick",
+      "workload": "escape/plain",
+      "mean_ns": 36.15333326326645,
+      "median_ns": 35.479434262430345,
+      "std_dev_ns": 3.9228316518253337,
+      "throughput": {
+        "bytes": 900
+      }
+    },
+    {
+      "id": "escape/aho-corasick/escape/short",
+      "component": "escape",
+      "implementation": "aho-corasick",
+      "workload": "escape/short",
+      "mean_ns": 13.348648246392695,
+      "median_ns": 13.100898832190094,
+      "std_dev_ns": 0.8730892295026152,
+      "throughput": {
+        "bytes": 5
+      }
+    },
+    {
+      "id": "escape/memchr/escape/dense",
+      "component": "escape",
+      "implementation": "memchr",
+      "workload": "escape/dense",
+      "mean_ns": 1083.6624717914908,
+      "median_ns": 1045.5973651960785,
+      "std_dev_ns": 101.22287529455878,
+      "throughput": {
+        "bytes": 760
+      }
+    },
+    {
+      "id": "escape/memchr/escape/plain",
+      "component": "escape",
+      "implementation": "memchr",
+      "workload": "escape/plain",
+      "mean_ns": 32.23817221902096,
+      "median_ns": 32.289823133085555,
+      "std_dev_ns": 0.765460128570953,
+      "throughput": {
+        "bytes": 900
+      }
+    },
+    {
+      "id": "escape/memchr/escape/short",
+      "component": "escape",
+      "implementation": "memchr",
+      "workload": "escape/short",
+      "mean_ns": 7.828600520503967,
+      "median_ns": 7.447679477371557,
+      "std_dev_ns": 0.980185738880016,
+      "throughput": {
+        "bytes": 5
+      }
+    },
+    {
+      "id": "escape/std/escape/dense",
+      "component": "escape",
+      "implementation": "std",
+      "workload": "escape/dense",
+      "mean_ns": 1278.221409048086,
+      "median_ns": 1250.8456432562532,
+      "std_dev_ns": 104.91463189329905,
+      "throughput": {
+        "bytes": 760
+      }
+    },
+    {
+      "id": "escape/std/escape/plain",
+      "component": "escape",
+      "implementation": "std",
+      "workload": "escape/plain",
+      "mean_ns": 1127.20215592412,
+      "median_ns": 1140.9556105854524,
+      "std_dev_ns": 22.35390258236616,
+      "throughput": {
+        "bytes": 900
+      }
+    },
+    {
+      "id": "escape/std/escape/short",
+      "component": "escape",
+      "implementation": "std",
+      "workload": "escape/short",
+      "mean_ns": 9.280415220144183,
+      "median_ns": 8.932864700020495,
+      "std_dev_ns": 0.8165532880088703,
+      "throughput": {
+        "bytes": 5
+      }
+    },
+    {
+      "id": "files/fs-err/read_to_string",
+      "component": "files",
+      "implementation": "fs-err",
+      "workload": "read_to_string",
+      "mean_ns": 1511.853005583608,
+      "median_ns": 1576.456680221064,
+      "std_dev_ns": 118.35750998107962,
+      "throughput": null
+    },
+    {
+      "id": "files/std/read_to_string",
+      "component": "files",
+      "implementation": "std",
+      "workload": "read_to_string",
+      "mean_ns": 1092.0710708067236,
+      "median_ns": 1034.861934560498,
+      "std_dev_ns": 114.83347687944897,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/child",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "child",
+      "mean_ns": 23.941426322497197,
+      "median_ns": 25.490465397659385,
+      "std_dev_ns": 2.599344807196701,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/eval/closures",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "eval/closures",
+      "mean_ns": 20857.71445585304,
+      "median_ns": 22436.26317374285,
+      "std_dev_ns": 2347.4782067306605,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/eval/fib",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "eval/fib",
+      "mean_ns": 209406.9589147785,
+      "median_ns": 215498.08955333527,
+      "std_dev_ns": 19079.09738611569,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/eval/sum-to",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "eval/sum-to",
+      "mean_ns": 546770.3001157729,
+      "median_ns": 543784.786637931,
+      "std_dev_ns": 26199.730740012677,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/get-local/64",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "get-local/64",
+      "mean_ns": 1532.150681425298,
+      "median_ns": 1402.5631450050375,
+      "std_dev_ns": 183.65853450018912,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/get-miss/8",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "get-miss/8",
+      "mean_ns": 11.999986330161931,
+      "median_ns": 11.541980384184647,
+      "std_dev_ns": 0.9497227208420356,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/get-outer/8",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "get-outer/8",
+      "mean_ns": 1543.6647129049684,
+      "median_ns": 1527.32793227181,
+      "std_dev_ns": 60.84656780314647,
+      "throughput": null
+    },
+    {
+      "id": "hasher/ahash/set/64",
+      "component": "hasher",
+      "implementation": "ahash",
+      "workload": "set/64",
+      "mean_ns": 3886.681732995091,
+      "median_ns": 4253.500991143211,
+      "std_dev_ns": 557.2863524201075,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/child",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "child",
+      "mean_ns": 16.195383696796032,
+      "median_ns": 16.177953595713248,
+      "std_dev_ns": 0.4016517086837789,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/eval/closures",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "eval/closures",
+      "mean_ns": 19276.446238993823,
+      "median_ns": 19846.540631693853,
+      "std_dev_ns": 3297.7825307115213,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/eval/fib",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "eval/fib",
+      "mean_ns": 203738.95198779792,
+      "median_ns": 213759.4424863388,
+      "std_dev_ns": 21454.844733374837,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/eval/sum-to",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "eval/sum-to",
+      "mean_ns": 521124.4424152717,
+      "median_ns": 511505.4410714286,
+      "std_dev_ns": 42475.42336996302,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/get-local/64",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "get-local/64",
+      "mean_ns": 923.8556666206896,
+      "median_ns": 869.4249475922477,
+      "std_dev_ns": 101.2615044171356,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/get-miss/8",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "get-miss/8",
+      "mean_ns": 15.05480280146663,
+      "median_ns": 14.749248343719128,
+      "std_dev_ns": 1.1602498794929377,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/get-outer/8",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "get-outer/8",
+      "mean_ns": 1205.2250712820794,
+      "median_ns": 1212.4864002342265,
+      "std_dev_ns": 123.64365218808472,
+      "throughput": null
+    },
+    {
+      "id": "hasher/fnv/set/64",
+      "component": "hasher",
+      "implementation": "fnv",
+      "workload": "set/64",
+      "mean_ns": 3362.3494396596307,
+      "median_ns": 3230.366052509287,
+      "std_dev_ns": 331.7403459113005,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/child",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "child",
+      "mean_ns": 15.971049969784548,
+      "median_ns": 15.91384634783422,
+      "std_dev_ns": 0.3309998411243901,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/eval/closures",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "eval/closures",
+      "mean_ns": 21404.523806884292,
+      "median_ns": 21374.94236550633,
+      "std_dev_ns": 300.9379718424221,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/eval/fib",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "eval/fib",
+      "mean_ns": 194990.9634984588,
+      "median_ns": 181400.7068080739,
+      "std_dev_ns": 22348.70159164231,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/eval/sum-to",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "eval/sum-to",
+      "mean_ns": 549713.6646198782,
+      "median_ns": 573763.4482456141,
+      "std_dev_ns": 42001.039222210595,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/get-local/64",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "get-local/64",
+      "mean_ns": 1603.3218104325265,
+      "median_ns": 1660.7069776371568,
+      "std_dev_ns": 181.34400310458608,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/get-miss/8",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "get-miss/8",
+      "mean_ns": 13.38123027613792,
+      "median_ns": 13.957958789489176,
+      "std_dev_ns": 1.3926889266281444,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/get-outer/8",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "get-outer/8",
+      "mean_ns": 1905.4432669833704,
+      "median_ns": 1948.6280037247875,
+      "std_dev_ns": 83.09784162361515,
+      "throughput": null
+    },
+    {
+      "id": "hasher/foldhash/set/64",
+      "component": "hasher",
+      "implementation": "foldhash",
+      "workload": "set/64",
+      "mean_ns": 3273.4906746805773,
+      "median_ns": 3242.488844936709,
+      "std_dev_ns": 318.5345462074851,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/child",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "child",
+      "mean_ns": 15.946663173365256,
+      "median_ns": 16.11551696017019,
+      "std_dev_ns": 0.6154579136329943,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/eval/closures",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "eval/closures",
+      "mean_ns": 17091.7439082435,
+      "median_ns": 16439.96138649425,
+      "std_dev_ns": 1634.740486191923,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/eval/fib",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "eval/fib",
+      "mean_ns": 197365.52838475243,
+      "median_ns": 194997.47222222225,
+      "std_dev_ns": 17199.70042699578,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/eval/sum-to",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "eval/sum-to",
+      "mean_ns": 570141.7333787124,
+      "median_ns": 571645.036470379,
+      "std_dev_ns": 7130.923036115965,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/get-local/64",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "get-local/64",
+      "mean_ns": 1712.0135675356237,
+      "median_ns": 1718.4033852133011,
+      "std_dev_ns": 38.46279651814693,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/get-miss/8",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "get-miss/8",
+      "mean_ns": 11.647480978248298,
+      "median_ns": 10.98888779022278,
+      "std_dev_ns": 1.075553948907649,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/get-outer/8",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "get-outer/8",
+      "mean_ns": 1829.844890931747,
+      "median_ns": 1923.5262028623208,
+      "std_dev_ns": 147.33206757095107,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rapidhash/set/64",
+      "component": "hasher",
+      "implementation": "rapidhash",
+      "workload": "set/64",
+      "mean_ns": 3479.3745866643426,
+      "median_ns": 3465.403781512605,
+      "std_dev_ns": 317.68258797933055,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/child",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "child",
+      "mean_ns": 12.591710263595171,
+      "median_ns": 12.592133833249928,
+      "std_dev_ns": 0.03736312617866552,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/eval/closures",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "eval/closures",
+      "mean_ns": 17885.153313146337,
+      "median_ns": 17602.9675,
+      "std_dev_ns": 829.4839147372074,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/eval/fib",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "eval/fib",
+      "mean_ns": 214181.38093221423,
+      "median_ns": 220155.9197154472,
+      "std_dev_ns": 13996.20930963206,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/eval/sum-to",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "eval/sum-to",
+      "mean_ns": 477075.4149074206,
+      "median_ns": 475881.0605263158,
+      "std_dev_ns": 21738.434223202003,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/get-local/64",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "get-local/64",
+      "mean_ns": 1619.3577161697874,
+      "median_ns": 1613.02643326127,
+      "std_dev_ns": 106.70409837505272,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/get-miss/8",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "get-miss/8",
+      "mean_ns": 11.474236963913675,
+      "median_ns": 11.423175190837949,
+      "std_dev_ns": 0.2209625201894282,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/get-outer/8",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "get-outer/8",
+      "mean_ns": 1747.8937717481124,
+      "median_ns": 1735.1432335887723,
+      "std_dev_ns": 196.7798638051735,
+      "throughput": null
+    },
+    {
+      "id": "hasher/rustc-hash/set/64",
+      "component": "hasher",
+      "implementation": "rustc-hash",
+      "workload": "set/64",
+      "mean_ns": 2917.316830663497,
+      "median_ns": 3005.288896769969,
+      "std_dev_ns": 200.58214832151623,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/child",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "child",
+      "mean_ns": 14.374379668814845,
+      "median_ns": 14.234246504790343,
+      "std_dev_ns": 1.0117232619845158,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/eval/closures",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "eval/closures",
+      "mean_ns": 19990.87529305876,
+      "median_ns": 19978.448142826735,
+      "std_dev_ns": 107.98980163992331,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/eval/fib",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "eval/fib",
+      "mean_ns": 211599.66326646652,
+      "median_ns": 201121.57995495497,
+      "std_dev_ns": 17822.313354067766,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/eval/sum-to",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "eval/sum-to",
+      "mean_ns": 592536.2990129535,
+      "median_ns": 566765.467948718,
+      "std_dev_ns": 52722.37967873739,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/get-local/64",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "get-local/64",
+      "mean_ns": 996.9514382084562,
+      "median_ns": 1006.4752173913045,
+      "std_dev_ns": 25.510760736667663,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/get-miss/8",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "get-miss/8",
+      "mean_ns": 19.95829301949398,
+      "median_ns": 18.75701951160496,
+      "std_dev_ns": 2.2448194005078896,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/get-outer/8",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "get-outer/8",
+      "mean_ns": 1348.809280801017,
+      "median_ns": 1328.0326618046413,
+      "std_dev_ns": 89.71060622977294,
+      "throughput": null
+    },
+    {
+      "id": "hasher/std/set/64",
+      "component": "hasher",
+      "implementation": "std",
+      "workload": "set/64",
+      "mean_ns": 6881.490624538054,
+      "median_ns": 5059.729942063275,
+      "std_dev_ns": 18853.311227779723,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/child",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "child",
+      "mean_ns": 14.842500659104456,
+      "median_ns": 15.204087489450853,
+      "std_dev_ns": 1.341162865534235,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/eval/closures",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "eval/closures",
+      "mean_ns": 23068.470915700145,
+      "median_ns": 23060.27506212001,
+      "std_dev_ns": 156.3509875101947,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/eval/fib",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "eval/fib",
+      "mean_ns": 201316.18172567256,
+      "median_ns": 197946.35758651287,
+      "std_dev_ns": 12108.3636869982,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/eval/sum-to",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "eval/sum-to",
+      "mean_ns": 664939.909119178,
+      "median_ns": 692721.5535714285,
+      "std_dev_ns": 57757.61747060656,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/get-local/64",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "get-local/64",
+      "mean_ns": 3060.2737048185795,
+      "median_ns": 3105.7454407294836,
+      "std_dev_ns": 223.66232519816575,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/get-miss/8",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "get-miss/8",
+      "mean_ns": 25.65878758161945,
+      "median_ns": 24.78862836904306,
+      "std_dev_ns": 2.0844626720419206,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/get-outer/8",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "get-outer/8",
+      "mean_ns": 2994.262753431953,
+      "median_ns": 2990.8725679646523,
+      "std_dev_ns": 127.87217812506977,
+      "throughput": null
+    },
+    {
+      "id": "hasher/xxhash-rust/set/64",
+      "component": "hasher",
+      "implementation": "xxhash-rust",
+      "workload": "set/64",
+      "mean_ns": 6346.334278343949,
+      "median_ns": 6660.579044104044,
+      "std_dev_ns": 544.5530040487331,
+      "throughput": null
+    },
+    {
+      "id": "hiding/hidden/rep/closures",
+      "component": "hiding",
+      "implementation": "hidden",
+      "workload": "rep/closures",
+      "mean_ns": 21070.24771801814,
+      "median_ns": 20439.16843317972,
+      "std_dev_ns": 1361.37094563238,
+      "throughput": {
+        "bytes": 154
+      }
+    },
+    {
+      "id": "hiding/hidden/rep/fib",
+      "component": "hiding",
+      "implementation": "hidden",
+      "workload": "rep/fib",
+      "mean_ns": 183630.15046421217,
+      "median_ns": 181902.5233494364,
+      "std_dev_ns": 6722.726166839263,
+      "throughput": {
+        "bytes": 81
+      }
+    },
+    {
+      "id": "hiding/hidden/rep/sum-to",
+      "component": "hiding",
+      "implementation": "hidden",
+      "workload": "rep/sum-to",
+      "mean_ns": 499655.2669781678,
+      "median_ns": 490391.5601539039,
+      "std_dev_ns": 30192.07275223623,
+      "throughput": {
+        "bytes": 92
+      }
+    },
+    {
+      "id": "hiding/hidden/repl-session",
+      "component": "hiding",
+      "implementation": "hidden",
+      "workload": "repl-session",
+      "mean_ns": 51941.30866448688,
+      "median_ns": 54766.585686465434,
+      "std_dev_ns": 5027.104697543552,
+      "throughput": {
+        "bytes": 1570
+      }
+    },
+    {
+      "id": "hiding/std/rep/closures",
+      "component": "hiding",
+      "implementation": "std",
+      "workload": "rep/closures",
+      "mean_ns": 20757.041165140476,
+      "median_ns": 20344.911771561772,
+      "std_dev_ns": 996.1961742508756,
+      "throughput": {
+        "bytes": 154
+      }
+    },
+    {
+      "id": "hiding/std/rep/fib",
+      "component": "hiding",
+      "implementation": "std",
+      "workload": "rep/fib",
+      "mean_ns": 172530.2549083951,
+      "median_ns": 172158.71261415526,
+      "std_dev_ns": 2102.4942447940593,
+      "throughput": {
+        "bytes": 81
+      }
+    },
+    {
+      "id": "hiding/std/rep/sum-to",
+      "component": "hiding",
+      "implementation": "std",
+      "workload": "rep/sum-to",
+      "mean_ns": 493312.5297304142,
+      "median_ns": 466621.11423471663,
+      "std_dev_ns": 56642.3132836217,
+      "throughput": {
+        "bytes": 92
+      }
+    },
+    {
+      "id": "hiding/std/repl-session",
+      "component": "hiding",
+      "implementation": "std",
+      "workload": "repl-session",
+      "mean_ns": 43962.9065099108,
+      "median_ns": 43566.6861167002,
+      "std_dev_ns": 1870.5832680190777,
+      "throughput": {
+        "bytes": 1570
+      }
+    },
+    {
+      "id": "int-format/itoa/write_int/large",
+      "component": "int-format",
+      "implementation": "itoa",
+      "workload": "write_int/large",
+      "mean_ns": 10.722209657181814,
+      "median_ns": 11.421959319014151,
+      "std_dev_ns": 1.1895205189779774,
+      "throughput": null
+    },
+    {
+      "id": "int-format/itoa/write_int/small",
+      "component": "int-format",
+      "implementation": "itoa",
+      "workload": "write_int/small",
+      "mean_ns": 3.4932810707603767,
+      "median_ns": 3.467093945338335,
+      "std_dev_ns": 0.17031740080592842,
+      "throughput": null
+    },
+    {
+      "id": "int-format/lexical/write_int/large",
+      "component": "int-format",
+      "implementation": "lexical",
+      "workload": "write_int/large",
+      "mean_ns": 13.106292495580629,
+      "median_ns": 13.014545275073864,
+      "std_dev_ns": 0.6405396082113803,
+      "throughput": null
+    },
+    {
+      "id": "int-format/lexical/write_int/small",
+      "component": "int-format",
+      "implementation": "lexical",
+      "workload": "write_int/small",
+      "mean_ns": 6.739155856536272,
+      "median_ns": 6.646259679565769,
+      "std_dev_ns": 0.32000720208458105,
+      "throughput": null
+    },
+    {
+      "id": "int-format/numtoa/write_int/large",
+      "component": "int-format",
+      "implementation": "numtoa",
+      "workload": "write_int/large",
+      "mean_ns": 12.76978900276626,
+      "median_ns": 12.92080259030988,
+      "std_dev_ns": 0.31487341299911603,
+      "throughput": null
+    },
+    {
+      "id": "int-format/numtoa/write_int/small",
+      "component": "int-format",
+      "implementation": "numtoa",
+      "workload": "write_int/small",
+      "mean_ns": 8.342485049390945,
+      "median_ns": 8.382835999345707,
+      "std_dev_ns": 0.7097082225670991,
+      "throughput": null
+    },
+    {
+      "id": "int-format/std/write_int/large",
+      "component": "int-format",
+      "implementation": "std",
+      "workload": "write_int/large",
+      "mean_ns": 21.07668667830796,
+      "median_ns": 21.59734435087742,
+      "std_dev_ns": 1.4917455299404216,
+      "throughput": null
+    },
+    {
+      "id": "int-format/std/write_int/small",
+      "component": "int-format",
+      "implementation": "std",
+      "workload": "write_int/small",
+      "mean_ns": 10.712828892139688,
+      "median_ns": 10.72181484679809,
+      "std_dev_ns": 0.5165865247271152,
+      "throughput": null
+    },
+    {
+      "id": "int-format/ufmt/write_int/large",
+      "component": "int-format",
+      "implementation": "ufmt",
+      "workload": "write_int/large",
+      "mean_ns": 24.916946588804247,
+      "median_ns": 24.67632470740269,
+      "std_dev_ns": 2.8994745419550316,
+      "throughput": null
+    },
+    {
+      "id": "int-format/ufmt/write_int/small",
+      "component": "int-format",
+      "implementation": "ufmt",
+      "workload": "write_int/small",
+      "mean_ns": 8.097935618550103,
+      "median_ns": 8.04458078075664,
+      "std_dev_ns": 0.4839942020122541,
+      "throughput": null
+    },
+    {
+      "id": "lexer/logos/read_str/atom",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/atom",
+      "mean_ns": 13.629685281606424,
+      "median_ns": 13.163685315122734,
+      "std_dev_ns": 1.088410552209675,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "lexer/logos/read_str/collections",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/collections",
+      "mean_ns": 837.0446167230531,
+      "median_ns": 838.384285928124,
+      "std_dev_ns": 7.681484755709904,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "lexer/logos/read_str/list",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/list",
+      "mean_ns": 311.5921904695968,
+      "median_ns": 317.85489453811164,
+      "std_dev_ns": 23.54497450973197,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "lexer/logos/read_str/nested",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/nested",
+      "mean_ns": 938.7813369801644,
+      "median_ns": 932.1998114788436,
+      "std_dev_ns": 21.585773655202654,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "lexer/logos/read_str/program",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/program",
+      "mean_ns": 11836.065711007872,
+      "median_ns": 11853.230508870214,
+      "std_dev_ns": 390.22642967106054,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "lexer/logos/read_str/quoting",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/quoting",
+      "mean_ns": 940.9807010291968,
+      "median_ns": 940.6257428995942,
+      "std_dev_ns": 20.914055904333154,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "lexer/logos/read_str/string",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/string",
+      "mean_ns": 140.04662979603276,
+      "median_ns": 137.74431251857942,
+      "std_dev_ns": 14.336709991803112,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "lexer/logos/read_str/symbol",
+      "component": "lexer",
+      "implementation": "logos",
+      "workload": "read_str/symbol",
+      "mean_ns": 29.139587313331777,
+      "median_ns": 29.093487017119955,
+      "std_dev_ns": 0.8195644250610284,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/atom",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/atom",
+      "mean_ns": 128.86102946095244,
+      "median_ns": 128.85394040928088,
+      "std_dev_ns": 3.1426956634932175,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/collections",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/collections",
+      "mean_ns": 3085.410565122353,
+      "median_ns": 3070.3289993523313,
+      "std_dev_ns": 42.75718346338776,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/list",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/list",
+      "mean_ns": 1821.6910680051092,
+      "median_ns": 1801.16832821322,
+      "std_dev_ns": 64.09308877352862,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/nested",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/nested",
+      "mean_ns": 5561.184181047167,
+      "median_ns": 5650.49320211039,
+      "std_dev_ns": 246.2701125268055,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/program",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/program",
+      "mean_ns": 64097.47114234552,
+      "median_ns": 67782.01363636364,
+      "std_dev_ns": 5547.05054621388,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/quoting",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/quoting",
+      "mean_ns": 3688.764261508035,
+      "median_ns": 3634.361597400826,
+      "std_dev_ns": 170.21438128801805,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/string",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/string",
+      "mean_ns": 918.022878813024,
+      "median_ns": 891.9961779130729,
+      "std_dev_ns": 41.2189082767239,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "lexer/regex/read_str/symbol",
+      "component": "lexer",
+      "implementation": "regex",
+      "workload": "read_str/symbol",
+      "mean_ns": 303.0338796405871,
+      "median_ns": 300.0716548610161,
+      "std_dev_ns": 8.970506646044596,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "lexer/std/read_str/atom",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/atom",
+      "mean_ns": 26.771849309739032,
+      "median_ns": 27.333248723421175,
+      "std_dev_ns": 2.2181895955212125,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "lexer/std/read_str/collections",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/collections",
+      "mean_ns": 972.785317354496,
+      "median_ns": 972.9097164677308,
+      "std_dev_ns": 17.331952353125114,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "lexer/std/read_str/list",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/list",
+      "mean_ns": 374.83226743448466,
+      "median_ns": 400.90727308018506,
+      "std_dev_ns": 41.43129776156874,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "lexer/std/read_str/nested",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/nested",
+      "mean_ns": 1085.996578876967,
+      "median_ns": 1022.4832842969818,
+      "std_dev_ns": 101.47354659019884,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "lexer/std/read_str/program",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/program",
+      "mean_ns": 13396.44284652548,
+      "median_ns": 12758.051837992516,
+      "std_dev_ns": 1249.6338559824455,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "lexer/std/read_str/quoting",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/quoting",
+      "mean_ns": 1239.943493388571,
+      "median_ns": 1275.0996968835843,
+      "std_dev_ns": 87.3879467135447,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "lexer/std/read_str/string",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/string",
+      "mean_ns": 176.05384794531102,
+      "median_ns": 167.4945323523483,
+      "std_dev_ns": 16.971248798854916,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "lexer/std/read_str/symbol",
+      "component": "lexer",
+      "implementation": "std",
+      "workload": "read_str/symbol",
+      "mean_ns": 42.73191407717716,
+      "median_ns": 42.60577293409731,
+      "std_dev_ns": 1.5670956004621683,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "observer/debug-eval/eval/closures",
+      "component": "observer",
+      "implementation": "debug-eval",
+      "workload": "eval/closures",
+      "mean_ns": 28939.302818662065,
+      "median_ns": 28910.70895440143,
+      "std_dev_ns": 790.6635996659707,
+      "throughput": null
+    },
+    {
+      "id": "observer/debug-eval/eval/fib",
+      "component": "observer",
+      "implementation": "debug-eval",
+      "workload": "eval/fib",
+      "mean_ns": 307409.33732112264,
+      "median_ns": 295407.802631579,
+      "std_dev_ns": 25031.23898253795,
+      "throughput": null
+    },
+    {
+      "id": "observer/debug-eval/eval/sum-to",
+      "component": "observer",
+      "implementation": "debug-eval",
+      "workload": "eval/sum-to",
+      "mean_ns": 843854.6219374883,
+      "median_ns": 817805.700280112,
+      "std_dev_ns": 64684.67409060768,
+      "throughput": null
+    },
+    {
+      "id": "observer/std/eval/closures",
+      "component": "observer",
+      "implementation": "std",
+      "workload": "eval/closures",
+      "mean_ns": 17449.998487736775,
+      "median_ns": 17339.75891934113,
+      "std_dev_ns": 676.0510983698152,
+      "throughput": null
+    },
+    {
+      "id": "observer/std/eval/fib",
+      "component": "observer",
+      "implementation": "std",
+      "workload": "eval/fib",
+      "mean_ns": 213593.62429908535,
+      "median_ns": 214446.9871281465,
+      "std_dev_ns": 4150.635131527977,
+      "throughput": null
+    },
+    {
+      "id": "observer/std/eval/sum-to",
+      "component": "observer",
+      "implementation": "std",
+      "workload": "eval/sum-to",
+      "mean_ns": 537385.1513544737,
+      "median_ns": 548750.9539473684,
+      "std_dev_ns": 38098.09553625125,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/child",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "child",
+      "mean_ns": 14.954714145278336,
+      "median_ns": 15.703255305938736,
+      "std_dev_ns": 1.2799376702536545,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/eval/closures",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "eval/closures",
+      "mean_ns": 16559.958805794187,
+      "median_ns": 16234.344276094276,
+      "std_dev_ns": 985.4936317555992,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/eval/fib",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "eval/fib",
+      "mean_ns": 221955.76990383948,
+      "median_ns": 222026.55227053145,
+      "std_dev_ns": 3987.830413739772,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "eval/sum-to",
+      "mean_ns": 566572.7465649755,
+      "median_ns": 594389.4779411765,
+      "std_dev_ns": 52191.25770529063,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/get-local/64",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "get-local/64",
+      "mean_ns": 1485.6586066382092,
+      "median_ns": 1427.2533457185982,
+      "std_dev_ns": 148.3764406768496,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/get-miss/8",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "get-miss/8",
+      "mean_ns": 45.95069380438295,
+      "median_ns": 45.41234157119043,
+      "std_dev_ns": 2.5495521142734527,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/get-outer/8",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "get-outer/8",
+      "mean_ns": 2165.228652327616,
+      "median_ns": 2064.3100392934953,
+      "std_dev_ns": 227.43199336375196,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/btree/set/64",
+      "component": "scope-map",
+      "implementation": "btree",
+      "workload": "set/64",
+      "mean_ns": 2941.3625830046035,
+      "median_ns": 2974.5871371722847,
+      "std_dev_ns": 76.3090903452746,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/child",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "child",
+      "mean_ns": 16.555190517580098,
+      "median_ns": 16.819278492284425,
+      "std_dev_ns": 0.8851083575766934,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/eval/closures",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "eval/closures",
+      "mean_ns": 21006.10193950267,
+      "median_ns": 20742.80683416443,
+      "std_dev_ns": 989.6308858360562,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/eval/fib",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "eval/fib",
+      "mean_ns": 256636.30718068735,
+      "median_ns": 256530.5,
+      "std_dev_ns": 2220.969689594098,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "eval/sum-to",
+      "mean_ns": 691365.95708461,
+      "median_ns": 693081.6124656594,
+      "std_dev_ns": 11681.796176970538,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/get-local/64",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "get-local/64",
+      "mean_ns": 1160.8289272886914,
+      "median_ns": 1204.796713167249,
+      "std_dev_ns": 89.01008984288706,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/get-miss/8",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "get-miss/8",
+      "mean_ns": 19.0568624850947,
+      "median_ns": 18.169637913590737,
+      "std_dev_ns": 1.6528231607946828,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/get-outer/8",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "get-outer/8",
+      "mean_ns": 1571.5651726354315,
+      "median_ns": 1587.7264935549165,
+      "std_dev_ns": 274.753503662195,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/hashbrown/set/64",
+      "component": "scope-map",
+      "implementation": "hashbrown",
+      "workload": "set/64",
+      "mean_ns": 4955.734765582546,
+      "median_ns": 4996.761199294533,
+      "std_dev_ns": 369.1467594123001,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/child",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "child",
+      "mean_ns": 13.92390043719613,
+      "median_ns": 14.043044625783226,
+      "std_dev_ns": 0.31210842270147676,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/eval/closures",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "eval/closures",
+      "mean_ns": 22533.044592239596,
+      "median_ns": 22274.792435273182,
+      "std_dev_ns": 1148.6877456410873,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/eval/fib",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "eval/fib",
+      "mean_ns": 275137.84655240475,
+      "median_ns": 275436.3577817532,
+      "std_dev_ns": 3721.43142328283,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "eval/sum-to",
+      "mean_ns": 646402.4090259955,
+      "median_ns": 617288.9742021277,
+      "std_dev_ns": 59752.36877367603,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/get-local/64",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "get-local/64",
+      "mean_ns": 2040.59259894764,
+      "median_ns": 2106.104653794722,
+      "std_dev_ns": 173.34915216723107,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/get-miss/8",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "get-miss/8",
+      "mean_ns": 22.260598129872864,
+      "median_ns": 20.93441751917105,
+      "std_dev_ns": 3.0919096543111393,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/get-outer/8",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "get-outer/8",
+      "mean_ns": 2208.849248656896,
+      "median_ns": 2090.009972570533,
+      "std_dev_ns": 246.2876546233312,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/imbl/set/64",
+      "component": "scope-map",
+      "implementation": "imbl",
+      "workload": "set/64",
+      "mean_ns": 4018.249501702611,
+      "median_ns": 3977.227623285132,
+      "std_dev_ns": 410.1895683314695,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/child",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "child",
+      "mean_ns": 14.258618908619251,
+      "median_ns": 13.63422529375216,
+      "std_dev_ns": 1.0774122799112589,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/eval/closures",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "eval/closures",
+      "mean_ns": 21923.052323154156,
+      "median_ns": 23205.261760883688,
+      "std_dev_ns": 2032.1431294997465,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/eval/fib",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "eval/fib",
+      "mean_ns": 221342.9949513532,
+      "median_ns": 214728.0901268116,
+      "std_dev_ns": 15701.242580418935,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "eval/sum-to",
+      "mean_ns": 617095.7576465816,
+      "median_ns": 624771.7373737374,
+      "std_dev_ns": 36529.21265859691,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/get-local/64",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "get-local/64",
+      "mean_ns": 1903.8231554147872,
+      "median_ns": 1911.351649738602,
+      "std_dev_ns": 214.98470444894093,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/get-miss/8",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "get-miss/8",
+      "mean_ns": 23.228849047442157,
+      "median_ns": 23.06938436009636,
+      "std_dev_ns": 0.7789145134459334,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/get-outer/8",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "get-outer/8",
+      "mean_ns": 1888.0783171109344,
+      "median_ns": 1854.887667840634,
+      "std_dev_ns": 82.27722617093198,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/indexmap/set/64",
+      "component": "scope-map",
+      "implementation": "indexmap",
+      "workload": "set/64",
+      "mean_ns": 3823.195124894552,
+      "median_ns": 3689.110737024501,
+      "std_dev_ns": 345.6367756638971,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/child",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "child",
+      "mean_ns": 11.440401555997235,
+      "median_ns": 11.42430073075003,
+      "std_dev_ns": 0.3903426930013979,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/eval/closures",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "eval/closures",
+      "mean_ns": 22337.419607074306,
+      "median_ns": 22094.56893830703,
+      "std_dev_ns": 2217.733613804226,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/eval/fib",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "eval/fib",
+      "mean_ns": 236630.45209493025,
+      "median_ns": 226693.78785569104,
+      "std_dev_ns": 20297.52334472171,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "eval/sum-to",
+      "mean_ns": 742282.8115253442,
+      "median_ns": 775776.236111111,
+      "std_dev_ns": 70138.22061388206,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/get-local/64",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "get-local/64",
+      "mean_ns": 2452.451892724057,
+      "median_ns": 2432.9793032786883,
+      "std_dev_ns": 184.12364097901423,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/get-miss/8",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "get-miss/8",
+      "mean_ns": 49.75379039987416,
+      "median_ns": 49.71134061581938,
+      "std_dev_ns": 1.2570719610812595,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/get-outer/8",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "get-outer/8",
+      "mean_ns": 3144.276997725719,
+      "median_ns": 3120.711746453901,
+      "std_dev_ns": 65.52944347671406,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/litemap/set/64",
+      "component": "scope-map",
+      "implementation": "litemap",
+      "workload": "set/64",
+      "mean_ns": 6242.49355477672,
+      "median_ns": 6239.540127096436,
+      "std_dev_ns": 152.67641447243997,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/child",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "child",
+      "mean_ns": 24.925144357896244,
+      "median_ns": 24.39786921941952,
+      "std_dev_ns": 1.8292030620358743,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/eval/closures",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "eval/closures",
+      "mean_ns": 23449.761476256324,
+      "median_ns": 23285.81004709576,
+      "std_dev_ns": 870.5609962402648,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/eval/fib",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "eval/fib",
+      "mean_ns": 245845.41790462245,
+      "median_ns": 244067.0623809524,
+      "std_dev_ns": 22903.3745355044,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "eval/sum-to",
+      "mean_ns": 679083.2369435163,
+      "median_ns": 662013.1312031836,
+      "std_dev_ns": 60379.21417991964,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/get-local/64",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "get-local/64",
+      "mean_ns": 1900.227623031752,
+      "median_ns": 1775.9656073384922,
+      "std_dev_ns": 221.96644117189092,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/get-miss/8",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "get-miss/8",
+      "mean_ns": 119.25912934411254,
+      "median_ns": 121.70994090917767,
+      "std_dev_ns": 3.9295689521634727,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/get-outer/8",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "get-outer/8",
+      "mean_ns": 8508.765220441084,
+      "median_ns": 8858.205562560532,
+      "std_dev_ns": 684.9682011836957,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/rpds/set/64",
+      "component": "scope-map",
+      "implementation": "rpds",
+      "workload": "set/64",
+      "mean_ns": 5876.250170851851,
+      "median_ns": 5766.1866097502825,
+      "std_dev_ns": 879.532479802186,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/child",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "child",
+      "mean_ns": 19.010317589329524,
+      "median_ns": 19.153216876070395,
+      "std_dev_ns": 1.3882967843533436,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/eval/closures",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "eval/closures",
+      "mean_ns": 17147.068036946966,
+      "median_ns": 18053.77712294674,
+      "std_dev_ns": 1607.9055670730577,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/eval/fib",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "eval/fib",
+      "mean_ns": 187609.35882277484,
+      "median_ns": 186951.4875,
+      "std_dev_ns": 11543.761147465975,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "eval/sum-to",
+      "mean_ns": 473028.0936563836,
+      "median_ns": 471288.9437897246,
+      "std_dev_ns": 26325.55265793629,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/get-local/64",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "get-local/64",
+      "mean_ns": 3186.1545110569778,
+      "median_ns": 3211.2538674482985,
+      "std_dev_ns": 144.6993473772349,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/get-miss/8",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "get-miss/8",
+      "mean_ns": 53.656414664717744,
+      "median_ns": 54.97130860074424,
+      "std_dev_ns": 3.528199769221859,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/get-outer/8",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "get-outer/8",
+      "mean_ns": 3923.640392316089,
+      "median_ns": 3963.772604209943,
+      "std_dev_ns": 106.2322372214522,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/smallvec/set/64",
+      "component": "scope-map",
+      "implementation": "smallvec",
+      "workload": "set/64",
+      "mean_ns": 4239.470283504657,
+      "median_ns": 4330.204970170485,
+      "std_dev_ns": 214.37077575191557,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/child",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "child",
+      "mean_ns": 13.336342499064544,
+      "median_ns": 13.334469868007602,
+      "std_dev_ns": 0.039486595662583966,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/eval/closures",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "eval/closures",
+      "mean_ns": 25416.71810193271,
+      "median_ns": 25417.708355710703,
+      "std_dev_ns": 621.0672868598177,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/eval/fib",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "eval/fib",
+      "mean_ns": 261020.26263183763,
+      "median_ns": 267525.33077805594,
+      "std_dev_ns": 16454.803998022497,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/eval/sum-to",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "eval/sum-to",
+      "mean_ns": 594322.5141592575,
+      "median_ns": 536887.5972222222,
+      "std_dev_ns": 69513.79214631573,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/get-local/64",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "get-local/64",
+      "mean_ns": 1154.6332476490702,
+      "median_ns": 1176.0679968690683,
+      "std_dev_ns": 87.2768775025968,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/get-miss/8",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "get-miss/8",
+      "mean_ns": 21.240195536760336,
+      "median_ns": 20.901916914390412,
+      "std_dev_ns": 1.1575906011533132,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/get-outer/8",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "get-outer/8",
+      "mean_ns": 1398.2786273671736,
+      "median_ns": 1367.399152137904,
+      "std_dev_ns": 114.48289621171736,
+      "throughput": null
+    },
+    {
+      "id": "scope-map/std/set/64",
+      "component": "scope-map",
+      "implementation": "std",
+      "workload": "set/64",
+      "mean_ns": 4451.538962697002,
+      "median_ns": 4217.934612777053,
+      "std_dev_ns": 403.49683869320046,
+      "throughput": null
+    },
+    {
+      "id": "segmenter/std/count/ascii",
+      "component": "segmenter",
+      "implementation": "std",
+      "workload": "count/ascii",
+      "mean_ns": 16.308268574741454,
+      "median_ns": 16.303890921214236,
+      "std_dev_ns": 0.03716076965227834,
+      "throughput": {
+        "bytes": 420
+      }
+    },
+    {
+      "id": "segmenter/std/count/mixed",
+      "component": "segmenter",
+      "implementation": "std",
+      "workload": "count/mixed",
+      "mean_ns": 15.473456175150044,
+      "median_ns": 14.357573913934909,
+      "std_dev_ns": 1.701121606331323,
+      "throughput": {
+        "bytes": 340
+      }
+    },
+    {
+      "id": "segmenter/std/segments/ascii",
+      "component": "segmenter",
+      "implementation": "std",
+      "workload": "segments/ascii",
+      "mean_ns": 845.4549042198821,
+      "median_ns": 831.83498673863,
+      "std_dev_ns": 34.34915057695603,
+      "throughput": {
+        "bytes": 420
+      }
+    },
+    {
+      "id": "segmenter/std/segments/mixed",
+      "component": "segmenter",
+      "implementation": "std",
+      "workload": "segments/mixed",
+      "mean_ns": 661.3973246871068,
+      "median_ns": 717.0149819284132,
+      "std_dev_ns": 77.87728012242317,
+      "throughput": {
+        "bytes": 340
+      }
+    },
+    {
+      "id": "segmenter/unicode-segmentation/count/ascii",
+      "component": "segmenter",
+      "implementation": "unicode-segmentation",
+      "workload": "count/ascii",
+      "mean_ns": 6480.302621732074,
+      "median_ns": 6822.363740601504,
+      "std_dev_ns": 640.6758894177555,
+      "throughput": {
+        "bytes": 420
+      }
+    },
+    {
+      "id": "segmenter/unicode-segmentation/count/mixed",
+      "component": "segmenter",
+      "implementation": "unicode-segmentation",
+      "workload": "count/mixed",
+      "mean_ns": 2893.936784746377,
+      "median_ns": 2892.212631840991,
+      "std_dev_ns": 16.826546516165845,
+      "throughput": {
+        "bytes": 340
+      }
+    },
+    {
+      "id": "segmenter/unicode-segmentation/segments/ascii",
+      "component": "segmenter",
+      "implementation": "unicode-segmentation",
+      "workload": "segments/ascii",
+      "mean_ns": 5886.244799405625,
+      "median_ns": 5854.6516752757225,
+      "std_dev_ns": 131.92754948901734,
+      "throughput": {
+        "bytes": 420
+      }
+    },
+    {
+      "id": "segmenter/unicode-segmentation/segments/mixed",
+      "component": "segmenter",
+      "implementation": "unicode-segmentation",
+      "workload": "segments/mixed",
+      "mean_ns": 3213.9257127627648,
+      "median_ns": 3209.8832013703845,
+      "std_dev_ns": 34.20819899234376,
+      "throughput": {
+        "bytes": 340
+      }
+    },
+    {
+      "id": "stack-guard/limit/eval/closures",
+      "component": "stack-guard",
+      "implementation": "limit",
+      "workload": "eval/closures",
+      "mean_ns": 25463.72255091712,
+      "median_ns": 25457.834840506715,
+      "std_dev_ns": 271.379343597847,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/limit/eval/fib",
+      "component": "stack-guard",
+      "implementation": "limit",
+      "workload": "eval/fib",
+      "mean_ns": 262441.7237196511,
+      "median_ns": 262785.55224458204,
+      "std_dev_ns": 2731.809246634359,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/limit/eval/sum-to",
+      "component": "stack-guard",
+      "implementation": "limit",
+      "workload": "eval/sum-to",
+      "mean_ns": 708035.0044980048,
+      "median_ns": 707670.738929745,
+      "std_dev_ns": 6783.815057936718,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/stacker/eval/closures",
+      "component": "stack-guard",
+      "implementation": "stacker",
+      "workload": "eval/closures",
+      "mean_ns": 22272.893489412352,
+      "median_ns": 20670.089246173105,
+      "std_dev_ns": 2415.168667173214,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/stacker/eval/fib",
+      "component": "stack-guard",
+      "implementation": "stacker",
+      "workload": "eval/fib",
+      "mean_ns": 271561.44914677134,
+      "median_ns": 272938.00502645504,
+      "std_dev_ns": 4697.295270861002,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/stacker/eval/sum-to",
+      "component": "stack-guard",
+      "implementation": "stacker",
+      "workload": "eval/sum-to",
+      "mean_ns": 685587.5310446284,
+      "median_ns": 708159.3482142857,
+      "std_dev_ns": 60708.4781722636,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/std/eval/closures",
+      "component": "stack-guard",
+      "implementation": "std",
+      "workload": "eval/closures",
+      "mean_ns": 21338.570850204764,
+      "median_ns": 21352.16092032967,
+      "std_dev_ns": 191.89278953932617,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/std/eval/fib",
+      "component": "stack-guard",
+      "implementation": "std",
+      "workload": "eval/fib",
+      "mean_ns": 215791.23989500912,
+      "median_ns": 216746.4987789988,
+      "std_dev_ns": 3880.762861125057,
+      "throughput": null
+    },
+    {
+      "id": "stack-guard/std/eval/sum-to",
+      "component": "stack-guard",
+      "implementation": "std",
+      "workload": "eval/sum-to",
+      "mean_ns": 562132.6716767881,
+      "median_ns": 565298.779143898,
+      "std_dev_ns": 10627.630162307052,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/child",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "child",
+      "mean_ns": 14.819795756617834,
+      "median_ns": 14.800071274323685,
+      "std_dev_ns": 0.537716180393785,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/eval/closures",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "eval/closures",
+      "mean_ns": 23288.108542253383,
+      "median_ns": 22524.642888888888,
+      "std_dev_ns": 1498.3188044650683,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/eval/fib",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "eval/fib",
+      "mean_ns": 242650.2174255881,
+      "median_ns": 232660.83741830065,
+      "std_dev_ns": 19631.323570856697,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/eval/sum-to",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "eval/sum-to",
+      "mean_ns": 739194.8846395847,
+      "median_ns": 750565.646413364,
+      "std_dev_ns": 42160.64645553412,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/get-local/64",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "get-local/64",
+      "mean_ns": 2300.8255190199807,
+      "median_ns": 2446.3448090845022,
+      "std_dev_ns": 210.03245469342244,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/get-miss/8",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "get-miss/8",
+      "mean_ns": 16.075761766046806,
+      "median_ns": 17.032108345294994,
+      "std_dev_ns": 1.603517181257862,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/get-outer/8",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "get-outer/8",
+      "mean_ns": 2629.0816167163343,
+      "median_ns": 2469.5664348660557,
+      "std_dev_ns": 302.06581027287086,
+      "throughput": null
+    },
+    {
+      "id": "symbols/lasso/set/64",
+      "component": "symbols",
+      "implementation": "lasso",
+      "workload": "set/64",
+      "mean_ns": 5133.694244138584,
+      "median_ns": 5176.420841631105,
+      "std_dev_ns": 238.7596093516453,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/child",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "child",
+      "mean_ns": 15.78394553538492,
+      "median_ns": 15.736087967077458,
+      "std_dev_ns": 1.2124655082939324,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/eval/closures",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "eval/closures",
+      "mean_ns": 24115.271669561724,
+      "median_ns": 24285.45357902197,
+      "std_dev_ns": 614.7836010366128,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/eval/fib",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "eval/fib",
+      "mean_ns": 238682.7326239824,
+      "median_ns": 248079.34198542807,
+      "std_dev_ns": 17846.693159000068,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/eval/sum-to",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "eval/sum-to",
+      "mean_ns": 634982.6934515041,
+      "median_ns": 654582.3238095238,
+      "std_dev_ns": 40245.30795993669,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/get-local/64",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "get-local/64",
+      "mean_ns": 1022.5364381455662,
+      "median_ns": 1014.9749280007431,
+      "std_dev_ns": 58.05884311572285,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/get-miss/8",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "get-miss/8",
+      "mean_ns": 22.82100593982971,
+      "median_ns": 22.756610652070915,
+      "std_dev_ns": 0.7430553552486164,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/get-outer/8",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "get-outer/8",
+      "mean_ns": 1461.0513617752651,
+      "median_ns": 1529.8195055668546,
+      "std_dev_ns": 153.347120939846,
+      "throughput": null
+    },
+    {
+      "id": "symbols/rc-str/set/64",
+      "component": "symbols",
+      "implementation": "rc-str",
+      "workload": "set/64",
+      "mean_ns": 4633.570076169098,
+      "median_ns": 4754.96290263319,
+      "std_dev_ns": 424.79497638533695,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/child",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "child",
+      "mean_ns": 17.221891777451702,
+      "median_ns": 17.24278991910571,
+      "std_dev_ns": 0.15542094135400997,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/eval/closures",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "eval/closures",
+      "mean_ns": 20865.50264049705,
+      "median_ns": 20947.76643668831,
+      "std_dev_ns": 856.7893158039394,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/eval/fib",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "eval/fib",
+      "mean_ns": 250338.51556255788,
+      "median_ns": 253231.51909529103,
+      "std_dev_ns": 6336.3096595346415,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/eval/sum-to",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "eval/sum-to",
+      "mean_ns": 670510.3866896643,
+      "median_ns": 668560.4895833333,
+      "std_dev_ns": 12291.678166999762,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/get-local/64",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "get-local/64",
+      "mean_ns": 1137.7047135116509,
+      "median_ns": 1202.927988546886,
+      "std_dev_ns": 122.96589083771931,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/get-miss/8",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "get-miss/8",
+      "mean_ns": 23.05336315114213,
+      "median_ns": 22.531843964489504,
+      "std_dev_ns": 5.562637796493942,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/get-outer/8",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "get-outer/8",
+      "mean_ns": 1633.138632406353,
+      "median_ns": 1666.0610799875506,
+      "std_dev_ns": 143.9562836335815,
+      "throughput": null
+    },
+    {
+      "id": "symbols/std/set/64",
+      "component": "symbols",
+      "implementation": "std",
+      "workload": "set/64",
+      "mean_ns": 5231.88918279024,
+      "median_ns": 5213.112797838369,
+      "std_dev_ns": 292.2975297295855,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/child",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "child",
+      "mean_ns": 17.838862580869016,
+      "median_ns": 17.921312852392983,
+      "std_dev_ns": 0.3206506295730671,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/eval/closures",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "eval/closures",
+      "mean_ns": 22563.84601623734,
+      "median_ns": 22838.84679442069,
+      "std_dev_ns": 1625.2946046153284,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/eval/fib",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "eval/fib",
+      "mean_ns": 261048.71606666903,
+      "median_ns": 262022.52777777775,
+      "std_dev_ns": 3704.3086457156064,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/eval/sum-to",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "eval/sum-to",
+      "mean_ns": 544160.615500579,
+      "median_ns": 543058.8645833333,
+      "std_dev_ns": 5479.068343388164,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/get-local/64",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "get-local/64",
+      "mean_ns": 1737.6008196408884,
+      "median_ns": 1648.7529963410511,
+      "std_dev_ns": 169.469988938503,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/get-miss/8",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "get-miss/8",
+      "mean_ns": 10.043099905680084,
+      "median_ns": 9.924825796027408,
+      "std_dev_ns": 0.5299450605967149,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/get-outer/8",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "get-outer/8",
+      "mean_ns": 2094.045634213069,
+      "median_ns": 2103.914145997177,
+      "std_dev_ns": 194.9483802244358,
+      "throughput": null
+    },
+    {
+      "id": "symbols/string-interner/set/64",
+      "component": "symbols",
+      "implementation": "string-interner",
+      "workload": "set/64",
+      "mean_ns": 4770.166310354279,
+      "median_ns": 4914.041270744428,
+      "std_dev_ns": 328.6501932224203,
+      "throughput": null
+    }
+  ],
+  "lockfile": "0a46cf2c3d5a7a4884f9c0fc94a481117e6909ba"
+}
