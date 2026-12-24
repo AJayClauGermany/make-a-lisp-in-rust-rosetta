@@ -99,6 +99,9 @@ pub fn threshold(metric: &Metric) -> f64 {
         // Whether two names share a node of a hash trie depends on the random
         // seed. In a small program one such node is a sixth of the peak.
         _ if metric.key == "alloc.peak" => 0.05,
+        // Every stack is in one binary, and what several of them call is not
+        // always inlined: a map lookup is worth up to 5%.
+        _ if metric.key == "instr.count" => 0.05,
         _ => 0.01,
     }
 }

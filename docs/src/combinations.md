@@ -23,10 +23,14 @@ where it is not. [Stacks](stacks.md) explains how they are built and
 - The **interaction** is measured over predicted. At 1× the two do not affect
   each other. Whether below or above is better depends on the metric; the
   tables say which.
-- Interactions count from 5% for timings and memory, which are noisy, and from
-  1% for what repeats. Peak heap is noisy for the hash tries, `imbl` and `rpds`:
-  the random seed decides whether two names need an extra node. Three rows can
-  be off by twice as much, as each of their pairs had its own luck.
+- Interactions count from 5% for timings, memory and instructions, and from 1%
+  for the rest.
+- All stacks are measured in one binary. Code that several of them use, such as
+  the lookup in one kind of map, may not be inlined where code that only one
+  uses is. That moves instructions by a few percent.
+- The peak heap of the hash tries, `imbl` and `rpds`, depends on the random
+  seed: it decides whether two names need an extra node. Three rows can be off
+  by twice as much as two, as each of their pairs had its own luck.
 - Peak heap is a maximum, not a sum, crates can share dependencies, and builds
   run in parallel. Interactions are expected there; they say how much is shared.
 - The values of one stack, and all it is compared with, come from one run.
@@ -44,7 +48,7 @@ for parts.
 | metric | two rows (of 287) | three rows (of 858) | environment parts (of 224) | printer parts (of 15) | runs |
 |---|---:|---:|---:|---:|---|
 | Run time | 148 | 6 | 1 | 1 | [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json), [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) |
-| Instructions | 0 | 0 | 0 | 0 | not recorded for stacks yet |
+| Instructions | 287 | 858 | 224 | 15 | [`20261224-211905-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-211905-vm/results.json) |
 | Allocations | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
 | Bytes allocated | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
 | Peak heap | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
@@ -65,12 +69,16 @@ for parts.
 ## Do they affect each other?
 
 How far the interactions are from 1×, by what is combined. *Beyond* counts the
-stacks that are further off than noise (5% for timings and memory, else 1%).
+stacks that are further off than noise (5% for timings, memory and instructions, else 1%).
 
 | metric | combined | stacks | median | 95th percentile | beyond | furthest | stack |
 |---|---|---:|---:|---:|---:|---:|---|
 | Run time | two rows | 148 | 0.4% | 1.9% | 0 | 1.032× | `reader=parts,env=imbl` |
 | Run time | three rows | 6 | 2.6% | 4.7% | 0 | 0.953× | `reader=nom,printer=itoa,env=smallvec` |
+| Instructions | two rows | 287 | 0.2% | 1.2% | 0 | 0.972× | `reader=chumsky,env=imbl` |
+| Instructions | three rows | 858 | 0.4% | 1.9% | 0 | 0.967× | `reader=chumsky,printer=ufmt,env=imbl` |
+| Instructions | environment parts | 207 | 5.6% | 40% | 108 | 1.532× | `env=parts,symbols=string-interner,scope-map=smallvec,hasher=fnv` |
+| Instructions | printer parts | 8 | 0.1% | 0.1% | 0 | 0.999× | `printer=parts,int-format=ufmt,escape=memchr` |
 | Allocations | two rows | 287 | 0% | 0.0% | 0 | 1.001× | `reader=parts,env=rpds` |
 | Allocations | three rows | 858 | 0% | 0.0% | 0 | 1.001× | `reader=lalrpop,printer=memchr,env=imbl` |
 | Allocations | environment parts | 207 | 0% | 0.1% | 0 | 0.999× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
@@ -92,6 +100,28 @@ implementation is in a pair beyond noise, of the pairs it was measured in.
 ### Run time
 
 None of 148 pairs is more than 5% off.
+
+### Instructions
+
+Of 376 pairs, 5 do better together than predicted and 23 worse. Off: `scope-map=smallvec` 8 of 9, `scope-map=btree` 6 of 9, `scope-map=litemap` 6 of 9, `scope-map=imbl` 5 of 9, `hasher=fnv` 5 of 10.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `env=parts,scope-map=imbl,hasher=foldhash` | 0.875× | 0.943× | 0.929× (better together) |
+| `env=parts,scope-map=imbl,hasher=rapidhash` | 0.875× | 0.940× | 0.931× (better together) |
+| `env=parts,scope-map=imbl,hasher=rustc-hash` | 0.879× | 0.940× | 0.935× (better together) |
+| `env=parts,scope-map=imbl,hasher=fnv` | 0.864× | 0.922× | 0.937× (better together) |
+| `env=parts,symbols=string-interner,scope-map=imbl` | 1.056× | 1.117× | 0.946× (better together) |
+| `env=parts,scope-map=smallvec,hasher=fnv` | 0.751× | 0.530× | 1.418× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=ahash` | 0.750× | 0.548× | 1.370× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=rustc-hash` | 0.751× | 0.551× | 1.362× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=rapidhash` | 0.751× | 0.552× | 1.360× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=foldhash` | 0.751× | 0.554× | 1.355× (worse together) |
+| `env=parts,scope-map=litemap,hasher=fnv` | 0.832× | 0.619× | 1.344× (worse together) |
+| `env=parts,scope-map=btree,hasher=fnv` | 0.834× | 0.621× | 1.343× (worse together) |
+| `env=parts,scope-map=litemap,hasher=ahash` | 0.832× | 0.637× | 1.306× (worse together) |
+| `env=parts,scope-map=btree,hasher=ahash` | 0.833× | 0.638× | 1.306× (worse together) |
+| `env=parts,scope-map=litemap,hasher=rustc-hash` | 0.832× | 0.640× | 1.301× (worse together) |
 
 ### Allocations
 
@@ -149,6 +179,7 @@ left is what only happens when all three meet.
 | metric | stacks | median | 95th percentile | beyond | furthest | stack |
 |---|---:|---:|---:|---:|---:|---|
 | Run time | 6 | 1.1% | 2.1% | 0 | 1.021× | `reader=nom,printer=itoa,env=imbl` |
+| Instructions | 984 | 0.3% | 3.5% | 21 | 1.100× | `env=parts,symbols=rc-str,scope-map=indexmap,hasher=foldhash` |
 | Allocations | 984 | 0% | 0.0% | 0 | 0.999× | `env=parts,symbols=string-interner,scope-map=imbl,hasher=foldhash` |
 | Bytes allocated | 984 | 0% | 0.1% | 0 | 0.996× | `env=parts,symbols=lasso,scope-map=imbl,hasher=foldhash` |
 | Peak heap | 984 | 0% | 3.6% | 15 | 1.099× | `reader=chumsky,printer=pretty,env=imbl` |
@@ -157,6 +188,11 @@ Up to 5 of the furthest per metric:
 
 | metric | stack | ratio | over what the pairs predict |
 |---|---|---:|---|
+| Instructions | `env=parts,symbols=rc-str,scope-map=indexmap,hasher=foldhash` | 0.779× | 1.100× (worse together) |
+| Instructions | `env=parts,symbols=rc-str,scope-map=imbl,hasher=foldhash` | 0.822× | 1.098× (worse together) |
+| Instructions | `env=parts,symbols=string-interner,scope-map=imbl,hasher=rapidhash` | 0.877× | 1.089× (worse together) |
+| Instructions | `env=parts,symbols=rc-str,scope-map=indexmap,hasher=rapidhash` | 0.778× | 1.087× (worse together) |
+| Instructions | `env=parts,symbols=string-interner,scope-map=imbl,hasher=foldhash` | 0.880× | 1.084× (worse together) |
 | Peak heap | `reader=chumsky,printer=pretty,env=imbl` | 2.406× | 1.099× (worse together) |
 | Peak heap | `reader=pest,printer=pretty,env=imbl` | 3.005× | 1.099× (worse together) |
 | Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=ahash` | 2.013× | 1.093× (worse together) |
@@ -174,6 +210,7 @@ that tie share a rank.
 | metric | best stack | ratio | best of each | ratio | rank |
 |---|---|---:|---|---:|---:|
 | Run time | `reader=logos,env=fnv` | 0.823× | `reader=logos,printer=ufmt,env=fnv` | - | not measured |
+| Instructions | `reader=logos,printer=lexical,env=smallvec` | 0.693× | `reader=logos,printer=itoa,env=smallvec` | 0.694× | 3 of 1176 |
 | Allocations | `reader=logos,env=lasso` | 0.835× | `reader=logos,env=lasso` | 0.835× | 1 of 1176 |
 | Bytes allocated | `reader=logos,env=lasso` | 0.925× | `reader=logos,env=lasso` | 0.925× | 1 of 1176 |
 | Peak heap | `env=lasso` | 0.956× | `env=lasso` | 0.956× | 1 of 1176 |
@@ -187,6 +224,11 @@ that tie share a rank.
 | Run time | 3 | `reader=logos,env=foldhash` | 0.827× |
 | Run time | 4 | `reader=logos,env=rapidhash` | 0.828× |
 | Run time | 5 | `reader=parts,env=rustc-hash` | 0.834× |
+| Instructions | 1 | `reader=logos,printer=lexical,env=smallvec` | 0.693× |
+| Instructions | 2 | `reader=logos,printer=ufmt,env=smallvec` | 0.694× |
+| Instructions | 3 | `reader=logos,printer=itoa,env=smallvec` | 0.694× |
+| Instructions | 4 | `reader=logos,printer=memchr,env=smallvec` | 0.695× |
+| Instructions | 5 | `reader=logos,env=smallvec` | 0.695× |
 | Allocations | 1 | `reader=logos,env=lasso` | 0.835× |
 | Allocations | 1 | `reader=parts,env=lasso` | 0.835× |
 | Allocations | 1 | `reader=logos,printer=itoa,env=lasso` | 0.835× |
@@ -209,6 +251,7 @@ that tie share a rank.
 
 | metric | best stack | ratio | best of each | ratio | rank |
 |---|---|---:|---|---:|---:|
+| Instructions | `env=parts,symbols=rc-str,scope-map=smallvec,hasher=ahash` | 0.719× | `env=parts,symbols=rc-str,scope-map=smallvec,hasher=fnv` | 0.719× | 3 of 224 |
 | Allocations | `env=parts,symbols=lasso,scope-map=smallvec` | 0.709× | `env=parts,symbols=rc-str,scope-map=smallvec` | 0.709× | 1 of 224 |
 | Bytes allocated | `env=parts,symbols=lasso,scope-map=litemap` | 0.868× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.868× | 1 of 224 |
 | Peak heap | `env=parts,symbols=lasso,scope-map=litemap` | 0.920× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.920× | 1 of 224 |
@@ -217,6 +260,11 @@ that tie share a rank.
 
 | metric | | stack | ratio |
 |---|---:|---|---:|
+| Instructions | 1 | `env=parts,symbols=rc-str,scope-map=smallvec,hasher=ahash` | 0.719× |
+| Instructions | 2 | `env=parts,symbols=rc-str,scope-map=smallvec,hasher=xxhash-rust` | 0.719× |
+| Instructions | 3 | `env=parts,symbols=rc-str,scope-map=smallvec,hasher=fnv` | 0.719× |
+| Instructions | 4 | `env=parts,symbols=rc-str,scope-map=smallvec` | 0.719× |
+| Instructions | 5 | `env=parts,symbols=rc-str,scope-map=smallvec,hasher=rustc-hash` | 0.719× |
 | Allocations | 1 | `env=parts,symbols=lasso,scope-map=smallvec` | 0.709× |
 | Allocations | 1 | `env=parts,symbols=rc-str,scope-map=smallvec` | 0.709× |
 | Allocations | 1 | `env=parts,symbols=string-interner,scope-map=smallvec` | 0.709× |
@@ -239,6 +287,7 @@ that tie share a rank.
 
 | metric | best stack | ratio | best of each | ratio | rank |
 |---|---|---:|---|---:|---:|
+| Instructions | `printer=parts,int-format=itoa,escape=memchr` | 0.999× | `printer=parts,int-format=itoa,escape=memchr` | 0.999× | 1 of 15 |
 | Allocations | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
 | Bytes allocated | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
 | Peak heap | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
@@ -247,6 +296,11 @@ that tie share a rank.
 
 | metric | | stack | ratio |
 |---|---:|---|---:|
+| Instructions | 1 | `printer=parts,int-format=itoa,escape=memchr` | 0.999× |
+| Instructions | 2 | `printer=parts,int-format=ufmt,escape=memchr` | 0.999× |
+| Instructions | 3 | `printer=parts,int-format=numtoa,escape=memchr` | 0.999× |
+| Instructions | 4 | `printer=parts,int-format=lexical,escape=memchr` | 0.999× |
+| Instructions | 5 | `printer=parts,int-format=ufmt,escape=aho-corasick` | 0.999× |
 | Allocations | 1 | `printer=parts` | 1.000× |
 | Allocations | 1 | `printer=parts,escape=aho-corasick` | 1.000× |
 | Allocations | 1 | `printer=parts,escape=memchr` | 1.000× |

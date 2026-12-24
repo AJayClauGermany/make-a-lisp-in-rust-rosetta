@@ -3,8 +3,8 @@
 //!
 //! Not part of `instructions.rs`, because what else is in a binary changes the
 //! counts. A row or part that is also measured on its own is called from two
-//! places, so it is no longer inlined into the stacks: with both in one binary,
-//! every stack with a single part cost 2 to 3% more than its product with others.
+//! places, so it may no longer be inlined into the stacks: with both in one
+//! binary, stacks with a single part cost up to 2.4% more than in this one.
 
 mod suite;
 

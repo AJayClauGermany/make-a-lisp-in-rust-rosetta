@@ -1345,6 +1345,7 @@ prints the benchmarks two runs share.
 
 | run | recorded (UTC) | host | toolchain | commit | benchmarks | measurements |
 |---|---|---|---|---|---:|---:|
+| [`20261224-211905-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-211905-vm/results.json) | 2026-12-24 21:19:05 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `1e32e7e015f9` | 0 | 11336 |
 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) | 2026-12-24 20:54:22 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `5554fd500b54` | 0 | 17004 |
 | [`20261224-195418-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-195418-vm/results.json) | 2026-12-24 19:54:18 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `b448bde3e3cb` | 236 | 0 |
 | [`20261224-193401-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-193401-vm/results.json) | 2026-12-24 19:34:01 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `b448bde3e3cb` | 342 | 0 |

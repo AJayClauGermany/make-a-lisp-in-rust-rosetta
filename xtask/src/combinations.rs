@@ -113,10 +113,14 @@ where it is not. [Stacks](stacks.md) explains how they are built and
 - The **interaction** is measured over predicted. At 1× the two do not affect
   each other. Whether below or above is better depends on the metric; the
   tables say which.
-- Interactions count from 5% for timings and memory, which are noisy, and from
-  1% for what repeats. Peak heap is noisy for the hash tries, `imbl` and `rpds`:
-  the random seed decides whether two names need an extra node. Three rows can
-  be off by twice as much, as each of their pairs had its own luck.
+- Interactions count from 5% for timings, memory and instructions, and from 1%
+  for the rest.
+- All stacks are measured in one binary. Code that several of them use, such as
+  the lookup in one kind of map, may not be inlined where code that only one
+  uses is. That moves instructions by a few percent.
+- The peak heap of the hash tries, `imbl` and `rpds`, depends on the random
+  seed: it decides whether two names need an extra node. Three rows can be off
+  by twice as much as two, as each of their pairs had its own luck.
 - Peak heap is a maximum, not a sum, crates can share dependencies, and builds
   run in parallel. Interactions are expected there; they say how much is shared.
 - The values of one stack, and all it is compared with, come from one run.
@@ -284,7 +288,7 @@ fn summary(out: &mut String, sheets: &[Sheet]) {
     out.push_str(
         "## Do they affect each other?\n\n\
          How far the interactions are from 1×, by what is combined. *Beyond* counts the\n\
-         stacks that are further off than noise (5% for timings and memory, else 1%).\n\n\
+         stacks that are further off than noise (5% for timings, memory and instructions, else 1%).\n\n\
          | metric | combined | stacks | median | 95th percentile | beyond | furthest | stack |\n\
          |---|---|---:|---:|---:|---:|---:|---|\n",
     );
