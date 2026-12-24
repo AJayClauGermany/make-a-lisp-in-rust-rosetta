@@ -8,7 +8,10 @@
 //! `mal` binary.
 
 pub mod baseline;
+pub mod dynamic;
 pub mod interpreter;
+pub mod pairwise;
+pub mod parts;
 pub mod registry;
 pub mod select;
 pub mod stack;

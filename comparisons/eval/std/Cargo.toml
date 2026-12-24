@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+mal-parts = { path = "../../../crates/mal-parts" }
 mal-traits = { path = "../../../crates/mal-traits" }
 mal-types = { path = "../../../crates/mal-types" }
 

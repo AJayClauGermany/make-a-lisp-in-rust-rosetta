@@ -5,7 +5,8 @@
 //! stack and every row swapped into it alone); otherwise the named
 //! combinations, plus the single-row stacks they are made of, so the report
 //! can say whether rows interact. Combinations of more than one non-`std`
-//! row need the `matrix` feature:
+//! row need the `matrix` feature, and stacks with parts cannot be measured
+//! here yet, since they only run through trait objects:
 //!
 //! ```text
 //! cargo bench -p mal --bench stacks
@@ -18,7 +19,7 @@
 #![allow(missing_docs)]
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use mal::stack::{self, CoreRow, EnvRow, EvalRow, PrinterRow, ReaderRow, StackVisitor};
+use mal::stack::{self, CoreRow, EnvRow, EvalRow, PrinterRow, ReaderRow, StackError, StackVisitor};
 use mal_bench::corpus;
 use mal_traits::Interpreter;
 
@@ -46,11 +47,14 @@ fn stacks(c: &mut Criterion) {
         Ok(set) => set.with_singles(),
         Err(e) => panic!("{e}"),
     };
-    assert!(
-        !set.needs_matrix() || stack::MATRIX,
-        "MAL_STACKS names combinations of more than one non-std row; \
-         run with `--features matrix`"
-    );
+    // Trait objects would be measured along with the rows, so only stacks
+    // that are compiled as one piece qualify.
+    if let Some(selection) = set.stacks().iter().find(|s| !stack::is_compiled(s)) {
+        panic!(
+            "MAL_STACKS: {}",
+            StackError::NotCompiled(stack::label(selection))
+        );
+    }
     for selection in set.stacks() {
         if let Err(e) = stack::visit(selection, BenchStack(c)) {
             panic!("{}: {e}", stack::label(selection));

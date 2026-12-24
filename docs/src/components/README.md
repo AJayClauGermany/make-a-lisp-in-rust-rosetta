@@ -13,5 +13,8 @@ its candidate crates and qualitative table.
 | [Core namespace](core.md) | `CoreNamespace` | `core/` | numeric, string and collection crates |
 | [Line editor](line-editor.md) | `LineEditor` | `line-editor/` | readline-style crates |
 
+Most components can be taken apart further, and the pieces swapped on their
+own: see [Parts](../parts.md).
+
 Candidate lists on the component pages are intentions, not commitments. A
 crate is only in the comparison once its row exists under `comparisons/`.

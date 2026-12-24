@@ -50,7 +50,7 @@ impl Reader for WinnowReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let empty = (trivia, eof).value(ReadOutcome::Empty);
         // `Parser::parse` insists on consuming everything, so the trailing
         // input the reader ignores is swallowed explicitly with `rest`.
@@ -115,6 +115,16 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        self.at_eof
+    }
+
+    fn offset(&self) -> Option<usize> {
+        Some(self.offset)
+    }
+}
 
 /// Characters that may appear in a symbol, number or keyword.
 fn is_symbol_char(c: char) -> bool {

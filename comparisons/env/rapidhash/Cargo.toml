@@ -12,6 +12,7 @@ mal-traits = { path = "../../../crates/mal-traits" }
 rapidhash = { version = "4", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+mal-parts = { path = "../../../crates/mal-parts" }
 mal-testkit = { path = "../../../crates/mal-testkit" }
 mal-types = { path = "../../../crates/mal-types" }
 

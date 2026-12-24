@@ -19,6 +19,10 @@ use std::rc::Rc;
 use imbl::HashMap;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 
+mod part;
+
+pub use part::ImblScope;
+
 /// Table entry for [`ImblEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "imbl",

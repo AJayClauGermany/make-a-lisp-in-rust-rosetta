@@ -12,6 +12,7 @@ mal-traits = { path = "../../../crates/mal-traits" }
 rustc-hash = "2"
 
 [dev-dependencies]
+mal-parts = { path = "../../../crates/mal-parts" }
 mal-testkit = { path = "../../../crates/mal-testkit" }
 mal-types = { path = "../../../crates/mal-types" }
 

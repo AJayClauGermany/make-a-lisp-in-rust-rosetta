@@ -8,7 +8,7 @@ use mal_bench::corpus;
 use mal_traits::{ReadOutcome, Reader, Step};
 use mal_types::Value;
 
-fn read_all<R: Reader<Value = Value>>(mut reader: R) -> Vec<Value> {
+fn read_all<R: Reader<Value = Value>>(reader: &R) -> Vec<Value> {
     corpus::FORMS
         .iter()
         .chain(corpus::PROGRAMS)
@@ -25,13 +25,13 @@ struct ReadAll;
 impl PickReader for ReadAll {
     type Output = Vec<Value>;
     fn reader<R: ReaderRow>(self) -> Vec<Value> {
-        read_all(R::default())
+        read_all(&R::default())
     }
 }
 
 #[test]
 fn readers_agree_on_the_corpus() {
-    let expected = read_all(reader_std::StdReader);
+    let expected = read_all(&reader_std::StdReader);
     let mut checked = 0;
     for imp in stack::READERS {
         // lexpr cannot read mal syntax; its step column says so.

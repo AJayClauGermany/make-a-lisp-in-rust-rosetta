@@ -11,6 +11,8 @@
 // `criterion_group!` expands to an undocumented public function.
 #![allow(missing_docs)]
 
+use std::rc::Rc;
+
 use criterion::{Criterion, criterion_group, criterion_main};
 use mal::baseline;
 use mal::stack::{
@@ -18,6 +20,7 @@ use mal::stack::{
     PrinterRow, ReaderRow, StdCoreRow, StdEnv, StdPrinter, StdReader,
 };
 use mal_bench::corpus::{self, Form};
+use mal_parts::Host;
 use mal_traits::{CoreNamespace, Interpreter, ReadOutcome, Reader, Step};
 use mal_types::Value;
 
@@ -38,7 +41,7 @@ fn parse(forms: &[Form]) -> Vec<(&'static str, Value)> {
 /// namespace installed: what the environment rows run programs in.
 fn setup<E: EnvRow>() -> (StdEvaluator<E>, E) {
     let env = E::default();
-    StdCoreRow::new::<E, StdReader, StdPrinter>(StdPrinter).install(&env);
+    std_core::<E, StdCoreRow>().install(&env);
     (StdEvaluator::new(), env)
 }
 
@@ -110,6 +113,11 @@ fn envs(c: &mut Criterion) {
     }
 }
 
+/// Core row `C` for environment `E`, over `std` for everything else.
+fn std_core<E: EnvRow, C: CoreRow>() -> C::For<E, StdReader, StdPrinter> {
+    C::new(StdPrinter, Rc::new(StdReader), Host::default())
+}
+
 struct BenchEval<'a> {
     c: &'a mut Criterion,
     programs: &'a [(&'static str, Value)],
@@ -124,7 +132,7 @@ impl PickEval for BenchEval<'_> {
             Ev::IMPLEMENTATION,
             || {
                 let env = StdEnv::default();
-                StdCoreRow::new::<StdEnv, StdReader, StdPrinter>(StdPrinter).install(&env);
+                std_core::<StdEnv, StdCoreRow>().install(&env);
                 (Ev::For::<StdEnv>::default(), env)
             },
             self.programs,
@@ -166,7 +174,7 @@ impl PickCore for BenchCore<'_> {
         mal_bench::core_namespace(
             self.0,
             C::IMPLEMENTATION,
-            || C::new::<StdEnv, StdReader, StdPrinter>(StdPrinter),
+            std_core::<StdEnv, C>,
             StdEnv::new,
         );
     }

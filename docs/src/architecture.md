@@ -6,13 +6,15 @@ comparison crates.
 ```text
 crates/mal-traits      traits, Component/Step vocabulary, Implementation metadata, run_repl
 crates/mal-types       the shared Rc-based Value and MalError rows agree on
-crates/mal-testkit     unit checks every reader, printer and env row runs (dev-only)
+crates/mal-parts       components assembled from parts, and every part that needs no crate
+crates/mal-testkit     unit checks every reader, printer and env row and every part runs (dev-only)
 crates/mal             the stepA binary assembled from rows; stack.rs, the single list
                        of rows and how any combination of them is built; run-time row
                        selection; the registry; benches/ (components, stacks);
                        tests/conformance.rs, the mal test suite; tests/stacks.rs
 crates/mal-bench       the benchmark harness: fixed workloads, one Criterion bench per trait
 comparisons/<c>/<x>    one crate per component/crate pair: mal-traits, mal-types and the crate
+comparisons/<p>/<x>    the same for a crate that only does one part of a component
 xtask                  cargo xtask bench | report | compare: runs/ in, docs/src/results.md out
 runs/<id>/             one results.json per recorded benchmark run
 ```
@@ -25,13 +27,22 @@ that value representation is itself something a row can vary:
 
 | trait | mal module | job |
 |-------|------------|-----|
-| `Reader` | `reader` | `read_str`: text to a value, or `Empty` for blank input |
+| `Reader` | `reader` | `read_str`: text to a value, or `Empty` for blank input; errors say whether input ran out and where (`ReaderError`) |
 | `Printer` | `printer` | `pr_str`: value to text, readably or not |
 | `Env` | `env` | scoped bindings: `child`, `set`, `get` |
 | `Evaluator` | `stepN` `EVAL` | evaluate a form in an environment |
 | `CoreNamespace` | `core` | install the built-ins into an environment |
 | `LineEditor` | REPL input | read one line, optional history |
 | `Interpreter` | `rep` | read, eval, print one line |
+
+Two more levels hang off these traits:
+
+- `parts` splits each component into the jobs inside it (13 so far), one small
+  trait each: see [Parts](parts.md).
+- `erased` hides a component's implementation behind its trait (`DynReader`,
+  `DynPrinter`, `DynEnv`, `DynEvaluator`). Those types implement the same
+  traits, so code generic over components runs any of them without being
+  compiled for each.
 
 Alongside the traits:
 
@@ -44,10 +55,12 @@ Alongside the traits:
   generated from the code rather than maintained by hand, and implements
   `Row` to attach it to its type, so generic code knows which rows it was
   instantiated with.
+- `Part`, `PartImplementation` and `part_row!` do the same for parts.
 - `run_repl` is the one shared piece of behaviour: the loop that reads a
   line, calls `Interpreter::rep`, prints the result or `Error: ...`, and
   stops at end of input. All interpreters share it so the measurements stay
-  about the components.
+  about the components. `run_repl_multiline` is the same loop, reading on
+  while `Interpreter::is_incomplete`.
 
 ## `mal-types`
 
@@ -59,6 +72,13 @@ agreement: an `Rc`-based `Value` enum, `MalError`, mal equality, metadata and
 the evaluator's environment type (closures store their environment
 type-erased). It has no dependencies. Evaluator rows that compare a
 different representation cannot use it; see [Trait notes](trait-notes.md).
+
+## `mal-parts`
+
+The other half of the split into parts: a reader, printer and environment that
+are only the glue between them (the rows called `parts`), and each part's
+implementations that need nothing but the standard library. No third-party
+dependencies.
 
 ## `mal`
 
@@ -79,10 +99,16 @@ generator read.
   non-`std` row are compiled, so the number of interpreter copies grows
   with the number of rows; the `matrix` feature compiles every
   combination. See [Stacks](stacks.md).
-- `select` builds an interpreter from row names through `stack`:
-  `mal --reader nom` runs the `nom` reader with `std` everywhere else.
+- `parts` is the same list for part implementations, and `dynamic` puts any
+  choice of rows and parts together behind trait objects: one interpreter
+  type for every stack.
+- `pairwise` picks a few hundred stacks in which every two implementations
+  meet, which is what the tests run.
+- `select` builds an interpreter from names, through `stack` if it has a
+  compiled copy and `dynamic` if not: `mal --reader nom --hasher ahash` runs
+  the `nom` reader and an `ahash` environment with `std` everywhere else.
   `--line-editor` is chosen separately, and `--read-print` composes with
-  any reader or printer row.
+  any reader or printer.
 - `tests/conformance.rs` runs the vendored mal test suite (`tests/mal/`)
   against every registered row through the binary and fails if a row does
   not reach exactly the step it claims. `step0_repl` runs only for the echo

@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/mal-traits",
     "crates/mal-types",
+    "crates/mal-parts",
     "crates/mal-testkit",
     "crates/mal",
     "crates/mal-bench",
@@ -46,6 +47,20 @@ members = [
     "comparisons/line-editor/reedline",
     "comparisons/line-editor/dialoguer",
     "comparisons/eval/std",
+    # Crates that implement one part of a component (`mal_traits::Part`).
+    "comparisons/int-format/numtoa",
+    "comparisons/escape/aho-corasick",
+    "comparisons/symbols/string-interner",
+    "comparisons/scope-map/litemap",
+    "comparisons/hasher/xxhash-rust",
+    "comparisons/stack-guard/stacker",
+    "comparisons/clock/jiff",
+    "comparisons/clock/quanta",
+    "comparisons/files/fs-err",
+    "comparisons/segmenter/unicode-segmentation",
+    "comparisons/diagnostics/ariadne",
+    "comparisons/diagnostics/codespan-reporting",
+    "comparisons/diagnostics/annotate-snippets",
 ]
 
 [workspace.package]

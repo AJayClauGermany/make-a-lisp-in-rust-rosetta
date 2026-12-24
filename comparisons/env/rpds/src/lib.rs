@@ -16,6 +16,10 @@ use std::rc::Rc;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 use rpds::HashTrieMap;
 
+mod part;
+
+pub use part::RpdsScope;
+
 /// Table entry for [`RpdsEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "rpds",

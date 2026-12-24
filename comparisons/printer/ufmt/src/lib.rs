@@ -10,6 +10,10 @@
 use mal_traits::{Component, CrateRef, Implementation, Printer, Step};
 use mal_types::Value;
 
+mod part;
+
+pub use part::UfmtFormat;
+
 /// Table entry for [`UfmtPrinter`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "ufmt",

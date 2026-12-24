@@ -13,6 +13,10 @@ use std::rc::Rc;
 use hashbrown::HashMap;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 
+mod part;
+
+pub use part::HashbrownScope;
+
 /// Table entry for [`HashbrownEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "hashbrown",

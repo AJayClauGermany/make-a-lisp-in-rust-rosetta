@@ -64,6 +64,7 @@ heatmap of that ratio per workload. The tables remain the reference.
 - **stacker**: reaches `stepA_mal`; [stacker 0.1.25](https://github.com/rust-lang/stacker). std recursive descent with stacker::maybe_grow per form: deep nesting cannot overflow
 - **combine**: reaches `stepA_mal`; [combine 4.6.9](https://github.com/Marwes/combine). LL(1) combinators generic over the stream; commit-on-consume replaces cut; easy errors made owned
 - **lexpr**: reaches `step0_repl`; [lexpr 0.2.7](https://github.com/rotty/lexpr-rs). ready-made Scheme/Elisp S-expression parser + conversion; fits the trait, not mal's grammar ({}, ~, @, ^)
+- **parts**: reaches `stepA_mal`; no third-party crates. recursive descent over any Lexer part, building through a Builder; --lexer picks one
 
 <figure class="malc"><svg viewBox="0 0 680 322" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Reader: geometric mean time relative to std, one bar per implementation</title>
 <line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="298.0"/><text class="m" x="166.0" y="314.0" text-anchor="middle">1/2×</text><line class="axis" x1="243.0" y1="8.0" x2="243.0" y2="298.0"/><text class="m" x="243.0" y="314.0" text-anchor="middle">1×</text><line class="grid" x1="320.0" y1="8.0" x2="320.0" y2="298.0"/><text class="m" x="320.0" y="314.0" text-anchor="middle">2×</text><line class="grid" x1="397.0" y1="8.0" x2="397.0" y2="298.0"/><text class="m" x="397.0" y="314.0" text-anchor="middle">4×</text><line class="grid" x1="474.0" y1="8.0" x2="474.0" y2="298.0"/><text class="m" x="474.0" y="314.0" text-anchor="middle">8×</text><line class="grid" x1="551.0" y1="8.0" x2="551.0" y2="298.0"/><text class="m" x="551.0" y="314.0" text-anchor="middle">16×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="298.0"/><text class="m" x="628.0" y="314.0" text-anchor="middle">32×</text>
@@ -184,6 +185,7 @@ heatmap of that ratio per workload. The tables remain the reference.
 | combine | `read_str/string` | 1.98 µs | 89.9 ns | 28.5 MiB/s | new |
 | combine | `read_str/symbol` | 512 ns | 26.5 ns | 27.9 MiB/s | new |
 | lexpr | *not measured in this run* | | | | |
+| parts | *not measured in this run* | | | | |
 
 ## Printer
 
@@ -193,6 +195,7 @@ heatmap of that ratio per workload. The tables remain the reference.
 - **ufmt**: reaches `stepA_mal`; [ufmt 0.2.0](https://github.com/japaric/ufmt). std printer with integers through ufmt::uwrite! (no core::fmt)
 - **pretty**: reaches `stepA_mal`; [pretty 0.12.5](https://github.com/Marwes/pretty.rs). Wadler-style RcDoc with soft line breaks, rendered at an unbounded width (the trait has none)
 - **lexical**: reaches `stepA_mal`; [lexical-write-integer 1.0.6](https://github.com/Alexhuszagh/rust-lexical). std printer with integers through lexical's ToLexical (bytes, UTF-8 checked)
+- **parts**: reaches `stepA_mal`; no third-party crates. structure only; integers and escaping are parts (--int-format, --escape)
 
 <figure class="malc"><svg viewBox="0 0 680 192" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Printer: geometric mean time relative to std, one bar per implementation</title>
 <line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="168.0"/><text class="m" x="166.0" y="184.0" text-anchor="middle">1/2×</text><line class="axis" x1="258.4" y1="8.0" x2="258.4" y2="168.0"/><text class="m" x="258.4" y="184.0" text-anchor="middle">1×</text><line class="grid" x1="350.8" y1="8.0" x2="350.8" y2="168.0"/><text class="m" x="350.8" y="184.0" text-anchor="middle">2×</text><line class="grid" x1="443.2" y1="8.0" x2="443.2" y2="168.0"/><text class="m" x="443.2" y="184.0" text-anchor="middle">4×</text><line class="grid" x1="535.6" y1="8.0" x2="535.6" y2="168.0"/><text class="m" x="535.6" y="184.0" text-anchor="middle">8×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="168.0"/><text class="m" x="628.0" y="184.0" text-anchor="middle">16×</text>
@@ -323,6 +326,7 @@ heatmap of that ratio per workload. The tables remain the reference.
 | lexical | `pr_str-readably/quoting` | 131 ns | 1.86 ns | - | new |
 | lexical | `pr_str-readably/string` | 79.3 ns | 9.75 ns | - | new |
 | lexical | `pr_str-readably/symbol` | 3.24 ns | 0.24 ns | - | new |
+| parts | *not measured in this run* | | | | |
 
 ## Environment
 
@@ -339,6 +343,7 @@ heatmap of that ratio per workload. The tables remain the reference.
 - **lasso**: reaches `stepA_mal`; [lasso 0.7.3](https://github.com/Kixiron/lasso). symbols interned in one shared Rodeo; scopes keyed by u32 Spur, but &str lookups still hash the text
 - **slotmap**: reaches `stepA_mal`; [slotmap 1.1.1](https://github.com/orlp/slotmap). all scopes in one SlotMap arena, handles are keys; Clone handles force hand-written refcounts
 - **rapidhash**: reaches `stepA_mal`; [rapidhash 4.5.1](https://github.com/hoxxep/rapidhash). std HashMap with rapidhash's GlobalState (one seed per process) per scope
+- **parts**: reaches `stepA_mal`; no third-party crates. a chain of scopes; keys, map and hasher are parts (--symbols, --scope-map, --hasher)
 
 <figure class="malc"><svg viewBox="0 0 680 348" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Environment: geometric mean time relative to std, one bar per implementation</title>
 <line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="324.0"/><text class="m" x="166.0" y="340.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="324.0"/><text class="m" x="397.0" y="340.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="324.0"/><text class="m" x="628.0" y="340.0" text-anchor="middle">2×</text>
@@ -468,6 +473,7 @@ heatmap of that ratio per workload. The tables remain the reference.
 | slotmap | `get-outer/8` | 1.96 µs | 605 ns | - | new |
 | slotmap | `set/64` | 4.70 µs | 603 ns | - | new |
 | rapidhash | *not measured in this run* | | | | |
+| parts | *not measured in this run* | | | | |
 
 ## Evaluator
 
@@ -523,7 +529,7 @@ heatmap of that ratio per workload. The tables remain the reference.
 
 ## Core namespace
 
-- **std**: reaches `stepA_mal`; no third-party crates. checked i64 arithmetic; Vec-backed sequences; static fn table plus printer/reader closures
+- **std**: reaches `stepA_mal`; no third-party crates. checked i64 arithmetic; Vec-backed sequences; static fn table plus closures over the printer, reader and host parts
 
 | implementation | workload | mean | std dev | throughput | vs previous |
 |---|---|---:|---:|---:|---:|

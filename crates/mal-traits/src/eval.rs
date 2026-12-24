@@ -1,5 +1,7 @@
 //! The evaluator.
 
+use std::rc::Rc;
+
 use crate::Env;
 
 /// Evaluates a form in an environment.
@@ -20,5 +22,19 @@ pub trait Evaluator {
     type Error: std::error::Error;
 
     /// Evaluate `ast` in `env`.
-    fn eval(&mut self, ast: Self::Value, env: &Self::Env) -> Result<Self::Value, Self::Error>;
+    ///
+    /// Takes `&self` because evaluation re-enters the evaluator: `eval`,
+    /// `apply`, `map`, `swap!` and macros all call back into it from inside a
+    /// call to it.
+    fn eval(&self, ast: Self::Value, env: &Self::Env) -> Result<Self::Value, Self::Error>;
+}
+
+impl<T: Evaluator + ?Sized> Evaluator for Rc<T> {
+    type Value = T::Value;
+    type Env = T::Env;
+    type Error = T::Error;
+
+    fn eval(&self, ast: T::Value, env: &T::Env) -> Result<T::Value, T::Error> {
+        (**self).eval(ast, env)
+    }
 }

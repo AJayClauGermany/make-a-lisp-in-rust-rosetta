@@ -1,0 +1,21 @@
+[package]
+name = "mal-parts"
+description = "Components assembled from interchangeable parts, and the dependency-free implementation of every part"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+mal-traits = { path = "../mal-traits" }
+mal-types = { path = "../mal-types" }
+
+[dev-dependencies]
+mal-testkit = { path = "../mal-testkit" }
+
+[lints]
+workspace = true

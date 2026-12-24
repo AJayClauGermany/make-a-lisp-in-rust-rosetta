@@ -130,7 +130,7 @@ fn measure<'a>(by_label: &BTreeMap<&'a str, Vec<&Benchmark>>) -> Vec<Row<'a>> {
         let parts: Vec<String> = match stack::from_label(label) {
             Ok(selection) => stack::changed(&selection)
                 .into_iter()
-                .map(|c| format!("{}={}", c.slug(), selection.get(c)))
+                .map(|slot| format!("{slot}={}", selection.get(slot)))
                 .collect(),
             Err(_) => vec![(*label).to_owned()],
         };

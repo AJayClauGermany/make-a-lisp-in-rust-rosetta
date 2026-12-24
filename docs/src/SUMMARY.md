@@ -8,6 +8,7 @@
 - [The Make-a-Lisp steps](mal-steps.md)
 - [Architecture](architecture.md)
 - [Benchmarking](benchmarking.md)
+- [Parts: below the component](parts.md)
 - [Stacks: combining rows](stacks.md)
 - [Trait notes](trait-notes.md)
 

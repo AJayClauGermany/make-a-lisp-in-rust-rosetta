@@ -66,19 +66,56 @@ impl Reader for LalrpopReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         match self.parser.parse(input) {
             Ok(Some(form)) => Ok(ReadOutcome::Form(form)),
             Ok(None) => Ok(ReadOutcome::Empty),
             // Tokens borrow the input; the trait's error type cannot.
-            Err(e) => Err(e.map_token(|t| t.to_string())),
+            Err(e) => Err(ReadError(e.map_token(|t| t.to_string()))),
         }
     }
 }
 
 /// Why a form could not be read: LALRPOP's error, with byte offsets as
 /// locations and tokens copied out of the input.
-pub type ReadError = ParseError<usize, String, SemanticError>;
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReadError(pub ParseError<usize, String, SemanticError>);
+
+impl fmt::Display for ReadError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl std::error::Error for ReadError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.0.source()
+    }
+}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(
+            self.0,
+            ParseError::UnrecognizedEof { .. }
+                | ParseError::User {
+                    error: SemanticError::UnterminatedString
+                }
+        )
+    }
+
+    fn offset(&self) -> Option<usize> {
+        match &self.0 {
+            ParseError::InvalidToken { location }
+            | ParseError::UnrecognizedEof { location, .. } => Some(*location),
+            ParseError::UnrecognizedToken { token, .. } | ParseError::ExtraToken { token } => {
+                Some(token.0)
+            }
+            // Action code is not told where it runs.
+            ParseError::User { .. } => None,
+        }
+    }
+}
 
 /// What the grammar's action code rejects.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -133,22 +170,25 @@ mod tests {
 
     #[test]
     fn errors_say_why() {
-        let mut reader = LalrpopReader::default();
+        let reader = LalrpopReader::default();
         let err = reader.read_str("(1 [2").unwrap_err();
-        assert!(matches!(err, ParseError::UnrecognizedEof { .. }), "{err}");
+        assert!(matches!(err.0, ParseError::UnrecognizedEof { .. }), "{err}");
         let err = reader.read_str(")").unwrap_err();
-        assert!(matches!(err, ParseError::UnrecognizedToken { .. }), "{err}");
+        assert!(
+            matches!(err.0, ParseError::UnrecognizedToken { .. }),
+            "{err}"
+        );
         let err = reader.read_str("99999999999999999999").unwrap_err();
         assert!(err.to_string().contains("out of range"), "{err}");
         let err = reader.read_str("@").unwrap_err();
-        assert!(matches!(err, ParseError::UnrecognizedEof { .. }), "{err}");
+        assert!(matches!(err.0, ParseError::UnrecognizedEof { .. }), "{err}");
         let err = reader.read_str("\"abc\\").unwrap_err();
         assert!(err.to_string().contains("EOF"), "{err}");
     }
 
     #[test]
     fn trailing_input_is_ignored() {
-        let mut reader = LalrpopReader::default();
+        let reader = LalrpopReader::default();
         assert_eq!(
             reader.read_str("1 \"abc").unwrap(),
             ReadOutcome::Form(Value::Int(1))

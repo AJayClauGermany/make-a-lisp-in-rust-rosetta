@@ -11,6 +11,10 @@ use lexical_write_integer::{FormattedSize, ToLexical};
 use mal_traits::{Component, CrateRef, Implementation, Printer, Step};
 use mal_types::Value;
 
+mod part;
+
+pub use part::LexicalFormat;
+
 /// Table entry for [`LexicalPrinter`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "lexical",

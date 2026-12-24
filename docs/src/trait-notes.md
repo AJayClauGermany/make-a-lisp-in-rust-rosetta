@@ -5,10 +5,10 @@ traits in `mal-traits` (or the shared value type in `mal-types`) forced a row
 away from that, the friction is recorded here, with the rows it affects, so
 the traits can be refined and the rows updated together afterwards.
 
-The traits themselves were changed in one place while the first rows were
-written, and gained one addition (`Row`) when rows became combinable;
-everything else below is worked around in the rows and listed as a
-candidate refinement.
+The notes by component describe the traits as they were when the rows were
+written. Several of the refinements they led to have since been made, together
+with the split into [parts](parts.md); the table of
+[refinements](#refinements) says which.
 
 A second batch of rows (readers `stacker`, `combine`, `lexpr`; printers
 `pretty`, `lexical`; environments `fnv`, `smallvec`, `lasso`, `slotmap`;
@@ -26,29 +26,34 @@ trait change. What they showed is under
 | `run_repl` accepts `I: Interpreter + ?Sized` | The binary chooses its rows at run time and holds the interpreter as `Box<dyn Interpreter<Error = _>>`. Backwards compatible. |
 | New crate `mal-types` (not a trait change) | The traits are generic over `Value`, so rows only interoperate if they agree on one. `mal-types` is that agreement: an `Rc`-based `Value`, `MalError`, equality and function application. Dependency-free, like `mal-traits`. |
 | New trait `Row` (an addition; no existing trait changed) | Each row type carries its own `Implementation`, so generic code (stacks, benchmarks, consistency tests) can name the rows it was built from. To be part of a stack, readers, printers and environments must also be `Default`, printers and evaluators `Clone` (evaluators also `Default`), and core rows are built from a printer; evaluator and core rows join through a family marker (`EvalRow`, `CoreRow`). See [Stacks](stacks.md). |
+| `Reader::Error: ReaderError` (refinement 1) | `is_incomplete()` and an optional byte `offset()`, so the REPL can read on and diagnostics can point. All 12 readers know the first; six know the second. |
+| `Reader::read_str(&self)`, `Evaluator::eval(&self)` (refinements 4 and 15) | No row used `&mut`, and with `&self` one reader or evaluator can be shared instead of cloned. |
+| `Env::set_shared(&Rc<str>, value)`, defaulting to `set` (half of refinement 5) | Binding a symbol the value already holds need not copy its text. The `rc-str` symbols use it. |
+| Core rows are built from a printer, a reader *and* a `Host` (refinement 3) | Everything a built-in reaches is handed in: `read-string` shares the interpreter's reader, and the clock, files, segmenter and console are parts. |
+| `mal_traits::parts` and `mal_traits::erased` (additions) | One trait per job inside a component, and one type per component that hides its implementation. See [Parts](parts.md). |
 | New `--read-print` mode (wiring, not a trait change) | `step1_read_print.mal` expects symbols to print back unevaluated, so reader and printer rows are checked against it without an evaluator. |
 
-## Proposed refinements
+## Refinements
 
 Ordered roughly by how many rows they would simplify.
 
-| # | refinement | affects |
-|---|------------|---------|
-| 1 | A reader error contract: an owned error with an `is_incomplete()` (or `UnexpectedEof`) case and a byte offset, instead of "the message must contain `EOF`". Also what a REPL needs for multi-line input. lexpr already has exactly this (`Error::is_eof`), and combine's `easy` errors carry `end_of_input()` and a position. | all 12 readers |
-| 2 | `read_str` returns the form *and* where it ended, `(ReadOutcome<V>, usize)`, so grammars need not be bent into "parse one form, ignore the rest", and `load-file` can read form by form instead of wrapping the file in `(do ...)`. | pest, peg, lalrpop, winnow |
-| 3 | Give the core namespace the components it calls: `install(&self, env, ctx)` with a context offering read, print and apply/eval, or make `CoreNamespace` generic over them explicitly. | core, eval, the wiring |
-| 4 | `Evaluator::eval(&self, ...)` rather than `&mut self`: built-ins (`eval`, `apply`, `map`, `swap!`) and macros re-enter the evaluator, so it cannot hold mutable state anyway. | eval |
-| 5 | An owned symbol type for `Env` (`type Symbol`, or `Rc<str>`) instead of `&str`, so binding a parameter does not allocate a new key on every call, and an interned symbol is hashed once by the reader instead of on every lookup. | all 13 envs, lasso most |
-| 6 | Separate "define in this scope" from "make a child scope with these bindings" (`fn bind(&self, pairs) -> Self`). Function calls and `let*` only need the latter, which a persistent map can implement with a structurally shared snapshot. | imbl, rpds |
-| 7 | `Printer` writes to any `fmt::Write` (or is generic over the output buffer) instead of `&mut String`. pretty renders to any `fmt::Write` or `io::Write` already. | printer candidates `compact_str`, `smol_str`, pretty |
-| 8 | A value-builder (serde-style visitor) between readers and values, so an evaluator with its own representation (`Arc`, arena, tracing GC) can reuse every reader row. | future eval rows |
-| 9 | Let `run_repl` render errors through the printer, or have `Interpreter` return rendered errors, so thrown values print as mal values without a pre-rendered `String` error type. | the wiring |
-| 10 | A number representation that the core row can choose (an associated type, or a `Value` parameter). | future core rows |
-| 11 | A lifecycle hook on `LineEditor` (`fn finish(&mut self) -> Result<...>`) for saving history, and a fallible `add_history`. | rustyline, reedline |
-| 12 | Require `Env: Default` (or add `fn new()`), since every caller needs a root environment. | the wiring, benchmarks |
-| 13 | A nesting limit readers (and printers) honour, reported as an error instead of a stack overflow. The stacker row shows that fixing the reader alone is not enough: printing or dropping the value it reads still recurses. | 6 of 12 readers, all printers, `Value`'s `Drop` |
-| 14 | Report the fraction of each step's cases a row passes next to the highest unbroken step, so a row that implements most of the grammar is not indistinguishable from one that implements none. | lexpr |
-| 15 | Drop trait surface no row uses: `Interpreter::host_language` (the wiring binds `*host-language*` itself) and `Env::contains` (only the shared checks call it); make `Reader::read_str` take `&self` unless a row needs state. | the traits |
+| # | refinement | affects | state |
+|---|------------|---------|-------|
+| 1 | A reader error contract: an owned error with an `is_incomplete()` (or `UnexpectedEof`) case and a byte offset, instead of "the message must contain `EOF`". Also what a REPL needs for multi-line input. lexpr already has exactly this (`Error::is_eof`), and combine's `easy` errors carry `end_of_input()` and a position. | all 12 readers | done |
+| 2 | `read_str` returns the form *and* where it ended, `(ReadOutcome<V>, usize)`, so grammars need not be bent into "parse one form, ignore the rest", and `load-file` can read form by form instead of wrapping the file in `(do ...)`. | pest, peg, lalrpop, winnow | open |
+| 3 | Give the core namespace the components it calls: `install(&self, env, ctx)` with a context offering read, print and apply/eval, or make `CoreNamespace` generic over them explicitly. | core, eval, the wiring | done |
+| 4 | `Evaluator::eval(&self, ...)` rather than `&mut self`: built-ins (`eval`, `apply`, `map`, `swap!`) and macros re-enter the evaluator, so it cannot hold mutable state anyway. | eval | done |
+| 5 | An owned symbol type for `Env` (`type Symbol`, or `Rc<str>`) instead of `&str`, so binding a parameter does not allocate a new key on every call, and an interned symbol is hashed once by the reader instead of on every lookup. | all 13 envs, lasso most | partly: `set_shared` and the `symbols` part; lookups still take text |
+| 6 | Separate "define in this scope" from "make a child scope with these bindings" (`fn bind(&self, pairs) -> Self`). Function calls and `let*` only need the latter, which a persistent map can implement with a structurally shared snapshot. | imbl, rpds | open |
+| 7 | `Printer` writes to any `fmt::Write` (or is generic over the output buffer) instead of `&mut String`. pretty renders to any `fmt::Write` or `io::Write` already. | printer candidates `compact_str`, `smol_str`, pretty | open; the escape and integer parts append to the same `String` |
+| 8 | A value-builder (serde-style visitor) between readers and values, so an evaluator with its own representation (`Arc`, arena, tracing GC) can reuse every reader row. | future eval rows | partly: `PartsReader` builds through a `Builder`; the other readers do not |
+| 9 | Let `run_repl` render errors through the printer, or have `Interpreter` return rendered errors, so thrown values print as mal values without a pre-rendered `String` error type. | the wiring | open; diagnostics render reader errors in the wiring |
+| 10 | A number representation that the core row can choose (an associated type, or a `Value` parameter). | future core rows | open |
+| 11 | A lifecycle hook on `LineEditor` (`fn finish(&mut self) -> Result<...>`) for saving history, and a fallible `add_history`. | rustyline, reedline | open |
+| 12 | Require `Env: Default` (or add `fn new()`), since every caller needs a root environment. | the wiring, benchmarks | rejected: a hidden environment (`DynEnv`) has no default to make, so `Default` stays a requirement on rows |
+| 13 | A nesting limit readers (and printers) honour, reported as an error instead of a stack overflow. The stacker row shows that fixing the reader alone is not enough: printing or dropping the value it reads still recurses. | 6 of 12 readers, all printers, `Value`'s `Drop` | partly: the evaluator has a `stack-guard`; readers, printers and `Drop` do not |
+| 14 | Report the fraction of each step's cases a row passes next to the highest unbroken step, so a row that implements most of the grammar is not indistinguishable from one that implements none. | lexpr | open |
+| 15 | Drop trait surface no row uses: `Interpreter::host_language` (the wiring binds `*host-language*` itself) and `Env::contains` (only the shared checks call it); make `Reader::read_str` take `&self` unless a row needs state. | the traits | partly: `read_str(&self)`; `host_language` and `contains` are kept |
 
 ## Notes by component
 
@@ -168,7 +173,9 @@ Ordered roughly by how many rows they would simplify.
 18. **`DEBUG-EVAL` cannot be implemented.** The optional tests that bind
     `DEBUG-EVAL` expect the evaluator to print each form, and the evaluator
     has no printer. These are soft failures (17 across steps 3, 7 and 8) in
-    every row.
+    every row. *Since then:* the evaluator takes an `Observer`, and
+    `--observer debug-eval`, which is given a printer and a console, passes
+    all 17.
 19. **Reference cycles leak.** Every closure that captures the scope it is
     defined in (every recursive `def!`) and the `eval` built-in, which
     captures the top-level environment, form `Rc` cycles. This is the cost
@@ -335,9 +342,9 @@ suite rather than of the traits.
 | [compact_str], [smol_str] | printer | Blocked by `&mut String` output, refinement 7. |
 | [ryu] | printer | `Value` has no floats. |
 | [elsa] | env | `FrozenMap` never replaces a value (references into it must stay valid), and `Env::set` must replace an existing binding (rebinding with `def!`), so it cannot be a scope's map. |
-| [string-interner], [ustr] | env | Same finding as lasso. |
+| [ustr] | env | Same finding as lasso. string-interner is now a `symbols` [part](parts.md); ustr's licence (BSD-2-Clause-Patent) is not in the allow list of `deny.toml`. |
 | [num-bigint], [rug] | core | Need a number type other than `Value::Int(i64)`, refinement 10. |
-| [gc], [dumpster], [gc-arena], [bumpalo] | eval | Need their own value type, so their own reader and printer, refinement 8. A `stacker` evaluator was also considered: it would have to copy the whole 460-line `std` evaluator to wrap its recursive calls, since the evaluator has no extension points. |
+| [gc], [dumpster], [gc-arena], [bumpalo] | eval | Need their own value type, so their own reader and printer, refinement 8. stacker needs no row: it is a `stack-guard` [part](parts.md) of the `std` evaluator. |
 | [inquire], [linefeed] | line editor | inquire is another form-prompt crate (as dialoguer); linefeed has been unmaintained since 2019. |
 
 [pom]: https://github.com/J-F-Liu/pom
@@ -348,7 +355,6 @@ suite rather than of the traits.
 [smol_str]: https://github.com/rust-analyzer/smol_str
 [ryu]: https://github.com/dtolnay/ryu
 [elsa]: https://github.com/Manishearth/elsa
-[string-interner]: https://github.com/robbepop/string-interner
 [ustr]: https://github.com/anderslanglands/ustr
 [num-bigint]: https://github.com/rust-num/num-bigint
 [rug]: https://gitlab.com/tspiteri/rug
@@ -358,6 +364,31 @@ suite rather than of the traits.
 [bumpalo]: https://github.com/fitzgen/bumpalo
 [inquire]: https://github.com/mikaelmello/inquire
 [linefeed]: https://github.com/murarth/linefeed
+
+## Parts: what taking components apart showed
+
+- **A hasher is not always free to plug in.** XXH3 is built for long inputs.
+  Through `std::hash::Hasher` it streams, which sets up a large state for
+  every key, and mal symbols are a few bytes. The `BuildHasher` interface has
+  no one-shot path to avoid that.
+- **Sorted and scanning maps ignore the hasher.** `btree`, `litemap` and
+  `smallvec` take the parameter and do not use it, so a stack label can name a
+  hasher that does nothing. Making that unrepresentable would need two kinds
+  of scope map for no other gain.
+- **Error renderers disagree about ownership.** annotate-snippets borrows
+  everything it shows, ariadne wants a source cache, codespan-reporting a file
+  database. A trait that takes `(source, error)` and returns a `String` fits
+  all three, at the cost of the colours and the streaming they can do.
+  ariadne applies the colour of a custom report kind even with colour turned
+  off, so its part uses the built-in `Error` kind.
+- **Guarding the evaluator needed one call site.** All of its recursion goes
+  through `eval`, so `StackGuard::enter` there covers it: `limit` turns
+  runaway recursion into an error `try*` catches, and `stacker` recurses until
+  memory runs out. One level costs about 7 KiB of stack in a debug build,
+  which is why the limit defaults to 500.
+- **Hiding an environment costs an allocation per scope.** `child` returns the
+  environment's own type, so `Env` cannot be a trait object. `DynEnv` boxes
+  each child again. The other components are hidden for one indirect call.
 
 ## Dependency findings
 
@@ -369,9 +400,12 @@ MSRV (1.85) and the version column:
 - `rustyline` 18 and 19 depend on `home` 0.5.12, which needs 1.88 without
   `rustyline` declaring a `rust-version`; the row uses 17.0.2 with `home`
   pinned to 0.5.11 in `Cargo.lock`.
+- `annotate-snippets` 0.12.17 needs 1.88; `Cargo.lock` pins 0.12.16.
+- `numtoa` 1.x calls `str::from_utf8_unchecked`, stable since 1.87, without
+  declaring a `rust-version`; the part uses 0.3.1.
 - `psm` 0.1.27 and later (used by pest's stack guard and chumsky's
   `stacker`) build-depend on `ar_archive_writer`, which uses let chains
   (1.88); `Cargo.lock` pins `psm` 0.1.26.
 
-A plain `cargo update` can undo the last two pins; `cargo +1.85 check
+A plain `cargo update` can undo the pins; `cargo +1.85 check
 --workspace --all-targets` (the MSRV job) catches it.

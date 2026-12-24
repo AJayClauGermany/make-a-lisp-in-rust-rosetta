@@ -51,7 +51,7 @@ where
     for form in corpus::FORMS {
         group.throughput(Throughput::Bytes(form.source.len() as u64));
         group.bench_function(BenchmarkId::new("read_str", form.name), |b| {
-            let mut reader = new();
+            let reader = new();
             b.iter(|| reader.read_str(black_box(form.source)));
         });
     }
@@ -172,7 +172,7 @@ pub fn evaluator<Ev, S>(
     let mut group = c.benchmark_group(group_id(imp));
     for (name, form) in forms {
         group.bench_function(BenchmarkId::new("eval", name), |b| {
-            let (mut evaluator, env) = setup();
+            let (evaluator, env) = setup();
             b.iter_batched(
                 || form.clone(),
                 |ast| evaluator.eval(ast, &env),

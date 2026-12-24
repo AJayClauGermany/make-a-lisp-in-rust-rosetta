@@ -50,7 +50,7 @@ impl Reader for NomReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let empty = value(ReadOutcome::Empty, preceded(trivia, eof));
         match alt((empty, map(form, ReadOutcome::Form))).parse(input) {
             // Trailing input after the first form is ignored.
@@ -98,6 +98,12 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof { .. })
+    }
+}
 
 /// The error type threaded through the parsers: where it happened and why.
 #[derive(Debug)]

@@ -15,6 +15,10 @@ use mal_traits::{Component, CrateRef, Implementation, ReadOutcome, Reader, Step}
 use mal_types::{MalError, Value};
 use regex::Regex;
 
+mod part;
+
+pub use part::RegexLexer;
+
 /// Table entry for [`RegexReader`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "regex",
@@ -60,7 +64,7 @@ impl Reader for RegexReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let mut tokens = Tokens {
             tokens: tokenize(input),
             pos: 0,
@@ -103,6 +107,12 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof { .. })
+    }
+}
 
 impl From<MalError> for ReadError {
     fn from(e: MalError) -> Self {

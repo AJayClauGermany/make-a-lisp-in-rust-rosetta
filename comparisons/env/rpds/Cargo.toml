@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 mal-traits = { path = "../../../crates/mal-traits" }
+archery = "1"
 rpds = "1"
 
 [dev-dependencies]

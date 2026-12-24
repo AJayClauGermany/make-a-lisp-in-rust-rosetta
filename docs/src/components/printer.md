@@ -30,8 +30,11 @@ it as a constructor argument (unbounded for the REPL and the tests, since
 the mal suite expects one line per value), which turned out to need no trait
 change.
 
-Further candidates: [numtoa] (a third integer formatter), [aho-corasick]
-(one pass for `"`, `\` and newline, against `memchr3`), [writeable]
+Integer formatting and escaping are also [parts](../parts.md), where [numtoa]
+(another integer formatter) and [aho-corasick] (one pass for `"`, `\` and
+newline, against `memchr3`) are implemented.
+
+Further candidates: [writeable]
 (exact length hints, to pre-size the output) and [elegance] (an
 Oppen-style pretty printer, against `pretty`).
 

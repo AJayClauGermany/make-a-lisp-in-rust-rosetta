@@ -36,6 +36,18 @@ See
 [Trait notes](../trait-notes.md#reader) for the details and proposed
 refinements.
 
+## Parts
+
+The `parts` reader is recursive descent over any `--lexer` (std, logos,
+regex). `--diagnostics` shows a syntax error in its source (a caret, or
+[ariadne], [codespan-reporting] or [annotate-snippets]) for every reader whose
+error says where it is, and `--multiline` reads on while a form is
+unfinished. See [Parts](../parts.md).
+
+[ariadne]: https://crates.io/crates/ariadne
+[codespan-reporting]: https://crates.io/crates/codespan-reporting
+[annotate-snippets]: https://crates.io/crates/annotate-snippets
+
 ## Candidates
 
 | crate | parser type | action code | integration | step reached | version |

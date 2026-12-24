@@ -1,0 +1,18 @@
+[package]
+name = "escape-aho-corasick"
+description = "mal string escaping with aho-corasick"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mal-traits = { path = "../../../crates/mal-traits" }
+aho-corasick = "1"
+
+[dev-dependencies]
+mal-testkit = { path = "../../../crates/mal-testkit" }
+
+[lints]
+workspace = true

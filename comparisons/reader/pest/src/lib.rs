@@ -67,7 +67,7 @@ impl Reader for PestReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let mut pairs =
             MalParser::parse(Rule::input, input).map_err(|e| ReadError::new(e, input))?;
         match pairs.next() {
@@ -115,6 +115,19 @@ impl fmt::Display for ReadError {
         match self {
             ReadError::UnexpectedEof(e) => write!(f, "unbalanced input: unexpected EOF\n{e}"),
             ReadError::Syntax(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof(_))
+    }
+
+    fn offset(&self) -> Option<usize> {
+        let (ReadError::UnexpectedEof(e) | ReadError::Syntax(e)) = self;
+        match e.location {
+            InputLocation::Pos(start) | InputLocation::Span((start, _)) => Some(start),
         }
     }
 }

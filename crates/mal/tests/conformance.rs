@@ -21,10 +21,9 @@
 //! with `--nocapture` to see the per-row report even when everything passes.
 //!
 //! Set `MAL_CONFORMANCE_STACKS` to a stack spec (see `mal::stack::StackSet`,
-//! e.g. `reader=nom,winnow env=rustc-hash`) to run the suite against those
-//! combinations of rows instead; each must reach the lowest step any of its
-//! rows claims. Combinations need the binary built with the `matrix`
-//! feature: `cargo test -p mal --features matrix --test conformance`.
+//! e.g. `reader=nom,winnow env=rustc-hash` or `parts`) to run the suite
+//! against those combinations of rows and parts instead; each must reach the
+//! lowest step any of its rows claims.
 
 use std::fmt::Write as _;
 use std::io::{Read, Write};
@@ -287,10 +286,6 @@ impl RowReport {
 fn selected_rows() -> Vec<Subject> {
     if let Ok(spec) = std::env::var("MAL_CONFORMANCE_STACKS") {
         let set = StackSet::parse(&spec).unwrap_or_else(|e| panic!("MAL_CONFORMANCE_STACKS: {e}"));
-        assert!(
-            !set.needs_matrix() || stack::MATRIX,
-            "MAL_CONFORMANCE_STACKS names combinations; run with `--features matrix`"
-        );
         return set
             .stacks()
             .iter()

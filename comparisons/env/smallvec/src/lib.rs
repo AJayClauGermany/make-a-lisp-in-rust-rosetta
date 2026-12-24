@@ -18,6 +18,10 @@ use std::rc::Rc;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 use smallvec::SmallVec;
 
+mod part;
+
+pub use part::SmallVecScope;
+
 /// Table entry for [`SmallVecEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "smallvec",

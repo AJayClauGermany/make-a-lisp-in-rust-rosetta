@@ -1,5 +1,7 @@
 //! Environments: scoped symbol bindings.
 
+use std::rc::Rc;
+
 /// A chain of symbol tables with lexical scoping.
 ///
 /// This is the `env.qx` module of the mal guide. Environments are introduced
@@ -22,6 +24,13 @@ pub trait Env: Clone {
     /// Bind `symbol` to `value` in this environment (not an outer one),
     /// replacing any existing binding.
     fn set(&self, symbol: &str, value: Self::Value);
+
+    /// [`set`](Self::set) for a symbol whose text is already shared, which is
+    /// what a function call binding its parameters has. Override this if the
+    /// environment can store the shared text instead of copying it.
+    fn set_shared(&self, symbol: &Rc<str>, value: Self::Value) {
+        self.set(symbol, value);
+    }
 
     /// Look `symbol` up in this environment, then each outer environment in
     /// turn. Equivalent to the guide's `find` + `get` without the error.

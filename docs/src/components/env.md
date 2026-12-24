@@ -37,6 +37,14 @@ dead, the row has to count handles per scope by hand: an arena of scopes
 behind this trait is reference counting again. See
 [Trait notes](../trait-notes.md#environment).
 
+## Parts
+
+An environment is three choices: what a symbol becomes as a key, which map a
+scope is, and how that map hashes. The `parts` row takes each separately
+(`--symbols`, `--scope-map`, `--hasher`; see [Parts](../parts.md)), so any
+hasher goes with any map. [litemap] (a sorted `Vec`), [string-interner] and
+[xxhash-rust] exist only there.
+
 ## Candidates
 
 | crate | structure | sharing | step reached | version |
@@ -55,10 +63,10 @@ behind this trait is reference counting again. See
 | [slotmap] | every scope in one `SlotMap` arena | arena key + hand-written refcount | stepA_mal | 1.1.1 |
 | [rapidhash] | std `HashMap` with rapidhash's `GlobalState` (one seed per process, as its docs advise for many maps) | `Rc<RefCell<_>>` | stepA_mal | 4.5.1 |
 | [elsa] | append-only `FrozenMap` | `Rc` without `RefCell` | | |
-| [micromap] / [litemap] | linear scan / sorted `Vec` per scope | `Rc<RefCell<_>>` | | |
+| [micromap] | linear scan, fixed capacity | `Rc<RefCell<_>>` | | |
 | [phf] / [frozen-collections] | a static root scope for the built-ins, hashed at build time | `Rc<RefCell<_>>` | | |
 | [patricia_tree] | radix trie on symbol text, no hashing | `Rc<RefCell<_>>` | | |
-| [string-interner] / [ustr] + [nohash-hasher] | interned keys with no hashing at lookup; pays off only with an owned symbol type (refinement 5) | `Rc<RefCell<_>>` | | |
+| [ustr] + [nohash-hasher] | interned keys with no hashing at lookup; pays off only if `Value` carries the interned symbol | `Rc<RefCell<_>>` | | |
 | [papaya] / [dashmap] | concurrent maps: the cost of thread safety in a single-threaded interpreter | `Arc` | | |
 
 [hashbrown]: https://github.com/rust-lang/hashbrown
@@ -84,3 +92,4 @@ behind this trait is reference counting again. See
 [nohash-hasher]: https://crates.io/crates/nohash-hasher
 [papaya]: https://crates.io/crates/papaya
 [dashmap]: https://crates.io/crates/dashmap
+[xxhash-rust]: https://crates.io/crates/xxhash-rust

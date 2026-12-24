@@ -97,7 +97,7 @@ impl Reader for PegReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         match mal::first_form(input) {
             Ok(Some(form)) => Ok(ReadOutcome::Form(form)),
             Ok(None) => Ok(ReadOutcome::Empty),
@@ -137,6 +137,17 @@ impl fmt::Display for ReadError {
             ReadError::UnexpectedEof(e) => write!(f, "unbalanced input: unexpected EOF ({e})"),
             ReadError::Syntax(e) => write!(f, "{e}"),
         }
+    }
+}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof(_))
+    }
+
+    fn offset(&self) -> Option<usize> {
+        let (ReadError::UnexpectedEof(e) | ReadError::Syntax(e)) = self;
+        Some(e.location.offset)
     }
 }
 

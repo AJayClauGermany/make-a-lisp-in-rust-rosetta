@@ -20,6 +20,12 @@ One crate per `<component>/<crate>` pair, for example `reader/nom`,
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the step-by-step version.
 
+Crates that only do one *part* of a component live in `<part>/<crate>`, for
+example `hasher/xxhash-rust` or `clock/jiff`. They implement one trait of
+`mal_traits::parts`, describe themselves with `part_row!`, and are listed in
+`crates/mal/src/parts.rs`. A crate that already is a row exports its part from
+there instead (`reader/logos` has a lexer). See `docs/src/parts.md`.
+
 The directory names are the `Component::slug()` values:
 
 | directory      | trait                      |
@@ -30,3 +36,7 @@ The directory names are the `Component::slug()` values:
 | `eval/`        | `mal_traits::Evaluator`    |
 | `core/`        | `mal_traits::CoreNamespace`|
 | `line-editor/` | `mal_traits::LineEditor`   |
+
+and the `Part::slug()` values: `int-format/`, `escape/`, `symbols/`,
+`scope-map/`, `hasher/`, `stack-guard/`, `clock/`, `files/`, `segmenter/` and
+`diagnostics/`.

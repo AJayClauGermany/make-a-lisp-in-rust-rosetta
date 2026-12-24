@@ -8,6 +8,19 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::run::{self, Host, Run, Toolchain};
 use crate::{Result, report, workspace_root};
 
+/// The stacks to benchmark for `spec`, with the ones they are compared to.
+fn stack_set(spec: &str) -> Result<mal::stack::StackSet> {
+    let set = mal::stack::StackSet::parse(spec)?.with_singles();
+    if set.uses_parts() {
+        return Err(format!(
+            "`{spec}` names parts, and stacks with parts only run through trait objects, \
+             which would be measured along with them"
+        )
+        .into());
+    }
+    Ok(set)
+}
+
 /// Parse the `bench` arguments, run the benchmarks and save the run.
 pub fn run(args: &[String]) -> Result<()> {
     let mut host_override = None;
@@ -50,11 +63,11 @@ pub fn run(args: &[String]) -> Result<()> {
     let target = match &stacks {
         None => vec!["--bench".to_owned(), "components".to_owned()],
         Some(spec) => {
-            let set = mal::stack::StackSet::parse(spec)?.with_singles();
+            let set = stack_set(spec)?;
             eprintln!("benchmarking {} stacks", set.stacks().len());
             env.push(("MAL_STACKS".to_owned(), spec.clone()));
             let mut target = vec!["--bench".to_owned(), "stacks".to_owned()];
-            if set.needs_matrix() {
+            if !set.is_compiled() {
                 target.extend(["--features".to_owned(), "matrix".to_owned()]);
             }
             target
