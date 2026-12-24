@@ -125,7 +125,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo test -p mal --benches        # runs every benchmark once, as a smoke test
-cargo test -p mal --features matrix --test stacks   # every combination of rows vs std
+cargo test -p mal --features matrix,matrix-parts --test stacks   # every combination of rows, and of the parts in a component, vs std
 cargo xtask report --check         # the generated pages match the newest runs
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 cargo deny check

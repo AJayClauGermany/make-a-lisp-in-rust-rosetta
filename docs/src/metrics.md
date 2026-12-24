@@ -127,6 +127,30 @@ A partial run hides nothing: the pages take each implementation from the
 newest run that measured it together with `std`, and divide by the `std` of
 that same run.
 
+## Combinations
+
+`--stacks` measures whole interpreters built from several rows or parts, with
+the spec of the [stacks page](stacks.md#choosing-stacks-the-spec), and the rows
+and parts they are made of. The results are on the
+[combinations page](combinations.md).
+
+```bash
+cargo xtask measure alloc instr --stacks all            # every combination of rows
+cargo xtask measure size --stacks 'symbols=* hasher=*'  # parts of a component
+cargo xtask measure behaviour --stacks 'stack-guard=* env=*'
+```
+
+- `meta`, `alloc`, `instr`, `size`, `unsafe`, `behaviour` and `build` take
+  stacks. `scale` and `downloads` do not: they belong to one implementation.
+- `alloc` and `instr` run the [stack workloads](stacks.md#measuring), three
+  programs and a REPL session, and not the ones the components are measured on.
+  They need the stack compiled in, so they take the same combinations as
+  `cargo xtask bench --stacks`.
+- The other groups build one probe per stack, so any combination will do,
+  parts of several components included.
+- `behaviour` looks for all three nesting limits and starts 30 processes per
+  stack instead of 100. `build` builds the packages of a stack together.
+
 ## How each group works, and its limits
 
 ### `meta`: M4 to M7

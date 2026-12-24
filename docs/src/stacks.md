@@ -22,10 +22,11 @@ how to build, check and measure stacks. Rows can be taken apart further, into
 | `StackSet` | `crates/mal/src/stack.rs` | a set of combinations, parsed from a spec (below) |
 | `dynamic` | `crates/mal/src/dynamic.rs` | runs any combination of rows and parts, hidden behind their traits, in every build |
 | `matrix` feature | `crates/mal/Cargo.toml` | compiles every combination of rows as one piece instead of only the one-swap stacks |
-| `benches/stacks.rs` | `crates/mal` | times whole stacks: the evaluation programs and the REPL session |
+| `matrix-parts` feature | `crates/mal/Cargo.toml` | the same for every combination of the parts inside one component |
+| `benches/stacks.rs` | `crates/mal` | times whole stacks: the evaluation programs and the REPL session; `allocations.rs` and `instructions.rs` count on the same when `MAL_STACKS` is set |
 | `tests/stacks.rs` | `crates/mal` | checks every stack prints exactly what the `std` stack prints |
 | `MAL_CONFORMANCE_STACKS` | `tests/conformance.rs` | runs the mal test suite against stacks |
-| stacks section | [Results](results.md#stacks) | ratios to the `std` stack, and the interaction of each combination |
+| combinations page | [Combinations](combinations.md) | every metric of every measured stack: ratios to the `std` stack, and where rows interact |
 
 ### Generic rows
 
@@ -76,19 +77,22 @@ call per operation and an extra allocation per scope.
 
 That cost would drown what a benchmark is after, so benchmarks only accept
 monomorphised stacks. With `--features matrix` every combination of rows is
-one (about 1,200 today). That adds seconds to a debug build, but about ten
+one (1,176 today). That adds seconds to a debug build, but about ten
 minutes (on 4 CPUs) to the stack benchmarks: release builds use fat LTO and
 one codegen unit, which is what lets the optimiser see across rows. So it is
-off unless asked for. Stacks with [parts](parts.md) are not monomorphised in
-any build, so `cargo xtask bench --stacks` refuses them; `cargo xtask bench
---parts` measures each part inside its component instead.
+off unless asked for. `--features matrix-parts` does the same one level down,
+for every combination of the [parts](parts.md) inside *one* component, with
+`std` around it: 224 environments, 15 printers, 3 lexers and 3 stack guards.
+Parts of two components at once, or a part next to another row, are never
+monomorphised, so `cargo xtask bench --stacks` refuses them; `cargo xtask bench
+--parts` measures each part inside its component.
 
 ```bash
 cargo run -p mal -- --reader winnow --printer itoa --env rapidhash
 cargo test -p mal --test stacks                            # the sweeps and every pair vs std
 MAL_STACKS='lexer=* escape=*' cargo test -p mal --test stacks
 MAL_CONFORMANCE_STACKS=parts cargo test -p mal --test conformance
-cargo test -p mal --features matrix --test stacks          # every monomorphised combination vs std
+cargo test -p mal --features matrix,matrix-parts --test stacks   # every monomorphised combination vs std
 ```
 
 ## Measuring
@@ -96,6 +100,7 @@ cargo test -p mal --features matrix --test stacks          # every monomorphised
 ```bash
 cargo xtask bench --stacks sweep                    # no matrix needed
 cargo xtask bench --stacks 'reader=* env=*'         # adds --features matrix itself
+cargo xtask bench --stacks 'symbols=* hasher=*'     # adds --features matrix-parts
 cargo xtask bench --stacks all -- --warm-up-time 1 --measurement-time 2
 ```
 
@@ -109,6 +114,10 @@ recorded like any other. The results page takes its component tables from
 the newest run that measured components and its stacks section from the
 newest run that measured stacks, so the two kinds of run do not hide each
 other.
+
+`cargo xtask measure <group> --stacks SPEC` records the other
+[metrics](metrics.md#combinations). Those that count can run while the machine
+does something else, and the stacks are divided among its CPUs.
 
 ## Reading the results
 

@@ -100,7 +100,8 @@ generator read.
   one monomorphised type. By default only the stacks with at most one
   non-`std` row are compiled, so the number of interpreter copies grows
   with the number of rows; the `matrix` feature compiles every
-  combination. See [Stacks](stacks.md).
+  combination, and `matrix-parts` every combination of the parts inside a
+  component. See [Stacks](stacks.md).
 - `parts` is the same list for part implementations, and `dynamic` puts any
   choice of rows and parts together behind trait objects: one interpreter
   type for every stack.
