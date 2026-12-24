@@ -56,15 +56,15 @@ for parts.
 | Start-up | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | Resident memory | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | Deepest nesting | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Binary size | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Generated LLVM IR | 0 | 0 | 0 | 0 | not recorded for stacks yet |
+| Binary size | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
+| Generated LLVM IR | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
 | Clean build, release | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | Clean build, debug | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | Rebuild | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Dependencies | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Build scripts | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Procedural macros | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Unsafe code | 0 | 0 | 0 | 0 | not recorded for stacks yet |
+| Dependencies | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
+| Build scripts | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
+| Procedural macros | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
+| Unsafe code | 287 | 0 | 224 | 15 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) |
 
 ## Do they affect each other?
 
@@ -91,6 +91,30 @@ stacks that are further off than noise (5% for timings, memory and instructions,
 | Peak heap | three rows | 858 | 0% | 3.6% | 20 | 0.778× | `reader=lalrpop,printer=pretty,env=imbl` |
 | Peak heap | environment parts | 207 | 1.3% | 18% | 54 | 0.785× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
 | Peak heap | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| Binary size | two rows | 287 | 0.0% | 0.2% | 0 | 1.002× | `reader=parts,env=smallvec` |
+| Binary size | environment parts | 207 | 0.4% | 1.1% | 16 | 0.979× | `env=parts,symbols=string-interner,scope-map=imbl,hasher=xxhash-rust` |
+| Binary size | printer parts | 8 | 0.0% | 0.1% | 0 | 1.001× | `printer=parts,int-format=lexical,escape=aho-corasick` |
+| Binary size | other | 60 | 0.0% | 0.1% | 0 | 0.991× | `reader=stacker,stack-guard=stacker` |
+| Generated LLVM IR | two rows | 287 | 0% | 0.0% | 5 | 0.979× | `reader=nom,printer=memchr` |
+| Generated LLVM IR | environment parts | 207 | 0.2% | 0.7% | 4 | 0.987× | `env=parts,symbols=string-interner,scope-map=hashbrown,hasher=rapidhash` |
+| Generated LLVM IR | printer parts | 8 | 0.0% | 0.0% | 0 | 1.000× | `printer=parts,int-format=ufmt,escape=memchr` |
+| Generated LLVM IR | other | 60 | 0% | 0.0% | 0 | 0.997× | `reader=stacker,stack-guard=stacker` |
+| Dependencies | two rows | 287 | 0% | 6.1% | 29 | 0.750× | `reader=nom,printer=memchr` |
+| Dependencies | environment parts | 207 | 0% | 17% | 39 | 0.688× | `env=parts,symbols=lasso,hasher=ahash` |
+| Dependencies | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| Dependencies | other | 60 | 0% | 13% | 7 | 0.533× | `reader=stacker,stack-guard=stacker` |
+| Build scripts | two rows | 287 | 0% | 0% | 8 | 0.667× | `reader=logos,printer=ufmt` |
+| Build scripts | environment parts | 207 | 0% | 0% | 8 | 0.714× | `env=parts,symbols=lasso,hasher=ahash` |
+| Build scripts | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| Build scripts | other | 60 | 0% | 12% | 6 | 0.571× | `reader=chumsky,stack-guard=stacker` |
+| Procedural macros | two rows | 287 | 0% | 0% | 1 | 0.667× | `reader=lalrpop,env=rapidhash` |
+| Procedural macros | environment parts | 207 | 0% | 0% | 0 | 1.000× | `env=parts,scope-map=btree,hasher=ahash` |
+| Procedural macros | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| Procedural macros | other | 60 | 0% | 0% | 0 | 1.000× | `env=ahash,stack-guard=limit` |
+| Unsafe code | two rows | 287 | 0% | 0% | 10 | 0.506× | `reader=nom,printer=memchr` |
+| Unsafe code | environment parts | 207 | 0% | 13% | 30 | 0.775× | `env=parts,symbols=lasso,scope-map=hashbrown,hasher=ahash` |
+| Unsafe code | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| Unsafe code | other | 60 | 0% | 7.7% | 5 | 0.513× | `reader=stacker,stack-guard=stacker` |
 
 ## The strongest pairs
 
@@ -171,6 +195,86 @@ Of 376 pairs, 14 do better together than predicted and 0 worse. Off: `scope-map=
 | `env=parts,scope-map=imbl,hasher=rapidhash` | 2.196× | 2.382× | 0.922× (better together) |
 | `env=parts,scope-map=imbl,hasher=rustc-hash` | 2.196× | 2.382× | 0.922× (better together) |
 
+### Binary size
+
+Of 436 pairs, 1 do better together than predicted and 0 worse. Off: `hasher=xxhash-rust` 1 of 12, `symbols=string-interner` 1 of 13.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `env=parts,symbols=string-interner,hasher=xxhash-rust` | 1.008× | 1.024× | 0.984× (better together) |
+
+### Generated LLVM IR
+
+Of 436 pairs, 6 do better together than predicted and 0 worse. Off: `printer=memchr` 5 of 24, `hasher=rapidhash` 1 of 12, `symbols=string-interner` 1 of 13, `reader=combine` 1 of 21, `reader=lalrpop` 1 of 21.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `reader=nom,printer=memchr` | 1.171× | 1.196× | 0.979× (better together) |
+| `reader=combine,printer=memchr` | 1.375× | 1.400× | 0.982× (better together) |
+| `reader=pest,printer=memchr` | 1.406× | 1.431× | 0.983× (better together) |
+| `reader=regex,printer=memchr` | 2.007× | 2.032× | 0.988× (better together) |
+| `reader=lalrpop,printer=memchr` | 1.814× | 1.835× | 0.988× (better together) |
+| `env=parts,symbols=string-interner,hasher=rapidhash` | 1.041× | 1.052× | 0.990× (better together) |
+
+### Dependencies
+
+Of 436 pairs, 43 do better together than predicted and 0 worse. Off: `reader=lalrpop` 11 of 21, `reader=chumsky` 7 of 21, `scope-map=hashbrown` 3 of 9, `env=ahash` 5 of 19, `env=lasso` 5 of 19.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `reader=stacker,stack-guard=stacker` | 8.000× | 15.000× | 0.533× (better together) |
+| `reader=chumsky,stack-guard=stacker` | 15.000× | 22.000× | 0.682× (better together) |
+| `env=parts,symbols=lasso,hasher=ahash` | 11.000× | 16.000× | 0.688× (better together) |
+| `reader=pest,stack-guard=stacker` | 19.000× | 26.000× | 0.731× (better together) |
+| `reader=nom,printer=memchr` | 3.000× | 4.000× | 0.750× (better together) |
+| `reader=peg,printer=ufmt` | 11.000× | 14.000× | 0.786× (better together) |
+| `reader=combine,printer=memchr` | 4.000× | 5.000× | 0.800× (better together) |
+| `env=parts,scope-map=hashbrown,hasher=foldhash` | 5.000× | 6.000× | 0.833× (better together) |
+| `reader=logos,printer=ufmt` | 17.000× | 20.000× | 0.850× (better together) |
+| `env=parts,symbols=string-interner,hasher=foldhash` | 6.000× | 7.000× | 0.857× (better together) |
+
+### Build scripts
+
+Of 436 pairs, 15 do better together than predicted and 0 worse. Off: `env=ahash` 5 of 19, `stack-guard=stacker` 6 of 30, `hasher=ahash` 2 of 12, `reader=lalrpop` 3 of 21, `reader=pest` 3 of 21.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `reader=chumsky,stack-guard=stacker` | 4.000× | 7.000× | 0.571× (better together) |
+| `reader=stacker,stack-guard=stacker` | 4.000× | 7.000× | 0.571× (better together) |
+| `reader=logos,printer=ufmt` | 4.000× | 6.000× | 0.667× (better together) |
+| `reader=peg,printer=ufmt` | 4.000× | 6.000× | 0.667× (better together) |
+| `reader=pest,stack-guard=stacker` | 7.000× | 10.000× | 0.700× (better together) |
+| `env=parts,symbols=lasso,hasher=ahash` | 5.000× | 7.000× | 0.714× (better together) |
+| `reader=pest,printer=ufmt` | 8.000× | 10.000× | 0.800× (better together) |
+| `reader=lalrpop,env=rapidhash` | 5.000× | 6.000× | 0.833× (better together) |
+| `env=ahash,stack-guard=stacker` | 7.000× | 8.000× | 0.875× (better together) |
+| `env=parts,hasher=ahash,stack-guard=stacker` | 7.000× | 8.000× | 0.875× (better together) |
+
+### Procedural macros
+
+Of 436 pairs, 1 do better together than predicted and 0 worse. Off: `env=rapidhash` 1 of 19, `reader=lalrpop` 1 of 21.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `reader=lalrpop,env=rapidhash` | 2.000× | 3.000× | 0.667× (better together) |
+
+### Unsafe code
+
+Of 436 pairs, 20 do better together than predicted and 0 worse. Off: `scope-map=hashbrown` 3 of 9, `env=ahash` 4 of 19, `printer=memchr` 5 of 24, `reader=chumsky` 4 of 21, `stack-guard=stacker` 5 of 30.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `reader=nom,printer=memchr` | 203.800× | 403.000× | 0.506× (better together) |
+| `reader=stacker,stack-guard=stacker` | 19.200× | 37.400× | 0.513× (better together) |
+| `reader=pest,printer=memchr` | 218.400× | 417.600× | 0.523× (better together) |
+| `reader=combine,printer=memchr` | 285.800× | 485.000× | 0.589× (better together) |
+| `reader=lalrpop,printer=memchr` | 363.700× | 562.900× | 0.646× (better together) |
+| `reader=regex,printer=memchr` | 363.700× | 562.900× | 0.646× (better together) |
+| `reader=chumsky,env=hashbrown` | 448.900× | 530.800× | 0.846× (better together) |
+| `env=parts,symbols=lasso,scope-map=hashbrown` | 460.000× | 541.900× | 0.849× (better together) |
+| `env=parts,symbols=lasso,hasher=ahash` | 314.300× | 370.100× | 0.849× (better together) |
+| `reader=chumsky,env=lasso` | 505.800× | 587.700× | 0.861× (better together) |
+
 ## Do three do anything that two do not?
 
 Here a stack of three is compared with what its three *pairs* predict, so what is
@@ -183,6 +287,12 @@ left is what only happens when all three meet.
 | Allocations | 984 | 0% | 0.0% | 0 | 0.999× | `env=parts,symbols=string-interner,scope-map=imbl,hasher=foldhash` |
 | Bytes allocated | 984 | 0% | 0.1% | 0 | 0.996× | `env=parts,symbols=lasso,scope-map=imbl,hasher=foldhash` |
 | Peak heap | 984 | 0% | 3.6% | 15 | 1.099× | `reader=chumsky,printer=pretty,env=imbl` |
+| Binary size | 126 | 0.1% | 0.6% | 3 | 1.016× | `env=parts,symbols=string-interner,scope-map=litemap,hasher=xxhash-rust` |
+| Generated LLVM IR | 126 | 0% | 0.3% | 3 | 1.011× | `env=parts,symbols=string-interner,scope-map=litemap,hasher=rapidhash` |
+| Dependencies | 126 | 0% | 0% | 2 | 1.125× | `env=parts,symbols=string-interner,scope-map=hashbrown,hasher=foldhash` |
+| Build scripts | 126 | 0% | 0% | 0 | 1.000× | `env=parts,symbols=lasso,scope-map=btree,hasher=ahash` |
+| Procedural macros | 126 | 0% | 0% | 0 | 1.000× | `env=parts,symbols=lasso,scope-map=btree,hasher=ahash` |
+| Unsafe code | 126 | 0% | 0% | 1 | 1.054× | `env=parts,symbols=string-interner,scope-map=hashbrown,hasher=foldhash` |
 
 Up to 5 of the furthest per metric:
 
@@ -198,6 +308,15 @@ Up to 5 of the furthest per metric:
 | Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=ahash` | 2.013× | 1.093× (worse together) |
 | Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` | 1.849× | 1.093× (worse together) |
 | Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=rapidhash` | 1.849× | 1.093× (worse together) |
+| Binary size | `env=parts,symbols=string-interner,scope-map=litemap,hasher=xxhash-rust` | 1.005× | 1.016× (worse together) |
+| Binary size | `env=parts,symbols=string-interner,scope-map=smallvec,hasher=xxhash-rust` | 1.008× | 1.016× (worse together) |
+| Binary size | `env=parts,symbols=string-interner,scope-map=btree,hasher=xxhash-rust` | 1.012× | 1.016× (worse together) |
+| Generated LLVM IR | `env=parts,symbols=string-interner,scope-map=litemap,hasher=rapidhash` | 1.028× | 1.011× (worse together) |
+| Generated LLVM IR | `env=parts,symbols=string-interner,scope-map=smallvec,hasher=rapidhash` | 1.033× | 1.011× (worse together) |
+| Generated LLVM IR | `env=parts,symbols=string-interner,scope-map=btree,hasher=rapidhash` | 1.046× | 1.010× (worse together) |
+| Dependencies | `env=parts,symbols=string-interner,scope-map=hashbrown,hasher=foldhash` | 9.000× | 1.125× (worse together) |
+| Dependencies | `env=parts,symbols=lasso,scope-map=imbl,hasher=ahash` | 20.000× | 1.053× (worse together) |
+| Unsafe code | `env=parts,symbols=string-interner,scope-map=hashbrown,hasher=foldhash` | 392.900× | 1.054× (worse together) |
 
 ## Is the best stack the best of each?
 
@@ -214,6 +333,12 @@ that tie share a rank.
 | Allocations | `reader=logos,env=lasso` | 0.835× | `reader=logos,env=lasso` | 0.835× | 1 of 1176 |
 | Bytes allocated | `reader=logos,env=lasso` | 0.925× | `reader=logos,env=lasso` | 0.925× | 1 of 1176 |
 | Peak heap | `env=lasso` | 0.956× | `env=lasso` | 0.956× | 1 of 1176 |
+| Binary size | `printer=parts,env=smallvec` | 0.989× | `printer=parts,env=smallvec` | 0.989× | 1 of 318 |
+| Generated LLVM IR | `reader=parts,env=smallvec` | 0.983× | `reader=parts,printer=parts,env=smallvec` | - | not measured |
+| Dependencies | `std` | 1.000× | `std` | 1.000× | 1 of 318 |
+| Build scripts | `std` | 1.000× | `std` | 1.000× | 1 of 318 |
+| Procedural macros | `std` | 1.000× | `std` | 1.000× | 1 of 318 |
+| Unsafe code | `std` | 1.000× | `std` | 1.000× | 1 of 318 |
 
 <details><summary>The 5 best per metric</summary>
 
@@ -244,6 +369,36 @@ that tie share a rank.
 | Peak heap | 1 | `printer=lexical,env=lasso` | 0.956× |
 | Peak heap | 1 | `printer=memchr,env=lasso` | 0.956× |
 | Peak heap | 1 | `printer=parts,env=lasso` | 0.956× |
+| Binary size | 1 | `printer=parts,env=smallvec` | 0.989× |
+| Binary size | 2 | `printer=ufmt,env=smallvec` | 0.989× |
+| Binary size | 3 | `printer=itoa,env=smallvec` | 0.990× |
+| Binary size | 4 | `env=smallvec` | 0.991× |
+| Binary size | 5 | `printer=parts,env=fnv` | 0.991× |
+| Generated LLVM IR | 1 | `reader=parts,env=smallvec` | 0.983× |
+| Generated LLVM IR | 2 | `printer=parts,env=smallvec` | 0.985× |
+| Generated LLVM IR | 3 | `env=smallvec` | 0.987× |
+| Generated LLVM IR | 4 | `reader=parts,env=fnv` | 0.992× |
+| Generated LLVM IR | 5 | `printer=parts,env=fnv` | 0.993× |
+| Dependencies | 1 | `std` | 1.000× |
+| Dependencies | 1 | `env=parts` | 1.000× |
+| Dependencies | 1 | `printer=parts` | 1.000× |
+| Dependencies | 1 | `reader=parts` | 1.000× |
+| Dependencies | 1 | `printer=parts,env=parts` | 1.000× |
+| Build scripts | 1 | `std` | 1.000× |
+| Build scripts | 1 | `env=fnv` | 1.000× |
+| Build scripts | 1 | `env=foldhash` | 1.000× |
+| Build scripts | 1 | `env=hashbrown` | 1.000× |
+| Build scripts | 1 | `env=imbl` | 1.000× |
+| Procedural macros | 1 | `std` | 1.000× |
+| Procedural macros | 1 | `env=ahash` | 1.000× |
+| Procedural macros | 1 | `env=fnv` | 1.000× |
+| Procedural macros | 1 | `env=foldhash` | 1.000× |
+| Procedural macros | 1 | `env=hashbrown` | 1.000× |
+| Unsafe code | 1 | `std` | 1.000× |
+| Unsafe code | 1 | `env=fnv` | 1.000× |
+| Unsafe code | 1 | `env=parts` | 1.000× |
+| Unsafe code | 1 | `env=rustc-hash` | 1.000× |
+| Unsafe code | 1 | `printer=parts` | 1.000× |
 
 </details>
 
@@ -255,6 +410,12 @@ that tie share a rank.
 | Allocations | `env=parts,symbols=lasso,scope-map=smallvec` | 0.709× | `env=parts,symbols=rc-str,scope-map=smallvec` | 0.709× | 1 of 224 |
 | Bytes allocated | `env=parts,symbols=lasso,scope-map=litemap` | 0.868× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.868× | 1 of 224 |
 | Peak heap | `env=parts,symbols=lasso,scope-map=litemap` | 0.920× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.920× | 1 of 224 |
+| Binary size | `env=parts,scope-map=litemap` | 0.989× | `env=parts,symbols=rc-str,scope-map=litemap,hasher=fnv` | 0.989× | 8 of 224 |
+| Generated LLVM IR | `env=parts,scope-map=litemap` | 0.983× | `env=parts,scope-map=litemap,hasher=fnv` | 0.983× | 1 of 224 |
+| Dependencies | `env=parts` | 1.000× | `env=parts` | 1.000× | 1 of 224 |
+| Build scripts | `env=parts` | 1.000× | `env=parts` | 1.000× | 1 of 224 |
+| Procedural macros | `env=parts` | 1.000× | `env=parts` | 1.000× | 1 of 224 |
+| Unsafe code | `env=parts` | 1.000× | `env=parts` | 1.000× | 1 of 224 |
 
 <details><summary>The 5 best per metric</summary>
 
@@ -280,6 +441,36 @@ that tie share a rank.
 | Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=ahash` | 0.920× |
 | Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=fnv` | 0.920× |
 | Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=foldhash` | 0.920× |
+| Binary size | 1 | `env=parts,scope-map=litemap` | 0.989× |
+| Binary size | 1 | `env=parts,scope-map=litemap,hasher=ahash` | 0.989× |
+| Binary size | 1 | `env=parts,scope-map=litemap,hasher=fnv` | 0.989× |
+| Binary size | 1 | `env=parts,scope-map=litemap,hasher=foldhash` | 0.989× |
+| Binary size | 1 | `env=parts,scope-map=litemap,hasher=rustc-hash` | 0.989× |
+| Generated LLVM IR | 1 | `env=parts,scope-map=litemap` | 0.983× |
+| Generated LLVM IR | 1 | `env=parts,scope-map=litemap,hasher=fnv` | 0.983× |
+| Generated LLVM IR | 1 | `env=parts,scope-map=litemap,hasher=rustc-hash` | 0.983× |
+| Generated LLVM IR | 4 | `env=parts,symbols=rc-str,scope-map=litemap` | 0.983× |
+| Generated LLVM IR | 4 | `env=parts,symbols=rc-str,scope-map=litemap,hasher=fnv` | 0.983× |
+| Dependencies | 1 | `env=parts` | 1.000× |
+| Dependencies | 1 | `env=parts,scope-map=btree` | 1.000× |
+| Dependencies | 1 | `env=parts,symbols=rc-str` | 1.000× |
+| Dependencies | 1 | `env=parts,symbols=rc-str,scope-map=btree` | 1.000× |
+| Dependencies | 5 | `env=parts,hasher=fnv` | 2.000× |
+| Build scripts | 1 | `env=parts` | 1.000× |
+| Build scripts | 1 | `env=parts,hasher=fnv` | 1.000× |
+| Build scripts | 1 | `env=parts,hasher=foldhash` | 1.000× |
+| Build scripts | 1 | `env=parts,hasher=rustc-hash` | 1.000× |
+| Build scripts | 1 | `env=parts,hasher=xxhash-rust` | 1.000× |
+| Procedural macros | 1 | `env=parts` | 1.000× |
+| Procedural macros | 1 | `env=parts,hasher=ahash` | 1.000× |
+| Procedural macros | 1 | `env=parts,hasher=fnv` | 1.000× |
+| Procedural macros | 1 | `env=parts,hasher=foldhash` | 1.000× |
+| Procedural macros | 1 | `env=parts,hasher=rustc-hash` | 1.000× |
+| Unsafe code | 1 | `env=parts` | 1.000× |
+| Unsafe code | 1 | `env=parts,hasher=fnv` | 1.000× |
+| Unsafe code | 1 | `env=parts,hasher=rustc-hash` | 1.000× |
+| Unsafe code | 1 | `env=parts,scope-map=btree` | 1.000× |
+| Unsafe code | 1 | `env=parts,scope-map=litemap` | 1.000× |
 
 </details>
 
@@ -291,6 +482,12 @@ that tie share a rank.
 | Allocations | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
 | Bytes allocated | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
 | Peak heap | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+| Binary size | `printer=parts` | 0.998× | `printer=parts` | 0.998× | 1 of 15 |
+| Generated LLVM IR | `printer=parts` | 0.997× | `printer=parts` | 0.997× | 1 of 15 |
+| Dependencies | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+| Build scripts | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+| Procedural macros | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+| Unsafe code | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
 
 <details><summary>The 5 best per metric</summary>
 
@@ -316,6 +513,36 @@ that tie share a rank.
 | Peak heap | 1 | `printer=parts,escape=memchr` | 1.000× |
 | Peak heap | 1 | `printer=parts,int-format=itoa` | 1.000× |
 | Peak heap | 1 | `printer=parts,int-format=lexical` | 1.000× |
+| Binary size | 1 | `printer=parts` | 0.998× |
+| Binary size | 2 | `printer=parts,int-format=ufmt` | 0.999× |
+| Binary size | 3 | `printer=parts,int-format=itoa` | 1.000× |
+| Binary size | 4 | `printer=parts,int-format=numtoa` | 1.000× |
+| Binary size | 5 | `printer=parts,escape=memchr` | 1.006× |
+| Generated LLVM IR | 1 | `printer=parts` | 0.997× |
+| Generated LLVM IR | 2 | `printer=parts,int-format=ufmt` | 1.015× |
+| Generated LLVM IR | 3 | `printer=parts,int-format=itoa` | 1.019× |
+| Generated LLVM IR | 4 | `printer=parts,int-format=numtoa` | 1.024× |
+| Generated LLVM IR | 5 | `printer=parts,escape=memchr` | 1.042× |
+| Dependencies | 1 | `printer=parts` | 1.000× |
+| Dependencies | 2 | `printer=parts,escape=memchr` | 2.000× |
+| Dependencies | 2 | `printer=parts,int-format=itoa` | 2.000× |
+| Dependencies | 2 | `printer=parts,int-format=numtoa` | 2.000× |
+| Dependencies | 5 | `printer=parts,escape=aho-corasick` | 3.000× |
+| Build scripts | 1 | `printer=parts` | 1.000× |
+| Build scripts | 1 | `printer=parts,escape=aho-corasick` | 1.000× |
+| Build scripts | 1 | `printer=parts,escape=memchr` | 1.000× |
+| Build scripts | 1 | `printer=parts,int-format=itoa` | 1.000× |
+| Build scripts | 1 | `printer=parts,int-format=lexical` | 1.000× |
+| Procedural macros | 1 | `printer=parts` | 1.000× |
+| Procedural macros | 1 | `printer=parts,escape=aho-corasick` | 1.000× |
+| Procedural macros | 1 | `printer=parts,escape=memchr` | 1.000× |
+| Procedural macros | 1 | `printer=parts,int-format=itoa` | 1.000× |
+| Procedural macros | 1 | `printer=parts,int-format=lexical` | 1.000× |
+| Unsafe code | 1 | `printer=parts` | 1.000× |
+| Unsafe code | 2 | `printer=parts,int-format=numtoa` | 1.600× |
+| Unsafe code | 3 | `printer=parts,int-format=ufmt` | 2.900× |
+| Unsafe code | 4 | `printer=parts,int-format=lexical` | 11.200× |
+| Unsafe code | 5 | `printer=parts,int-format=itoa` | 15.500× |
 
 </details>
 
