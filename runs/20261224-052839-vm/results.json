@@ -1,0 +1,3679 @@
+{
+  "schema": 1,
+  "id": "20261224-052839-vm",
+  "recorded_at": "2026-12-24T05:28:39Z",
+  "host": {
+    "name": "vm",
+    "os": "linux",
+    "arch": "x86_64",
+    "cpus": 4,
+    "cpu_model": "Intel(R) Xeon(R) Processor"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+  },
+  "commit": "21fdc7df103d",
+  "dirty": false,
+  "command": [
+    "cargo",
+    "bench",
+    "--package",
+    "mal",
+    "--bench",
+    "components",
+    "--",
+    "--noplot"
+  ],
+  "benchmarks": [
+    {
+      "id": "core/std/install",
+      "component": "core",
+      "implementation": "std",
+      "workload": "install",
+      "mean_ns": 6873.110151360921,
+      "median_ns": 6165.176724137931,
+      "std_dev_ns": 1116.9474330346757,
+      "throughput": {
+        "elements": 61
+      }
+    },
+    {
+      "id": "env/ahash/child",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "child",
+      "mean_ns": 21.249849391758044,
+      "median_ns": 21.249580005451648,
+      "std_dev_ns": 0.03216266886058272,
+      "throughput": null
+    },
+    {
+      "id": "env/ahash/eval/closures",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "eval/closures",
+      "mean_ns": 15091.26071925938,
+      "median_ns": 15076.549093104964,
+      "std_dev_ns": 108.5918706948372,
+      "throughput": null
+    },
+    {
+      "id": "env/ahash/eval/fib",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "eval/fib",
+      "mean_ns": 161102.15366256522,
+      "median_ns": 160669.67659644503,
+      "std_dev_ns": 2027.5801302772772,
+      "throughput": null
+    },
+    {
+      "id": "env/ahash/eval/sum-to",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "eval/sum-to",
+      "mean_ns": 406190.2657283236,
+      "median_ns": 406059.62179487175,
+      "std_dev_ns": 2040.8389276792625,
+      "throughput": null
+    },
+    {
+      "id": "env/ahash/get-local/64",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "get-local/64",
+      "mean_ns": 507.2949341444086,
+      "median_ns": 507.0015249378923,
+      "std_dev_ns": 1.4250765831276702,
+      "throughput": null
+    },
+    {
+      "id": "env/ahash/get-miss/8",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "get-miss/8",
+      "mean_ns": 12.133423419364236,
+      "median_ns": 12.123120290655276,
+      "std_dev_ns": 0.031433900551953636,
+      "throughput": null
+    },
+    {
+      "id": "env/ahash/get-outer/8",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "get-outer/8",
+      "mean_ns": 1018.913431324262,
+      "median_ns": 1018.5175417122437,
+      "std_dev_ns": 1.7065346999658375,
+      "throughput": null
+    },
+    {
+      "id": "env/ahash/set/64",
+      "component": "env",
+      "implementation": "ahash",
+      "workload": "set/64",
+      "mean_ns": 3754.951643109774,
+      "median_ns": 4018.448717948718,
+      "std_dev_ns": 561.7255390413718,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/child",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "child",
+      "mean_ns": 13.035749179678692,
+      "median_ns": 13.031857954722124,
+      "std_dev_ns": 0.02639159168002272,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/eval/closures",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "eval/closures",
+      "mean_ns": 13763.762037629123,
+      "median_ns": 13747.768297325105,
+      "std_dev_ns": 114.34785187986718,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/eval/fib",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "eval/fib",
+      "mean_ns": 151741.4850623448,
+      "median_ns": 151709.96183630684,
+      "std_dev_ns": 745.7690937774611,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/eval/sum-to",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "eval/sum-to",
+      "mean_ns": 387487.6072602907,
+      "median_ns": 386986.1377934272,
+      "std_dev_ns": 3877.1994736735087,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/get-local/64",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "get-local/64",
+      "mean_ns": 656.8685219084992,
+      "median_ns": 656.66490720074,
+      "std_dev_ns": 1.366276429042738,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/get-miss/8",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "get-miss/8",
+      "mean_ns": 15.607159464598537,
+      "median_ns": 15.601719407768236,
+      "std_dev_ns": 0.1094465486138474,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/get-outer/8",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "get-outer/8",
+      "mean_ns": 988.5566825184292,
+      "median_ns": 988.2383880230892,
+      "std_dev_ns": 2.03025333994454,
+      "throughput": null
+    },
+    {
+      "id": "env/fnv/set/64",
+      "component": "env",
+      "implementation": "fnv",
+      "workload": "set/64",
+      "mean_ns": 3433.4855008696672,
+      "median_ns": 3501.4750000000004,
+      "std_dev_ns": 597.7836519403446,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/child",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "child",
+      "mean_ns": 12.4852545320776,
+      "median_ns": 12.480315528070264,
+      "std_dev_ns": 0.02557117529793855,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/eval/closures",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "eval/closures",
+      "mean_ns": 14007.140276084312,
+      "median_ns": 13977.102683461117,
+      "std_dev_ns": 183.60846518302915,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/eval/fib",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "eval/fib",
+      "mean_ns": 152410.4231673156,
+      "median_ns": 152334.72403850977,
+      "std_dev_ns": 1018.0532187741984,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/eval/sum-to",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "eval/sum-to",
+      "mean_ns": 381622.5131777796,
+      "median_ns": 381276.7574074074,
+      "std_dev_ns": 3144.302243479543,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/get-local/64",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "get-local/64",
+      "mean_ns": 501.9229871306207,
+      "median_ns": 501.92032932306654,
+      "std_dev_ns": 2.317687285715732,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/get-miss/8",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "get-miss/8",
+      "mean_ns": 11.49796823449677,
+      "median_ns": 11.492677711605277,
+      "std_dev_ns": 0.023254443124109136,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/get-outer/8",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "get-outer/8",
+      "mean_ns": 1019.9225399121208,
+      "median_ns": 1019.5483085657676,
+      "std_dev_ns": 3.186764524177007,
+      "throughput": null
+    },
+    {
+      "id": "env/foldhash/set/64",
+      "component": "env",
+      "implementation": "foldhash",
+      "workload": "set/64",
+      "mean_ns": 3587.9737055009427,
+      "median_ns": 3767.7060784061673,
+      "std_dev_ns": 622.4274139181861,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/child",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "child",
+      "mean_ns": 12.257770780488732,
+      "median_ns": 12.256473048920192,
+      "std_dev_ns": 0.02064832096427472,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/eval/closures",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "eval/closures",
+      "mean_ns": 14253.979652740103,
+      "median_ns": 14229.171826724,
+      "std_dev_ns": 94.57026700000742,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/eval/fib",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "eval/fib",
+      "mean_ns": 155307.8683116948,
+      "median_ns": 155077.05672268907,
+      "std_dev_ns": 1458.607778849132,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/eval/sum-to",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "eval/sum-to",
+      "mean_ns": 387718.950811683,
+      "median_ns": 387866.60222222225,
+      "std_dev_ns": 1577.9200060308174,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/get-local/64",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "get-local/64",
+      "mean_ns": 469.0841643849633,
+      "median_ns": 468.9500859986783,
+      "std_dev_ns": 1.0205916008497835,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/get-miss/8",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "get-miss/8",
+      "mean_ns": 11.501750235561213,
+      "median_ns": 11.497957379529687,
+      "std_dev_ns": 0.01878266213436625,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/get-outer/8",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "get-outer/8",
+      "mean_ns": 977.9941535727658,
+      "median_ns": 977.5902631578948,
+      "std_dev_ns": 2.2271693377358384,
+      "throughput": null
+    },
+    {
+      "id": "env/hashbrown/set/64",
+      "component": "env",
+      "implementation": "hashbrown",
+      "workload": "set/64",
+      "mean_ns": 3376.6875191475765,
+      "median_ns": 3770.25449262139,
+      "std_dev_ns": 605.4579013333732,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/child",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "child",
+      "mean_ns": 11.939494269811476,
+      "median_ns": 11.935790957154971,
+      "std_dev_ns": 0.02199925973479668,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/eval/closures",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "eval/closures",
+      "mean_ns": 19878.674585484187,
+      "median_ns": 19862.478112984325,
+      "std_dev_ns": 329.2967105994433,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/eval/fib",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "eval/fib",
+      "mean_ns": 198152.97575480453,
+      "median_ns": 197632.11253071253,
+      "std_dev_ns": 3141.5602101634345,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/eval/sum-to",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "eval/sum-to",
+      "mean_ns": 515583.12912534847,
+      "median_ns": 515634.3142316018,
+      "std_dev_ns": 4804.378082554257,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/get-local/64",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "get-local/64",
+      "mean_ns": 1184.5719697513375,
+      "median_ns": 1184.1914956232113,
+      "std_dev_ns": 4.440290972764516,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/get-miss/8",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "get-miss/8",
+      "mean_ns": 21.909406227896778,
+      "median_ns": 21.90054153915333,
+      "std_dev_ns": 0.07885470033994384,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/get-outer/8",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "get-outer/8",
+      "mean_ns": 1753.7078548572745,
+      "median_ns": 1754.3817519810284,
+      "std_dev_ns": 7.335480526040913,
+      "throughput": null
+    },
+    {
+      "id": "env/imbl/set/64",
+      "component": "env",
+      "implementation": "imbl",
+      "workload": "set/64",
+      "mean_ns": 3924.998474323576,
+      "median_ns": 3910.4765417642466,
+      "std_dev_ns": 317.91089043707234,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/child",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "child",
+      "mean_ns": 13.144692883254622,
+      "median_ns": 13.140132576677155,
+      "std_dev_ns": 0.02693946678530066,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/eval/closures",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "eval/closures",
+      "mean_ns": 17297.28331275766,
+      "median_ns": 17275.400177887248,
+      "std_dev_ns": 117.94436996501416,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/eval/fib",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "eval/fib",
+      "mean_ns": 170660.20834976382,
+      "median_ns": 170334.03199404763,
+      "std_dev_ns": 1669.094918409888,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/eval/sum-to",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "eval/sum-to",
+      "mean_ns": 507601.30458277353,
+      "median_ns": 506940.0743713216,
+      "std_dev_ns": 4132.64390728235,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/get-local/64",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "get-local/64",
+      "mean_ns": 1044.6622034111506,
+      "median_ns": 1043.9720203992524,
+      "std_dev_ns": 2.4831042760428694,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/get-miss/8",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "get-miss/8",
+      "mean_ns": 19.27947303719804,
+      "median_ns": 19.274387714517268,
+      "std_dev_ns": 0.048787722427053544,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/get-outer/8",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "get-outer/8",
+      "mean_ns": 1482.459534310524,
+      "median_ns": 1481.9252626821828,
+      "std_dev_ns": 3.157995254738883,
+      "throughput": null
+    },
+    {
+      "id": "env/indexmap/set/64",
+      "component": "env",
+      "implementation": "indexmap",
+      "workload": "set/64",
+      "mean_ns": 4740.407341020654,
+      "median_ns": 4962.950804195804,
+      "std_dev_ns": 559.1895131260018,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/child",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "child",
+      "mean_ns": 14.774027455357205,
+      "median_ns": 14.768942706555686,
+      "std_dev_ns": 0.07052329039308096,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/eval/closures",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "eval/closures",
+      "mean_ns": 20570.170738882403,
+      "median_ns": 20517.02397723342,
+      "std_dev_ns": 207.66668508487243,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/eval/fib",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "eval/fib",
+      "mean_ns": 211383.3462539785,
+      "median_ns": 211345.34704301076,
+      "std_dev_ns": 1490.8363566095193,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/eval/sum-to",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "eval/sum-to",
+      "mean_ns": 552623.9537091473,
+      "median_ns": 550885.4944827587,
+      "std_dev_ns": 12156.711227053987,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/get-local/64",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "get-local/64",
+      "mean_ns": 1679.2655455083027,
+      "median_ns": 1677.973713008013,
+      "std_dev_ns": 4.490304312248943,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/get-miss/8",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "get-miss/8",
+      "mean_ns": 14.65995798274035,
+      "median_ns": 14.656005985425178,
+      "std_dev_ns": 0.017132019875600552,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/get-outer/8",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "get-outer/8",
+      "mean_ns": 1996.228962798154,
+      "median_ns": 1994.2234633289936,
+      "std_dev_ns": 7.349247098019831,
+      "throughput": null
+    },
+    {
+      "id": "env/lasso/set/64",
+      "component": "env",
+      "implementation": "lasso",
+      "workload": "set/64",
+      "mean_ns": 4335.956016020043,
+      "median_ns": 4142.57895073792,
+      "std_dev_ns": 376.21188348368065,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/child",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "child",
+      "mean_ns": 14.623246080919532,
+      "median_ns": 14.619801624620674,
+      "std_dev_ns": 0.04801537391682948,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/eval/closures",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "eval/closures",
+      "mean_ns": 21200.72296096822,
+      "median_ns": 21161.7914893617,
+      "std_dev_ns": 253.70684249427265,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/eval/fib",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "eval/fib",
+      "mean_ns": 217985.0361513558,
+      "median_ns": 218040.81643356645,
+      "std_dev_ns": 1026.8790363834448,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/eval/sum-to",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "eval/sum-to",
+      "mean_ns": 582404.8980769742,
+      "median_ns": 581744.818893862,
+      "std_dev_ns": 3387.066828371119,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/get-local/64",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "get-local/64",
+      "mean_ns": 1041.801734011424,
+      "median_ns": 1040.9391892722,
+      "std_dev_ns": 2.8850164994361154,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/get-miss/8",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "get-miss/8",
+      "mean_ns": 21.595185257398516,
+      "median_ns": 21.59364242662123,
+      "std_dev_ns": 0.029537236674597334,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/get-outer/8",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "get-outer/8",
+      "mean_ns": 1351.6088615909318,
+      "median_ns": 1350.6474449904915,
+      "std_dev_ns": 4.913799251957324,
+      "throughput": null
+    },
+    {
+      "id": "env/parts/set/64",
+      "component": "env",
+      "implementation": "parts",
+      "workload": "set/64",
+      "mean_ns": 4956.807232809052,
+      "median_ns": 4890.227642276423,
+      "std_dev_ns": 687.7088825817782,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/child",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "child",
+      "mean_ns": 13.53198114210455,
+      "median_ns": 13.532032126355157,
+      "std_dev_ns": 0.042220042463126814,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/eval/closures",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "eval/closures",
+      "mean_ns": 13938.416733078084,
+      "median_ns": 13919.863340769338,
+      "std_dev_ns": 120.16049928021629,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/eval/fib",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "eval/fib",
+      "mean_ns": 152773.22926863073,
+      "median_ns": 152480.50311122634,
+      "std_dev_ns": 1332.9964115258028,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/eval/sum-to",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "eval/sum-to",
+      "mean_ns": 380570.4637686145,
+      "median_ns": 379883.3400237127,
+      "std_dev_ns": 3270.9727446527286,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/get-local/64",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "get-local/64",
+      "mean_ns": 495.9065035601667,
+      "median_ns": 495.7084430452384,
+      "std_dev_ns": 1.5517902328950233,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/get-miss/8",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "get-miss/8",
+      "mean_ns": 11.501284286137158,
+      "median_ns": 11.49736780941313,
+      "std_dev_ns": 0.01947563096356993,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/get-outer/8",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "get-outer/8",
+      "mean_ns": 973.94853110886,
+      "median_ns": 973.6195329277024,
+      "std_dev_ns": 1.8338209128994276,
+      "throughput": null
+    },
+    {
+      "id": "env/rapidhash/set/64",
+      "component": "env",
+      "implementation": "rapidhash",
+      "workload": "set/64",
+      "mean_ns": 3491.8445651973134,
+      "median_ns": 3394.6905078449345,
+      "std_dev_ns": 571.7825344281798,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/child",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "child",
+      "mean_ns": 25.052190054816805,
+      "median_ns": 25.04732639069706,
+      "std_dev_ns": 0.06279381393643615,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/eval/closures",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "eval/closures",
+      "mean_ns": 20754.68660176141,
+      "median_ns": 20784.28707810695,
+      "std_dev_ns": 750.882853470248,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/eval/fib",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "eval/fib",
+      "mean_ns": 209775.90958797012,
+      "median_ns": 210019.69425925927,
+      "std_dev_ns": 3542.507067102067,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/eval/sum-to",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "eval/sum-to",
+      "mean_ns": 571923.1764275937,
+      "median_ns": 569513.3826949385,
+      "std_dev_ns": 16587.90222099971,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/get-local/64",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "get-local/64",
+      "mean_ns": 1367.7338224389453,
+      "median_ns": 1367.90137807335,
+      "std_dev_ns": 6.249297634425256,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/get-miss/8",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "get-miss/8",
+      "mean_ns": 101.57276583693552,
+      "median_ns": 101.46605830857835,
+      "std_dev_ns": 0.344998501732663,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/get-outer/8",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "get-outer/8",
+      "mean_ns": 6636.322892439399,
+      "median_ns": 6632.989010719359,
+      "std_dev_ns": 13.143757323062754,
+      "throughput": null
+    },
+    {
+      "id": "env/rpds/set/64",
+      "component": "env",
+      "implementation": "rpds",
+      "workload": "set/64",
+      "mean_ns": 4776.780542653164,
+      "median_ns": 4766.05629816545,
+      "std_dev_ns": 181.29976095858373,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/child",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "child",
+      "mean_ns": 13.274144939369648,
+      "median_ns": 13.274185867551813,
+      "std_dev_ns": 0.06238185153543648,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/eval/closures",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "eval/closures",
+      "mean_ns": 13854.376353567406,
+      "median_ns": 13833.149847249138,
+      "std_dev_ns": 89.87521722601656,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/eval/fib",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "eval/fib",
+      "mean_ns": 152740.39655118194,
+      "median_ns": 152541.22564935064,
+      "std_dev_ns": 1224.498593579744,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/eval/sum-to",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "eval/sum-to",
+      "mean_ns": 383189.9607869444,
+      "median_ns": 382846.78547008545,
+      "std_dev_ns": 2018.9089593876504,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/get-local/64",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "get-local/64",
+      "mean_ns": 510.55879393248176,
+      "median_ns": 510.3519767872785,
+      "std_dev_ns": 1.1124243090169403,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/get-miss/8",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "get-miss/8",
+      "mean_ns": 11.792654312276124,
+      "median_ns": 11.790969080184528,
+      "std_dev_ns": 0.01892390078377185,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/get-outer/8",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "get-outer/8",
+      "mean_ns": 924.0138237025174,
+      "median_ns": 923.1402728649496,
+      "std_dev_ns": 4.363195695240104,
+      "throughput": null
+    },
+    {
+      "id": "env/rustc-hash/set/64",
+      "component": "env",
+      "implementation": "rustc-hash",
+      "workload": "set/64",
+      "mean_ns": 3591.0431783697913,
+      "median_ns": 3983.279627931707,
+      "std_dev_ns": 585.7044624527489,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/child",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "child",
+      "mean_ns": 34.876997395971046,
+      "median_ns": 34.87190085965628,
+      "std_dev_ns": 0.07432967279571555,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/eval/closures",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "eval/closures",
+      "mean_ns": 20660.334026500575,
+      "median_ns": 20665.0527696793,
+      "std_dev_ns": 154.91034920679752,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/eval/fib",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "eval/fib",
+      "mean_ns": 208510.27828268468,
+      "median_ns": 208265.8348583878,
+      "std_dev_ns": 2176.7602655202422,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/eval/sum-to",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "eval/sum-to",
+      "mean_ns": 533420.404761542,
+      "median_ns": 533022.9897058823,
+      "std_dev_ns": 4421.1837008203265,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/get-local/64",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "get-local/64",
+      "mean_ns": 921.5080232791232,
+      "median_ns": 920.5030000980104,
+      "std_dev_ns": 3.489981387994867,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/get-miss/8",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "get-miss/8",
+      "mean_ns": 26.57392369925428,
+      "median_ns": 26.554839137456995,
+      "std_dev_ns": 0.06760126558939525,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/get-outer/8",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "get-outer/8",
+      "mean_ns": 1750.8309290814177,
+      "median_ns": 1749.4509288215768,
+      "std_dev_ns": 4.322226967895678,
+      "throughput": null
+    },
+    {
+      "id": "env/slotmap/set/64",
+      "component": "env",
+      "implementation": "slotmap",
+      "workload": "set/64",
+      "mean_ns": 5022.953080953636,
+      "median_ns": 4886.647133533578,
+      "std_dev_ns": 713.7614012311277,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/child",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "child",
+      "mean_ns": 18.729761372028708,
+      "median_ns": 18.724038595426507,
+      "std_dev_ns": 0.02336051784974242,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/eval/closures",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "eval/closures",
+      "mean_ns": 14313.20282467002,
+      "median_ns": 14275.936780258518,
+      "std_dev_ns": 197.9547159864032,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/eval/fib",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "eval/fib",
+      "mean_ns": 172710.60484931417,
+      "median_ns": 172733.8761207806,
+      "std_dev_ns": 728.1151787029443,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/eval/sum-to",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "eval/sum-to",
+      "mean_ns": 441210.701079495,
+      "median_ns": 440529.0729890765,
+      "std_dev_ns": 3096.1942380079313,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/get-local/64",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "get-local/64",
+      "mean_ns": 3463.391278127851,
+      "median_ns": 3462.4865777972027,
+      "std_dev_ns": 7.637741924096949,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/get-miss/8",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "get-miss/8",
+      "mean_ns": 43.25428862205919,
+      "median_ns": 43.25415836839937,
+      "std_dev_ns": 0.15161689866471037,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/get-outer/8",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "get-outer/8",
+      "mean_ns": 4195.974112146346,
+      "median_ns": 4199.737395240085,
+      "std_dev_ns": 25.812640252787514,
+      "throughput": null
+    },
+    {
+      "id": "env/smallvec/set/64",
+      "component": "env",
+      "implementation": "smallvec",
+      "workload": "set/64",
+      "mean_ns": 4477.68335024508,
+      "median_ns": 4598.159234361542,
+      "std_dev_ns": 278.78054632575845,
+      "throughput": null
+    },
+    {
+      "id": "env/std/child",
+      "component": "env",
+      "implementation": "std",
+      "workload": "child",
+      "mean_ns": 14.526144999470333,
+      "median_ns": 14.52345707096238,
+      "std_dev_ns": 0.058626074848615414,
+      "throughput": null
+    },
+    {
+      "id": "env/std/eval/closures",
+      "component": "env",
+      "implementation": "std",
+      "workload": "eval/closures",
+      "mean_ns": 18191.44956973924,
+      "median_ns": 18175.12523360184,
+      "std_dev_ns": 132.14691201449813,
+      "throughput": null
+    },
+    {
+      "id": "env/std/eval/fib",
+      "component": "env",
+      "implementation": "std",
+      "workload": "eval/fib",
+      "mean_ns": 179252.2476962181,
+      "median_ns": 179048.97587719298,
+      "std_dev_ns": 1340.7292596140426,
+      "throughput": null
+    },
+    {
+      "id": "env/std/eval/sum-to",
+      "component": "env",
+      "implementation": "std",
+      "workload": "eval/sum-to",
+      "mean_ns": 470442.2429063334,
+      "median_ns": 470297.3179012346,
+      "std_dev_ns": 2863.5541539880824,
+      "throughput": null
+    },
+    {
+      "id": "env/std/get-local/64",
+      "component": "env",
+      "implementation": "std",
+      "workload": "get-local/64",
+      "mean_ns": 882.5687328164859,
+      "median_ns": 882.251747664554,
+      "std_dev_ns": 2.4322163710735367,
+      "throughput": null
+    },
+    {
+      "id": "env/std/get-miss/8",
+      "component": "env",
+      "implementation": "std",
+      "workload": "get-miss/8",
+      "mean_ns": 18.934490263084815,
+      "median_ns": 18.929764077835657,
+      "std_dev_ns": 0.03858800605256781,
+      "throughput": null
+    },
+    {
+      "id": "env/std/get-outer/8",
+      "component": "env",
+      "implementation": "std",
+      "workload": "get-outer/8",
+      "mean_ns": 1314.0177632577331,
+      "median_ns": 1312.6440381936072,
+      "std_dev_ns": 5.770735444314841,
+      "throughput": null
+    },
+    {
+      "id": "env/std/set/64",
+      "component": "env",
+      "implementation": "std",
+      "workload": "set/64",
+      "mean_ns": 5066.154937317227,
+      "median_ns": 5535.778384906645,
+      "std_dev_ns": 699.9704880061959,
+      "throughput": null
+    },
+    {
+      "id": "eval/echo/rep/atom",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/atom",
+      "mean_ns": 8.042978754142984,
+      "median_ns": 8.046176200189764,
+      "std_dev_ns": 0.02086728721214857,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "eval/echo/rep/collections",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/collections",
+      "mean_ns": 8.104751462936452,
+      "median_ns": 8.104390399026908,
+      "std_dev_ns": 0.024448788293821463,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "eval/echo/rep/list",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/list",
+      "mean_ns": 8.056360200615066,
+      "median_ns": 8.05723205777938,
+      "std_dev_ns": 0.03448956687496121,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "eval/echo/rep/nested",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/nested",
+      "mean_ns": 9.144837454086463,
+      "median_ns": 9.141777130246552,
+      "std_dev_ns": 0.012859812726962442,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "eval/echo/rep/program",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/program",
+      "mean_ns": 29.084102491295557,
+      "median_ns": 29.079206134253177,
+      "std_dev_ns": 0.0308073605007001,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "eval/echo/rep/quoting",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/quoting",
+      "mean_ns": 8.055695473587116,
+      "median_ns": 8.055548755611138,
+      "std_dev_ns": 0.017718013570889535,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "eval/echo/rep/string",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/string",
+      "mean_ns": 8.10435437731292,
+      "median_ns": 8.109220054538728,
+      "std_dev_ns": 0.027278460140712904,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "eval/echo/rep/symbol",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "rep/symbol",
+      "mean_ns": 8.415183253303844,
+      "median_ns": 8.414461935087633,
+      "std_dev_ns": 0.007594316790417205,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "eval/echo/repl-session",
+      "component": "eval",
+      "implementation": "echo",
+      "workload": "repl-session",
+      "mean_ns": 347.9064917466398,
+      "median_ns": 347.84443929987077,
+      "std_dev_ns": 1.0492297236566746,
+      "throughput": {
+        "bytes": 1570
+      }
+    },
+    {
+      "id": "eval/std/eval/closures",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "eval/closures",
+      "mean_ns": 17889.55001252458,
+      "median_ns": 17878.807778325718,
+      "std_dev_ns": 148.78473336295403,
+      "throughput": null
+    },
+    {
+      "id": "eval/std/eval/fib",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "eval/fib",
+      "mean_ns": 179745.88222791188,
+      "median_ns": 179564.97699652778,
+      "std_dev_ns": 1496.1403490062005,
+      "throughput": null
+    },
+    {
+      "id": "eval/std/eval/sum-to",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "eval/sum-to",
+      "mean_ns": 471498.3654001772,
+      "median_ns": 471566.28581560287,
+      "std_dev_ns": 2867.5162140975217,
+      "throughput": null
+    },
+    {
+      "id": "eval/std/rep/atom",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/atom",
+      "mean_ns": 58.45700746191893,
+      "median_ns": 58.44142435471546,
+      "std_dev_ns": 0.19249625120387903,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "eval/std/rep/collections",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/collections",
+      "mean_ns": 1642.617582478333,
+      "median_ns": 1660.1386109187442,
+      "std_dev_ns": 34.732037067343256,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "eval/std/rep/list",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/list",
+      "mean_ns": 716.3757459719798,
+      "median_ns": 697.7195397658758,
+      "std_dev_ns": 28.90991013113229,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "eval/std/rep/nested",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/nested",
+      "mean_ns": 1173.004190723829,
+      "median_ns": 1172.1393779620853,
+      "std_dev_ns": 9.475619390429587,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "eval/std/rep/program",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/program",
+      "mean_ns": 22739.299225250445,
+      "median_ns": 22723.15908050283,
+      "std_dev_ns": 149.45708729486685,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "eval/std/rep/quoting",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/quoting",
+      "mean_ns": 4759.752260747067,
+      "median_ns": 4615.279313797192,
+      "std_dev_ns": 416.2818720615796,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "eval/std/rep/string",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/string",
+      "mean_ns": 406.62790178003047,
+      "median_ns": 413.1196011987091,
+      "std_dev_ns": 21.276460922883793,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "eval/std/rep/symbol",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "rep/symbol",
+      "mean_ns": 120.40973613609816,
+      "median_ns": 119.72849212695289,
+      "std_dev_ns": 1.2101084847442725,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "eval/std/repl-session",
+      "component": "eval",
+      "implementation": "std",
+      "workload": "repl-session",
+      "mean_ns": 46060.72970059637,
+      "median_ns": 46023.8160305142,
+      "std_dev_ns": 282.43252226246597,
+      "throughput": {
+        "bytes": 1570
+      }
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/atom",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/atom",
+      "mean_ns": 4.3838727859818185,
+      "median_ns": 4.381295613089696,
+      "std_dev_ns": 0.027163547301626675,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/collections",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/collections",
+      "mean_ns": 112.61725503789825,
+      "median_ns": 112.53739159605225,
+      "std_dev_ns": 0.8210037597079585,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/list",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/list",
+      "mean_ns": 58.13075622363379,
+      "median_ns": 58.0441402281964,
+      "std_dev_ns": 0.3754246526122312,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/nested",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/nested",
+      "mean_ns": 126.44969558750854,
+      "median_ns": 126.85662028678573,
+      "std_dev_ns": 1.827084679085308,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/program",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/program",
+      "mean_ns": 1378.004553548563,
+      "median_ns": 1378.028303278728,
+      "std_dev_ns": 4.337320443000259,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/quoting",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/quoting",
+      "mean_ns": 130.3656758352514,
+      "median_ns": 130.38837767508127,
+      "std_dev_ns": 0.5414012088401478,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/string",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/string",
+      "mean_ns": 8.62066814852003,
+      "median_ns": 8.619405811699977,
+      "std_dev_ns": 0.010775363116707943,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-raw/symbol",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-raw/symbol",
+      "mean_ns": 3.1552516546810008,
+      "median_ns": 3.1536390554670506,
+      "std_dev_ns": 0.01860321116825152,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/atom",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/atom",
+      "mean_ns": 4.247701520972812,
+      "median_ns": 4.243720667404235,
+      "std_dev_ns": 0.028588130959178597,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/collections",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/collections",
+      "mean_ns": 111.92649113883414,
+      "median_ns": 111.8976477477592,
+      "std_dev_ns": 0.9405877627557367,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/list",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/list",
+      "mean_ns": 57.42724619970432,
+      "median_ns": 57.432907034298026,
+      "std_dev_ns": 0.3117138081723578,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/nested",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/nested",
+      "mean_ns": 124.76893545181008,
+      "median_ns": 124.76485197235866,
+      "std_dev_ns": 1.8454052817133937,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/program",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/program",
+      "mean_ns": 1443.242293979546,
+      "median_ns": 1443.0510222770426,
+      "std_dev_ns": 4.01249652545743,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/quoting",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/quoting",
+      "mean_ns": 133.70680706228967,
+      "median_ns": 133.6164659634716,
+      "std_dev_ns": 0.7471047846005298,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/string",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/string",
+      "mean_ns": 74.65702196636417,
+      "median_ns": 74.67602402613227,
+      "std_dev_ns": 0.33751560634165256,
+      "throughput": null
+    },
+    {
+      "id": "printer/itoa/pr_str-readably/symbol",
+      "component": "printer",
+      "implementation": "itoa",
+      "workload": "pr_str-readably/symbol",
+      "mean_ns": 3.154461739840587,
+      "median_ns": 3.154050417872411,
+      "std_dev_ns": 0.013881233394908848,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/atom",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/atom",
+      "mean_ns": 6.3182754351025885,
+      "median_ns": 6.312295580572798,
+      "std_dev_ns": 0.039743932731272774,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/collections",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/collections",
+      "mean_ns": 117.07150420243062,
+      "median_ns": 117.1039170191523,
+      "std_dev_ns": 0.3072357542223792,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/list",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/list",
+      "mean_ns": 72.30810003411133,
+      "median_ns": 72.16507638556224,
+      "std_dev_ns": 0.8483756678717315,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/nested",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/nested",
+      "mean_ns": 108.09035226422117,
+      "median_ns": 108.05370792826878,
+      "std_dev_ns": 0.3762822879477821,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/program",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/program",
+      "mean_ns": 1261.0478754588971,
+      "median_ns": 1260.3937407655728,
+      "std_dev_ns": 7.111546291438633,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/quoting",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/quoting",
+      "mean_ns": 137.93855325876848,
+      "median_ns": 137.98920181064534,
+      "std_dev_ns": 0.5737509217957115,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/string",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/string",
+      "mean_ns": 3.2247645680750474,
+      "median_ns": 3.2212580571090426,
+      "std_dev_ns": 0.02929782669538521,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-raw/symbol",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-raw/symbol",
+      "mean_ns": 3.147167239697805,
+      "median_ns": 3.144564595779179,
+      "std_dev_ns": 0.016690880101415357,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/atom",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/atom",
+      "mean_ns": 6.3262590658621,
+      "median_ns": 6.323014265045909,
+      "std_dev_ns": 0.02847400242385855,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/collections",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/collections",
+      "mean_ns": 116.1733156370194,
+      "median_ns": 116.18678089062232,
+      "std_dev_ns": 0.22357752650172583,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/list",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/list",
+      "mean_ns": 72.30193776938069,
+      "median_ns": 72.17748578428628,
+      "std_dev_ns": 0.8694470361766271,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/nested",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/nested",
+      "mean_ns": 108.62871062968492,
+      "median_ns": 108.64470023213872,
+      "std_dev_ns": 0.32145214132310523,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/program",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/program",
+      "mean_ns": 1314.3642283977754,
+      "median_ns": 1314.5475555122712,
+      "std_dev_ns": 6.134960280364011,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/quoting",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/quoting",
+      "mean_ns": 140.15415917119546,
+      "median_ns": 140.03400762281197,
+      "std_dev_ns": 0.7270989419442314,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/string",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/string",
+      "mean_ns": 76.8076146890833,
+      "median_ns": 76.79155822946744,
+      "std_dev_ns": 0.417884923502224,
+      "throughput": null
+    },
+    {
+      "id": "printer/lexical/pr_str-readably/symbol",
+      "component": "printer",
+      "implementation": "lexical",
+      "workload": "pr_str-readably/symbol",
+      "mean_ns": 3.144040041639635,
+      "median_ns": 3.142824805419846,
+      "std_dev_ns": 0.010389414900115608,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/atom",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/atom",
+      "mean_ns": 12.097657490460549,
+      "median_ns": 12.090560877452791,
+      "std_dev_ns": 0.02442612153361238,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/collections",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/collections",
+      "mean_ns": 153.19497836325968,
+      "median_ns": 153.18064854192693,
+      "std_dev_ns": 0.5628090708975084,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/list",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/list",
+      "mean_ns": 138.16503646498506,
+      "median_ns": 138.1255930324061,
+      "std_dev_ns": 0.706301886908539,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/nested",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/nested",
+      "mean_ns": 130.94310626450718,
+      "median_ns": 130.8558129297056,
+      "std_dev_ns": 1.517979779959243,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/program",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/program",
+      "mean_ns": 1591.7666688919646,
+      "median_ns": 1591.69814715672,
+      "std_dev_ns": 7.7234531678022655,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/quoting",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/quoting",
+      "mean_ns": 180.0628815786797,
+      "median_ns": 179.99440338000744,
+      "std_dev_ns": 0.6224007087050171,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/string",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/string",
+      "mean_ns": 3.130220301338615,
+      "median_ns": 3.124103970373798,
+      "std_dev_ns": 0.03773227992301532,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-raw/symbol",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-raw/symbol",
+      "mean_ns": 3.177572200062557,
+      "median_ns": 3.1630962829144753,
+      "std_dev_ns": 0.03696776603701897,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/atom",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/atom",
+      "mean_ns": 12.113829745282736,
+      "median_ns": 12.099048109726386,
+      "std_dev_ns": 0.04921969874002503,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/collections",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/collections",
+      "mean_ns": 155.2218920216283,
+      "median_ns": 155.14118543138068,
+      "std_dev_ns": 0.5560437554581928,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/list",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/list",
+      "mean_ns": 139.03317883891197,
+      "median_ns": 138.99723362675604,
+      "std_dev_ns": 0.6888422928727889,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/nested",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/nested",
+      "mean_ns": 130.64009878560725,
+      "median_ns": 130.72693545537027,
+      "std_dev_ns": 1.4132055440604396,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/program",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/program",
+      "mean_ns": 1642.1423219306705,
+      "median_ns": 1642.5111541635777,
+      "std_dev_ns": 6.032210976581457,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/quoting",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/quoting",
+      "mean_ns": 184.56793270562733,
+      "median_ns": 184.5616390225503,
+      "std_dev_ns": 0.9564214938875994,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/string",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/string",
+      "mean_ns": 36.93638359353284,
+      "median_ns": 36.91173117978077,
+      "std_dev_ns": 0.15056539468073005,
+      "throughput": null
+    },
+    {
+      "id": "printer/memchr/pr_str-readably/symbol",
+      "component": "printer",
+      "implementation": "memchr",
+      "workload": "pr_str-readably/symbol",
+      "mean_ns": 3.1483855269011953,
+      "median_ns": 3.1432585579692485,
+      "std_dev_ns": 0.01596273634651018,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/atom",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/atom",
+      "mean_ns": 12.120677114470457,
+      "median_ns": 12.09891411704966,
+      "std_dev_ns": 0.15277114728433988,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/collections",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/collections",
+      "mean_ns": 161.46430449253805,
+      "median_ns": 161.5093857413773,
+      "std_dev_ns": 0.7241504971576793,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/list",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/list",
+      "mean_ns": 142.70938771766242,
+      "median_ns": 142.60297431884584,
+      "std_dev_ns": 0.835323207135739,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/nested",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/nested",
+      "mean_ns": 140.28125534590484,
+      "median_ns": 140.20029699750336,
+      "std_dev_ns": 0.5126657786271167,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/program",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/program",
+      "mean_ns": 1530.575661028726,
+      "median_ns": 1530.1525429902017,
+      "std_dev_ns": 5.695286519178565,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/quoting",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/quoting",
+      "mean_ns": 186.96553684237915,
+      "median_ns": 186.8794222656347,
+      "std_dev_ns": 1.5451329783521506,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/string",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/string",
+      "mean_ns": 3.306656641793116,
+      "median_ns": 3.3038088819863507,
+      "std_dev_ns": 0.03889562872908316,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-raw/symbol",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-raw/symbol",
+      "mean_ns": 3.7464213224411935,
+      "median_ns": 3.7470765735012614,
+      "std_dev_ns": 0.05776933141766851,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/atom",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/atom",
+      "mean_ns": 12.113579643696967,
+      "median_ns": 12.107381507993567,
+      "std_dev_ns": 0.029665515225437505,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/collections",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/collections",
+      "mean_ns": 164.16670187220217,
+      "median_ns": 164.101185843384,
+      "std_dev_ns": 0.6051588641688525,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/list",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/list",
+      "mean_ns": 143.03546948272577,
+      "median_ns": 142.8471255937892,
+      "std_dev_ns": 0.9590271205654658,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/nested",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/nested",
+      "mean_ns": 139.89912824307456,
+      "median_ns": 139.91678024699564,
+      "std_dev_ns": 0.496374625622052,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/program",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/program",
+      "mean_ns": 1607.2469588862164,
+      "median_ns": 1606.310053163248,
+      "std_dev_ns": 7.326338052495836,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/quoting",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/quoting",
+      "mean_ns": 201.97815336091193,
+      "median_ns": 201.9845476104742,
+      "std_dev_ns": 0.8639645628606627,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/string",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/string",
+      "mean_ns": 100.97303834300446,
+      "median_ns": 101.0788189713578,
+      "std_dev_ns": 0.7224486241833784,
+      "throughput": null
+    },
+    {
+      "id": "printer/parts/pr_str-readably/symbol",
+      "component": "printer",
+      "implementation": "parts",
+      "workload": "pr_str-readably/symbol",
+      "mean_ns": 3.8409388390254633,
+      "median_ns": 3.824685890809276,
+      "std_dev_ns": 0.12899482392179318,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/atom",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/atom",
+      "mean_ns": 51.573254399730466,
+      "median_ns": 51.55640602415177,
+      "std_dev_ns": 0.07868102016986564,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/collections",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/collections",
+      "mean_ns": 3088.021934314516,
+      "median_ns": 3087.4538354692454,
+      "std_dev_ns": 8.156750225147166,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/list",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/list",
+      "mean_ns": 1400.651881723002,
+      "median_ns": 1400.3307019702677,
+      "std_dev_ns": 3.7390412804436273,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/nested",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/nested",
+      "mean_ns": 3470.214549730504,
+      "median_ns": 3468.453046895699,
+      "std_dev_ns": 16.95756645681635,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/program",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/program",
+      "mean_ns": 42789.45448696357,
+      "median_ns": 42768.3481377551,
+      "std_dev_ns": 142.29267947306914,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/quoting",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/quoting",
+      "mean_ns": 3917.3151856519225,
+      "median_ns": 3915.614353251182,
+      "std_dev_ns": 9.749864742421742,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/string",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/string",
+      "mean_ns": 35.05968751321717,
+      "median_ns": 35.05101915629956,
+      "std_dev_ns": 0.08784307127476282,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-raw/symbol",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-raw/symbol",
+      "mean_ns": 34.1759847233441,
+      "median_ns": 34.16740439046474,
+      "std_dev_ns": 0.06759808750223431,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/atom",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/atom",
+      "mean_ns": 51.49901513936884,
+      "median_ns": 51.554398580872274,
+      "std_dev_ns": 0.18007223503869302,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/collections",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/collections",
+      "mean_ns": 3094.826996582329,
+      "median_ns": 3093.6459996498597,
+      "std_dev_ns": 9.843952915412048,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/list",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/list",
+      "mean_ns": 1414.537091094662,
+      "median_ns": 1415.258023329738,
+      "std_dev_ns": 8.013341356934834,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/nested",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/nested",
+      "mean_ns": 3461.789201193546,
+      "median_ns": 3455.775554946561,
+      "std_dev_ns": 24.933184635196827,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/program",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/program",
+      "mean_ns": 43300.4240331725,
+      "median_ns": 43310.16005434783,
+      "std_dev_ns": 134.33918109971188,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/quoting",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/quoting",
+      "mean_ns": 3941.4147329681377,
+      "median_ns": 3939.4419464997154,
+      "std_dev_ns": 19.231118036576145,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/string",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/string",
+      "mean_ns": 158.42137505473943,
+      "median_ns": 158.56812237713822,
+      "std_dev_ns": 1.661688633860742,
+      "throughput": null
+    },
+    {
+      "id": "printer/pretty/pr_str-readably/symbol",
+      "component": "printer",
+      "implementation": "pretty",
+      "workload": "pr_str-readably/symbol",
+      "mean_ns": 34.45441951489859,
+      "median_ns": 34.43638215595709,
+      "std_dev_ns": 0.07906662747453867,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/atom",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/atom",
+      "mean_ns": 12.113255346382887,
+      "median_ns": 12.106061307184742,
+      "std_dev_ns": 0.028848266802160433,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/collections",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/collections",
+      "mean_ns": 153.5812201551407,
+      "median_ns": 153.4280209255647,
+      "std_dev_ns": 0.7923556037440991,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/list",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/list",
+      "mean_ns": 141.8093117889536,
+      "median_ns": 141.85152287521305,
+      "std_dev_ns": 1.1624461851944277,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/nested",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/nested",
+      "mean_ns": 124.8048341708481,
+      "median_ns": 124.86446204932052,
+      "std_dev_ns": 1.9894538861178463,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/program",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/program",
+      "mean_ns": 1558.7457046654213,
+      "median_ns": 1559.6272444804697,
+      "std_dev_ns": 8.248198957327508,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/quoting",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/quoting",
+      "mean_ns": 179.49924961545986,
+      "median_ns": 179.41335104521175,
+      "std_dev_ns": 1.2007831342489506,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/string",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/string",
+      "mean_ns": 3.2866762742811386,
+      "median_ns": 3.2843778007548563,
+      "std_dev_ns": 0.033251031479720125,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-raw/symbol",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-raw/symbol",
+      "mean_ns": 3.147350527011034,
+      "median_ns": 3.144375207857101,
+      "std_dev_ns": 0.0121870446958625,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/atom",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/atom",
+      "mean_ns": 12.115460742559574,
+      "median_ns": 12.113238472602657,
+      "std_dev_ns": 0.016031533697058724,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/collections",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/collections",
+      "mean_ns": 153.08667115492293,
+      "median_ns": 153.04332272725048,
+      "std_dev_ns": 0.9420926318458648,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/list",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/list",
+      "mean_ns": 141.93066795210626,
+      "median_ns": 141.9059533415761,
+      "std_dev_ns": 1.1728526307978024,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/nested",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/nested",
+      "mean_ns": 125.0160544032806,
+      "median_ns": 124.99352979811752,
+      "std_dev_ns": 2.187795001545207,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/program",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/program",
+      "mean_ns": 1614.231928097303,
+      "median_ns": 1614.6312475171335,
+      "std_dev_ns": 8.552614886801363,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/quoting",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/quoting",
+      "mean_ns": 178.44640232358347,
+      "median_ns": 178.3892720064009,
+      "std_dev_ns": 0.8941462476574091,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/string",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/string",
+      "mean_ns": 74.93392462541105,
+      "median_ns": 74.8133450213924,
+      "std_dev_ns": 0.6333931335332929,
+      "throughput": null
+    },
+    {
+      "id": "printer/std/pr_str-readably/symbol",
+      "component": "printer",
+      "implementation": "std",
+      "workload": "pr_str-readably/symbol",
+      "mean_ns": 3.145109106723436,
+      "median_ns": 3.137532627502833,
+      "std_dev_ns": 0.01598761134210909,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/atom",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/atom",
+      "mean_ns": 7.053549115812289,
+      "median_ns": 7.05222048894348,
+      "std_dev_ns": 0.0058827857761413,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/collections",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/collections",
+      "mean_ns": 107.10487012568902,
+      "median_ns": 107.1214929058908,
+      "std_dev_ns": 0.8653204437433701,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/list",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/list",
+      "mean_ns": 50.90103935127107,
+      "median_ns": 50.90096561389024,
+      "std_dev_ns": 0.1764529994325236,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/nested",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/nested",
+      "mean_ns": 109.95448081291106,
+      "median_ns": 109.9271288455855,
+      "std_dev_ns": 0.3918600032717694,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/program",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/program",
+      "mean_ns": 1471.599911479991,
+      "median_ns": 1472.2157955545204,
+      "std_dev_ns": 6.24570300218336,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/quoting",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/quoting",
+      "mean_ns": 123.38433511507,
+      "median_ns": 123.24021866236968,
+      "std_dev_ns": 0.8348186344368742,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/string",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/string",
+      "mean_ns": 3.808985657757911,
+      "median_ns": 3.8117567986111736,
+      "std_dev_ns": 0.05996918240995876,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-raw/symbol",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-raw/symbol",
+      "mean_ns": 3.839773688775265,
+      "median_ns": 3.837341076387556,
+      "std_dev_ns": 0.029206469075488777,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/atom",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/atom",
+      "mean_ns": 7.0559677529329505,
+      "median_ns": 7.0544376101378665,
+      "std_dev_ns": 0.007515844572018728,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/collections",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/collections",
+      "mean_ns": 108.23506269033574,
+      "median_ns": 108.25441672264516,
+      "std_dev_ns": 0.8403212338875932,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/list",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/list",
+      "mean_ns": 50.95692275618755,
+      "median_ns": 50.94991213517665,
+      "std_dev_ns": 0.18835012150744743,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/nested",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/nested",
+      "mean_ns": 110.20651936270576,
+      "median_ns": 110.14501737191802,
+      "std_dev_ns": 0.6613030359408066,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/program",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/program",
+      "mean_ns": 1481.8388812609203,
+      "median_ns": 1482.2182239086276,
+      "std_dev_ns": 4.663260407342654,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/quoting",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/quoting",
+      "mean_ns": 123.59731364351344,
+      "median_ns": 123.57037904313108,
+      "std_dev_ns": 0.5758583752013817,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/string",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/string",
+      "mean_ns": 71.09717502628412,
+      "median_ns": 71.05708041884375,
+      "std_dev_ns": 0.6054913442287367,
+      "throughput": null
+    },
+    {
+      "id": "printer/ufmt/pr_str-readably/symbol",
+      "component": "printer",
+      "implementation": "ufmt",
+      "workload": "pr_str-readably/symbol",
+      "mean_ns": 3.6800943547474905,
+      "median_ns": 3.6762874764371714,
+      "std_dev_ns": 0.018032641460724853,
+      "throughput": null
+    },
+    {
+      "id": "reader/chumsky/read_str/atom",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/atom",
+      "mean_ns": 774.7259724910936,
+      "median_ns": 774.380248427135,
+      "std_dev_ns": 2.0046087736319835,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/chumsky/read_str/collections",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/collections",
+      "mean_ns": 13288.909934811869,
+      "median_ns": 13284.489293450752,
+      "std_dev_ns": 32.459455542123344,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/chumsky/read_str/list",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/list",
+      "mean_ns": 7331.826388761959,
+      "median_ns": 7330.957178649238,
+      "std_dev_ns": 13.574428027285718,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/chumsky/read_str/nested",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/nested",
+      "mean_ns": 20314.712416382645,
+      "median_ns": 20306.264410838332,
+      "std_dev_ns": 37.33699389535048,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/chumsky/read_str/program",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/program",
+      "mean_ns": 245611.92940747156,
+      "median_ns": 245580.04829787236,
+      "std_dev_ns": 509.98808323539265,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/chumsky/read_str/quoting",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/quoting",
+      "mean_ns": 13517.60323890455,
+      "median_ns": 13516.100164473684,
+      "std_dev_ns": 24.84649847018957,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/chumsky/read_str/string",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/string",
+      "mean_ns": 1239.4103626218443,
+      "median_ns": 1239.1892764329962,
+      "std_dev_ns": 4.595313313283579,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/chumsky/read_str/symbol",
+      "component": "reader",
+      "implementation": "chumsky",
+      "workload": "read_str/symbol",
+      "mean_ns": 1009.3749955502748,
+      "median_ns": 1009.3810050920954,
+      "std_dev_ns": 3.22373099066816,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/combine/read_str/atom",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/atom",
+      "mean_ns": 389.4631165216843,
+      "median_ns": 389.2574968719837,
+      "std_dev_ns": 0.8054812172917784,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/combine/read_str/collections",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/collections",
+      "mean_ns": 8674.796174219024,
+      "median_ns": 8673.433198277024,
+      "std_dev_ns": 20.54537957183024,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/combine/read_str/list",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/list",
+      "mean_ns": 4582.826127412112,
+      "median_ns": 4582.333095501686,
+      "std_dev_ns": 10.942036310445925,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/combine/read_str/nested",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/nested",
+      "mean_ns": 12098.89703904629,
+      "median_ns": 12098.169013899816,
+      "std_dev_ns": 38.86475226245761,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/combine/read_str/program",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/program",
+      "mean_ns": 139814.788896806,
+      "median_ns": 139764.0035807292,
+      "std_dev_ns": 443.81854358630216,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/combine/read_str/quoting",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/quoting",
+      "mean_ns": 9036.698304083611,
+      "median_ns": 9035.605194805194,
+      "std_dev_ns": 13.89708405354424,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/combine/read_str/string",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/string",
+      "mean_ns": 1964.8860775290636,
+      "median_ns": 1964.770836851289,
+      "std_dev_ns": 3.0443902251135135,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/combine/read_str/symbol",
+      "component": "reader",
+      "implementation": "combine",
+      "workload": "read_str/symbol",
+      "mean_ns": 498.01872675644177,
+      "median_ns": 498.1936000914512,
+      "std_dev_ns": 2.651022235189884,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/atom",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/atom",
+      "mean_ns": 2106.63290304454,
+      "median_ns": 2105.359910559513,
+      "std_dev_ns": 8.748848200120483,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/collections",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/collections",
+      "mean_ns": 14672.734399869109,
+      "median_ns": 14664.023137254902,
+      "std_dev_ns": 102.8529998595796,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/list",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/list",
+      "mean_ns": 4969.915297160803,
+      "median_ns": 4966.790507625684,
+      "std_dev_ns": 23.95614982043467,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/nested",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/nested",
+      "mean_ns": 11272.858491316423,
+      "median_ns": 11259.8772885101,
+      "std_dev_ns": 87.21195059679825,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/program",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/program",
+      "mean_ns": 64773.96378805196,
+      "median_ns": 64697.19737711416,
+      "std_dev_ns": 373.7087805878389,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/quoting",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/quoting",
+      "mean_ns": 15155.980243870345,
+      "median_ns": 15119.591224747472,
+      "std_dev_ns": 149.00492166059846,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/string",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/string",
+      "mean_ns": 4748.732695538799,
+      "median_ns": 4746.102123688459,
+      "std_dev_ns": 16.492424844337588,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/lalrpop/read_str/symbol",
+      "component": "reader",
+      "implementation": "lalrpop",
+      "workload": "read_str/symbol",
+      "mean_ns": 2839.6691662740077,
+      "median_ns": 2838.743007800261,
+      "std_dev_ns": 9.700446459444516,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/logos/read_str/atom",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/atom",
+      "mean_ns": 23.37435773575784,
+      "median_ns": 23.366331914321144,
+      "std_dev_ns": 0.05460606200071272,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/logos/read_str/collections",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/collections",
+      "mean_ns": 749.1907184103151,
+      "median_ns": 748.9792408829105,
+      "std_dev_ns": 2.43210730866265,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/logos/read_str/list",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/list",
+      "mean_ns": 339.80875811803367,
+      "median_ns": 339.910925392943,
+      "std_dev_ns": 1.4996182240385152,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/logos/read_str/nested",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/nested",
+      "mean_ns": 874.3988199981576,
+      "median_ns": 873.6374992089254,
+      "std_dev_ns": 8.283817666929119,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/logos/read_str/program",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/program",
+      "mean_ns": 10701.251708460572,
+      "median_ns": 10697.057462203897,
+      "std_dev_ns": 61.07432119450208,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/logos/read_str/quoting",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/quoting",
+      "mean_ns": 823.7025507436622,
+      "median_ns": 823.5456673913366,
+      "std_dev_ns": 2.9209508635727603,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/logos/read_str/string",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/string",
+      "mean_ns": 111.76908897560632,
+      "median_ns": 111.78403083838724,
+      "std_dev_ns": 3.053873810007345,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/logos/read_str/symbol",
+      "component": "reader",
+      "implementation": "logos",
+      "workload": "read_str/symbol",
+      "mean_ns": 30.140806135746892,
+      "median_ns": 30.13824454242392,
+      "std_dev_ns": 0.07519799908487966,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/nom/read_str/atom",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/atom",
+      "mean_ns": 119.43483287114256,
+      "median_ns": 119.42033824652358,
+      "std_dev_ns": 0.16340748676460176,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/nom/read_str/collections",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/collections",
+      "mean_ns": 3383.2145960006706,
+      "median_ns": 3379.0587491061115,
+      "std_dev_ns": 10.342826833212994,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/nom/read_str/list",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/list",
+      "mean_ns": 1638.460400456108,
+      "median_ns": 1637.799670822244,
+      "std_dev_ns": 3.165537771706157,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/nom/read_str/nested",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/nested",
+      "mean_ns": 4977.142868676546,
+      "median_ns": 4976.313119049193,
+      "std_dev_ns": 6.08218562925242,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/nom/read_str/program",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/program",
+      "mean_ns": 56691.085142801654,
+      "median_ns": 56678.2253053161,
+      "std_dev_ns": 84.5276122268599,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/nom/read_str/quoting",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/quoting",
+      "mean_ns": 3277.1937651693675,
+      "median_ns": 3276.9779577207773,
+      "std_dev_ns": 6.519858922361089,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/nom/read_str/string",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/string",
+      "mean_ns": 280.38492763653517,
+      "median_ns": 280.3313003398,
+      "std_dev_ns": 0.4710772871971144,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/nom/read_str/symbol",
+      "component": "reader",
+      "implementation": "nom",
+      "workload": "read_str/symbol",
+      "mean_ns": 174.1822813089453,
+      "median_ns": 174.15588076805102,
+      "std_dev_ns": 0.21701874339857968,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/parts/read_str/atom",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/atom",
+      "mean_ns": 23.64113901744554,
+      "median_ns": 23.61921939004883,
+      "std_dev_ns": 0.12883793313777342,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/parts/read_str/collections",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/collections",
+      "mean_ns": 902.25642484562,
+      "median_ns": 902.0750555714826,
+      "std_dev_ns": 2.6327319433305667,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/parts/read_str/list",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/list",
+      "mean_ns": 374.0649653797083,
+      "median_ns": 374.02696249875254,
+      "std_dev_ns": 1.0993841494743228,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/parts/read_str/nested",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/nested",
+      "mean_ns": 1115.4247225360252,
+      "median_ns": 1114.5430897842316,
+      "std_dev_ns": 4.10772216835113,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/parts/read_str/program",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/program",
+      "mean_ns": 13969.636406379168,
+      "median_ns": 13948.521856916694,
+      "std_dev_ns": 78.42018389348661,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/parts/read_str/quoting",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/quoting",
+      "mean_ns": 1040.044202788797,
+      "median_ns": 1039.1961867624725,
+      "std_dev_ns": 4.3516427068017975,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/parts/read_str/string",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/string",
+      "mean_ns": 195.4018495773714,
+      "median_ns": 195.6925650980839,
+      "std_dev_ns": 2.771464511534057,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/parts/read_str/symbol",
+      "component": "reader",
+      "implementation": "parts",
+      "workload": "read_str/symbol",
+      "mean_ns": 45.11806626334637,
+      "median_ns": 45.04116007927976,
+      "std_dev_ns": 0.22274610054508912,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/peg/read_str/atom",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/atom",
+      "mean_ns": 30.608197154238663,
+      "median_ns": 30.588392401498524,
+      "std_dev_ns": 0.410905653860364,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/peg/read_str/collections",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/collections",
+      "mean_ns": 1067.9573476641683,
+      "median_ns": 1065.8887271553926,
+      "std_dev_ns": 6.2942467924099805,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/peg/read_str/list",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/list",
+      "mean_ns": 468.5268854621128,
+      "median_ns": 468.5676755801659,
+      "std_dev_ns": 1.7845124465090576,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/peg/read_str/nested",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/nested",
+      "mean_ns": 1506.5789357058652,
+      "median_ns": 1505.3762235086328,
+      "std_dev_ns": 10.179301701866216,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/peg/read_str/program",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/program",
+      "mean_ns": 20017.34137116265,
+      "median_ns": 20003.491780652017,
+      "std_dev_ns": 57.72414486498586,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/peg/read_str/quoting",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/quoting",
+      "mean_ns": 1167.7706273016383,
+      "median_ns": 1167.961891862952,
+      "std_dev_ns": 3.274203706953263,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/peg/read_str/string",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/string",
+      "mean_ns": 368.4765719384531,
+      "median_ns": 368.37950578832795,
+      "std_dev_ns": 1.5829143150054232,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/peg/read_str/symbol",
+      "component": "reader",
+      "implementation": "peg",
+      "workload": "read_str/symbol",
+      "mean_ns": 89.26544317509935,
+      "median_ns": 89.26993184416915,
+      "std_dev_ns": 0.371565066834634,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/pest/read_str/atom",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/atom",
+      "mean_ns": 437.7940069659333,
+      "median_ns": 437.6337307468106,
+      "std_dev_ns": 2.0463841852651012,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/pest/read_str/collections",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/collections",
+      "mean_ns": 8675.276930402802,
+      "median_ns": 8673.602048494984,
+      "std_dev_ns": 25.87916209564309,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/pest/read_str/list",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/list",
+      "mean_ns": 4251.977515712619,
+      "median_ns": 4251.796930846931,
+      "std_dev_ns": 13.025557289516074,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/pest/read_str/nested",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/nested",
+      "mean_ns": 14133.396009614831,
+      "median_ns": 14133.305669631827,
+      "std_dev_ns": 41.40235139406118,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/pest/read_str/program",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/program",
+      "mean_ns": 169577.51672374847,
+      "median_ns": 169457.6651724138,
+      "std_dev_ns": 517.7707925361887,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/pest/read_str/quoting",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/quoting",
+      "mean_ns": 9004.517150094558,
+      "median_ns": 9001.465696465697,
+      "std_dev_ns": 23.755940464131573,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/pest/read_str/string",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/string",
+      "mean_ns": 1308.7840409657597,
+      "median_ns": 1315.1966404817258,
+      "std_dev_ns": 14.258918279696664,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/pest/read_str/symbol",
+      "component": "reader",
+      "implementation": "pest",
+      "workload": "read_str/symbol",
+      "mean_ns": 1183.8709520824884,
+      "median_ns": 1183.7878523935676,
+      "std_dev_ns": 3.301834216043853,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/regex/read_str/atom",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/atom",
+      "mean_ns": 269.0675966871926,
+      "median_ns": 268.9013425102738,
+      "std_dev_ns": 0.7304841772906697,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/regex/read_str/collections",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/collections",
+      "mean_ns": 4378.218298149839,
+      "median_ns": 4375.183805181603,
+      "std_dev_ns": 16.015806128340337,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/regex/read_str/list",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/list",
+      "mean_ns": 2171.7719970858384,
+      "median_ns": 2170.679704595186,
+      "std_dev_ns": 8.348362193423885,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/regex/read_str/nested",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/nested",
+      "mean_ns": 6095.421849102775,
+      "median_ns": 6096.030794359015,
+      "std_dev_ns": 14.50614634593237,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/regex/read_str/program",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/program",
+      "mean_ns": 73633.4684308975,
+      "median_ns": 73588.49519230769,
+      "std_dev_ns": 324.92899777764,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/regex/read_str/quoting",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/quoting",
+      "mean_ns": 4698.61036145039,
+      "median_ns": 4698.084546664854,
+      "std_dev_ns": 13.30409250596536,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/regex/read_str/string",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/string",
+      "mean_ns": 1668.9006620429282,
+      "median_ns": 1668.1947713256918,
+      "std_dev_ns": 4.546625567174325,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/regex/read_str/symbol",
+      "component": "reader",
+      "implementation": "regex",
+      "workload": "read_str/symbol",
+      "mean_ns": 470.6452692692166,
+      "median_ns": 470.4803625036911,
+      "std_dev_ns": 0.9352196686879316,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/atom",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/atom",
+      "mean_ns": 22.10398295087269,
+      "median_ns": 22.09157432281173,
+      "std_dev_ns": 0.08644277191840846,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/collections",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/collections",
+      "mean_ns": 893.6088178840009,
+      "median_ns": 893.2964962195294,
+      "std_dev_ns": 3.823776532298464,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/list",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/list",
+      "mean_ns": 351.600895122921,
+      "median_ns": 351.90839137269086,
+      "std_dev_ns": 2.6013990678504983,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/nested",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/nested",
+      "mean_ns": 978.0133444425976,
+      "median_ns": 978.8001113258512,
+      "std_dev_ns": 6.375742778748164,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/program",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/program",
+      "mean_ns": 14033.063473421158,
+      "median_ns": 14032.581386043534,
+      "std_dev_ns": 51.83903916156748,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/quoting",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/quoting",
+      "mean_ns": 901.3813670239488,
+      "median_ns": 901.4757214073436,
+      "std_dev_ns": 2.966788203923302,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/string",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/string",
+      "mean_ns": 271.7270114278534,
+      "median_ns": 271.4800704740985,
+      "std_dev_ns": 1.8579557458706144,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/stacker/read_str/symbol",
+      "component": "reader",
+      "implementation": "stacker",
+      "workload": "read_str/symbol",
+      "mean_ns": 67.48838510563088,
+      "median_ns": 67.36213186558064,
+      "std_dev_ns": 0.5717806249669808,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/std/read_str/atom",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/atom",
+      "mean_ns": 23.25002129778924,
+      "median_ns": 23.271740620145813,
+      "std_dev_ns": 0.19252628569624347,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/std/read_str/collections",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/collections",
+      "mean_ns": 900.8443245207128,
+      "median_ns": 900.3144989569987,
+      "std_dev_ns": 4.425784078956975,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/std/read_str/list",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/list",
+      "mean_ns": 381.2882364473376,
+      "median_ns": 381.2022439624849,
+      "std_dev_ns": 1.7995197143292063,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/std/read_str/nested",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/nested",
+      "mean_ns": 1060.360133402086,
+      "median_ns": 1058.73354575733,
+      "std_dev_ns": 7.483018993348153,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/std/read_str/program",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/program",
+      "mean_ns": 14770.441658622529,
+      "median_ns": 14748.263037361776,
+      "std_dev_ns": 101.01127536600912,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/std/read_str/quoting",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/quoting",
+      "mean_ns": 919.1606033454236,
+      "median_ns": 918.7940847639644,
+      "std_dev_ns": 5.573866074057925,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/std/read_str/string",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/string",
+      "mean_ns": 220.40865075497052,
+      "median_ns": 220.30888225317904,
+      "std_dev_ns": 1.4351620419245754,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/std/read_str/symbol",
+      "component": "reader",
+      "implementation": "std",
+      "workload": "read_str/symbol",
+      "mean_ns": 70.62707852893426,
+      "median_ns": 70.69915138653195,
+      "std_dev_ns": 0.4601873980108743,
+      "throughput": {
+        "bytes": 15
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/atom",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/atom",
+      "mean_ns": 43.66149832092633,
+      "median_ns": 43.65957971883043,
+      "std_dev_ns": 0.034906329811789615,
+      "throughput": {
+        "bytes": 2
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/collections",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/collections",
+      "mean_ns": 1385.916964611097,
+      "median_ns": 1384.6381538154585,
+      "std_dev_ns": 6.721146053575923,
+      "throughput": {
+        "bytes": 58
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/list",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/list",
+      "mean_ns": 570.6691045989878,
+      "median_ns": 570.4751309693428,
+      "std_dev_ns": 2.405342618011923,
+      "throughput": {
+        "bytes": 24
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/nested",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/nested",
+      "mean_ns": 2194.574157402771,
+      "median_ns": 2193.735220597666,
+      "std_dev_ns": 7.559040692620615,
+      "throughput": {
+        "bytes": 67
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/program",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/program",
+      "mean_ns": 34811.30440351704,
+      "median_ns": 34815.53725369458,
+      "std_dev_ns": 106.10460917048002,
+      "throughput": {
+        "bytes": 1245
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/quoting",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/quoting",
+      "mean_ns": 1491.6811021602782,
+      "median_ns": 1490.120032586292,
+      "std_dev_ns": 7.57527690803071,
+      "throughput": {
+        "bytes": 54
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/string",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/string",
+      "mean_ns": 121.09585492230312,
+      "median_ns": 121.12194666790438,
+      "std_dev_ns": 0.5858474004356194,
+      "throughput": {
+        "bytes": 59
+      }
+    },
+    {
+      "id": "reader/winnow/read_str/symbol",
+      "component": "reader",
+      "implementation": "winnow",
+      "workload": "read_str/symbol",
+      "mean_ns": 97.0411647083048,
+      "median_ns": 97.03461293483711,
+      "std_dev_ns": 0.225642372916025,
+      "throughput": {
+        "bytes": 15
+      }
+    }
+  ]
+}
