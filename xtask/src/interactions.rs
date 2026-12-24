@@ -121,7 +121,7 @@ pub fn choices(selection: &Selection) -> Vec<Slot> {
     changed.iter().copied().filter(|s| !implied(s)).collect()
 }
 
-fn kind(selection: &Selection, choices: &[Slot]) -> Option<Kind> {
+fn kind(choices: &[Slot]) -> Option<Kind> {
     if choices.len() < 2 {
         return None;
     }
@@ -131,7 +131,6 @@ fn kind(selection: &Selection, choices: &[Slot]) -> Option<Kind> {
             .iter()
             .all(|s| matches!(s, Slot::Part(part) if parts.contains(part)))
     };
-    debug_assert!(!stack::changed(selection).is_empty());
     Some(match choices.len() {
         2 if all_rows => Kind::RowPair,
         3 if all_rows => Kind::RowTriple,
@@ -267,7 +266,7 @@ pub fn combine<'a>(runs: &'a [Run], metric: &Metric) -> Vec<Combined<'a>> {
 fn stack_in<'a>(runs: &[RunValues<'a>], metric: &Metric, label: &'a str) -> Option<Combined<'a>> {
     let selection = stack::from_label(label).ok()?;
     let chosen = choices(&selection);
-    let kind = kind(&selection, &chosen);
+    let kind = kind(&chosen);
     let (mut plus, mut minus): (Vec<String>, Vec<String>) = effects(&selection).into_iter().unzip();
     plus.push(BASELINE.to_owned());
     // Whatever is on both sides needs no measurement.
