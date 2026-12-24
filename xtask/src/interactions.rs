@@ -168,9 +168,10 @@ fn reduced(selection: &Selection, choices: &[Slot], keep: &[usize]) -> String {
 }
 
 /// Whether costs add up for this metric at all. A minimum Rust version is a
-/// maximum and licences are a set. And whether they are steady enough to tell.
+/// maximum and licences are a set. The few dozen cache misses of a workload
+/// move with where the linker puts the code, too much to tell.
 pub fn is_additive(metric: &Metric) -> bool {
-    metric.ratio && metric.combines
+    metric.ratio && metric.key != "instr.l1_miss"
 }
 
 /// Bytes of stack per level add up; levels do not.
