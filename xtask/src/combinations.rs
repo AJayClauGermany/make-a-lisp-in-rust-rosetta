@@ -120,7 +120,9 @@ where it is not. [Stacks](stacks.md) explains how they are built and
 - The values of one stack, and all it is compared with, come from one run.
 - Not here: scaling and downloads, which belong to one implementation, adapter
   code, which is a plain sum, and minimum Rust versions and licences, which do
-  not add up.
+  not add up. Nor L1 cache misses: a workload has a few dozen, and they move
+  with where the linker puts the code. Stacks that run the same instructions
+  differ by several times.
 
 ";
 

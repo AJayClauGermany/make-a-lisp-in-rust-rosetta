@@ -30,7 +30,9 @@ where it is not. [Stacks](stacks.md) explains how they are built and
 - The values of one stack, and all it is compared with, come from one run.
 - Not here: scaling and downloads, which belong to one implementation, adapter
   code, which is a plain sum, and minimum Rust versions and licences, which do
-  not add up.
+  not add up. Nor L1 cache misses: a workload has a few dozen, and they move
+  with where the linker puts the code. Stacks that run the same instructions
+  differ by several times.
 
 ## What has been measured
 
@@ -41,7 +43,6 @@ for parts.
 |---|---:|---:|---:|---:|---|
 | Run time | 148 | 6 | 1 | 1 | [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json), [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) |
 | Instructions | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| L1 cache misses | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | Allocations | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
 | Bytes allocated | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
 | Peak heap | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |

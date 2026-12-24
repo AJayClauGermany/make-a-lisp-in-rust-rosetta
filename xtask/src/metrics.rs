@@ -78,6 +78,8 @@ pub struct Metric {
     /// Whether it does for parts as well. Their `std` choices share one
     /// package, so its build time belongs to none of them.
     pub part_ratio: bool,
+    /// Whether the number is steady enough to ask if combinations add up.
+    pub combines: bool,
     /// One sentence on what the number is.
     pub what: &'static str,
 }
@@ -94,6 +96,7 @@ const BASE: Metric = Metric {
     largest_size: false,
     ratio: true,
     part_ratio: true,
+    combines: true,
     what: "",
 };
 
@@ -128,6 +131,8 @@ pub const ALL: &[Metric] = &[
         title: "L1 cache misses",
         unit: "misses",
         smooth: 10.0,
+        // A few dozen misses that move with where the linker puts the code.
+        combines: false,
         what: "first-level instruction and data cache misses per iteration, simulated by callgrind",
         ..BASE
     },
