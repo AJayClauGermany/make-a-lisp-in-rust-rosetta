@@ -35,7 +35,7 @@ pub struct Run {
     pub toolchain: Toolchain,
     /// The workspace commit, if the run was made from a git checkout.
     pub commit: Option<String>,
-    /// Whether the checkout had uncommitted changes.
+    /// Whether the checkout had uncommitted changes outside `runs/` and `docs/`.
     pub dirty: bool,
     /// The benchmark command, for reproduction.
     pub command: Vec<String>,

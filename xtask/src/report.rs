@@ -12,8 +12,7 @@ use mal_traits::{Component, Implementation};
 
 use crate::chart;
 use crate::run::{Benchmark, Run, Throughput};
-use crate::stacks;
-use crate::{Result, workspace_root};
+use crate::{Result, parts, stacks, workspace_root};
 
 /// Where the generated page lives, relative to the workspace root.
 pub const RESULTS_PAGE: &str = "docs/src/results.md";
@@ -92,17 +91,19 @@ pub fn compare(args: &[String]) -> Result<()> {
 /// The component a stack benchmark is recorded under (`stack/<label>`).
 pub const STACK: &str = "stack";
 
-/// Whether `run` measured any component rows (as opposed to only stacks).
+/// Whether `run` measured any component rows (as opposed to parts or stacks).
 fn has_components(run: &Run) -> bool {
-    run.benchmarks.iter().any(|b| b.component != STACK)
+    run.benchmarks
+        .iter()
+        .any(|b| b.component != STACK && !parts::is_part(b))
 }
 
 /// Render the results page from `runs` (newest first) and the registry.
 ///
 /// The component tables come from the newest run that measured components
-/// and the stacks section from the newest run that measured stacks, so a
-/// run of only stacks (`cargo xtask bench --stacks ...`) does not hide the
-/// component numbers, and the other way round.
+/// and the parts and stacks sections from the newest runs that measured
+/// those, so a run of only stacks (`cargo xtask bench --stacks ...`) does not
+/// hide the component numbers, and the other way round.
 pub fn render(runs: &[Run], registry: &[&Implementation]) -> String {
     let mut out = String::new();
     let component_runs: Vec<&Run> = runs.iter().filter(|r| has_components(r)).collect();
@@ -128,6 +129,11 @@ pub fn render(runs: &[Run], registry: &[&Implementation]) -> String {
     for component in Component::ALL {
         render_component(&mut out, component, registry, latest, previous);
     }
+
+    let part_run = runs
+        .iter()
+        .find(|r| r.benchmarks.iter().any(parts::is_part));
+    parts::render(&mut out, part_run);
 
     let stack_run = runs
         .iter()
@@ -356,7 +362,7 @@ pub fn duration(ns: f64) -> String {
 
 // Input sizes are far below 2^52 bytes, so the u64 -> f64 cast is exact.
 #[allow(clippy::cast_precision_loss)]
-fn throughput(b: &Benchmark) -> String {
+pub fn throughput(b: &Benchmark) -> String {
     if b.mean_ns <= 0.0 {
         return "-".to_owned();
     }

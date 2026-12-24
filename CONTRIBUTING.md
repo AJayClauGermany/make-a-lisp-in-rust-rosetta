@@ -52,7 +52,8 @@ contribution is a new row: another crate doing one of the component jobs.
 
    So a stack can build it, a reader, printer or environment must also be
    `Default` and a printer `Clone`; an evaluator must be `Default` and
-   `Clone`, and a core namespace is built from a printer (see step 5). Readers, printers and environments call the shared checks
+   `Clone`, and a core namespace is built from a printer, a reader and a
+   `mal_parts::Host` (see step 5). Readers, printers and environments call the shared checks
    from a test: `mal_testkit::check_reader(NomReader::default)`.
 
 5. **Register it** by adding it as a dependency of `crates/mal` and its
@@ -86,6 +87,19 @@ contribution is a new row: another crate doing one of the component jobs.
 Keep implementations idiomatic for the crate being compared rather than
 optimal for the benchmark. The comparison is about what it is like to use the
 crate for this job; a row nobody would write in practice is not informative.
+
+## Adding a part
+
+If a crate does only one job *inside* a component (a hasher, an integer
+formatter, a clock), it does not need a whole row. Implement the matching
+trait of `mal_traits::parts` in `comparisons/<part>/<crate>/`, describe it with
+`part_row!`, run its check from `mal-testkit`, and add it to its list in
+`crates/mal/src/parts.rs`. That also adds it to `cargo xtask bench --parts`.
+`cargo test -p mal --test stacks` then runs it
+together with every row and every other part, and
+`MAL_CONFORMANCE_STACKS='hasher=xxhash-rust' cargo test -p mal --test
+conformance` runs the mal suite on it. See
+[Parts](https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/parts.html).
 
 ## What gets measured
 

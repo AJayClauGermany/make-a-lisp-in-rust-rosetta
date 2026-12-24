@@ -52,7 +52,7 @@ impl Reader for CombineReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let mut top = trivia().with(choice((
             eof().map(|()| ReadOutcome::Empty),
             form().map(ReadOutcome::Form),
@@ -108,6 +108,12 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        self.eof
+    }
+}
 
 /// Characters that end a symbol, number or keyword.
 fn is_delimiter(c: char) -> bool {

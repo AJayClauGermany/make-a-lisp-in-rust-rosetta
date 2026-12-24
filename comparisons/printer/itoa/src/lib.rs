@@ -9,6 +9,10 @@
 use mal_traits::{Component, CrateRef, Implementation, Printer, Step};
 use mal_types::Value;
 
+mod part;
+
+pub use part::ItoaFormat;
+
 /// Table entry for [`ItoaPrinter`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "itoa",

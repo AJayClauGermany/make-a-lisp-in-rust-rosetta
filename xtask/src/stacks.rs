@@ -36,7 +36,7 @@ struct Row<'a> {
 }
 
 /// `ln(stack / std)` per workload, for the workloads both measured.
-fn log_ratios(stack: &[&Benchmark], std: &[&Benchmark]) -> BTreeMap<String, f64> {
+pub fn log_ratios(stack: &[&Benchmark], std: &[&Benchmark]) -> BTreeMap<String, f64> {
     stack
         .iter()
         .filter_map(|b| {
@@ -47,8 +47,9 @@ fn log_ratios(stack: &[&Benchmark], std: &[&Benchmark]) -> BTreeMap<String, f64>
         .collect()
 }
 
+/// `e` to the mean of `logs`, or `None` if there are none.
 #[allow(clippy::cast_precision_loss)] // A handful of workloads.
-fn geo_mean(logs: impl IntoIterator<Item = f64>) -> Option<f64> {
+pub fn geo_mean(logs: impl IntoIterator<Item = f64>) -> Option<f64> {
     let logs: Vec<f64> = logs.into_iter().collect();
     (!logs.is_empty()).then(|| (logs.iter().sum::<f64>() / logs.len() as f64).exp())
 }
@@ -130,7 +131,7 @@ fn measure<'a>(by_label: &BTreeMap<&'a str, Vec<&Benchmark>>) -> Vec<Row<'a>> {
         let parts: Vec<String> = match stack::from_label(label) {
             Ok(selection) => stack::changed(&selection)
                 .into_iter()
-                .map(|c| format!("{}={}", c.slug(), selection.get(c)))
+                .map(|slot| format!("{slot}={}", selection.get(slot)))
                 .collect(),
             Err(_) => vec![(*label).to_owned()],
         };

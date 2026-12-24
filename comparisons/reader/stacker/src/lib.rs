@@ -40,7 +40,7 @@ impl Reader for StackerReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let mut parser = Parser { input, pos: 0 };
         parser.skip_trivia();
         if parser.peek().is_none() {
@@ -80,6 +80,12 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof { .. })
+    }
+}
 
 impl From<MalError> for ReadError {
     fn from(e: MalError) -> Self {

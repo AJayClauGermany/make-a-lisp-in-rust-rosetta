@@ -4,13 +4,14 @@
 //! Rows are registered by listing their type in [`crate::stack`] (or, for
 //! line editors, in `LINE_EDITORS`); the table entry comes from the type's
 //! [`Row`] implementation. The Markdown tables in the docs are
-//! generated from the same data by the benchmark harness.
+//! generated from the same data by the benchmark harness. The parts inside
+//! the components are registered the same way in [`crate::parts`].
 
 use std::fmt::Write;
 
-use mal_traits::{Component, Implementation, Row};
+use mal_traits::{Component, CrateRef, Implementation, Part, PartImplementation, Row};
 
-use crate::{baseline, stack};
+use crate::{baseline, parts, stack};
 
 /// The line-editor rows. The rows of every other component are listed in
 /// [`crate::stack`], since those are what an interpreter is built from.
@@ -40,7 +41,27 @@ pub fn all() -> Vec<&'static Implementation> {
         .collect()
 }
 
-/// Render the implementation list grouped by component.
+/// All known part implementations, grouped by part with the `std` default
+/// first.
+pub fn parts() -> Vec<&'static PartImplementation> {
+    Part::ALL
+        .into_iter()
+        .flat_map(parts::implementations)
+        .collect()
+}
+
+fn crate_list(crates: &[CrateRef]) -> String {
+    if crates.is_empty() {
+        return String::from("(no crate)");
+    }
+    crates
+        .iter()
+        .map(|c| format!("{}@{}", c.name, c.version))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// Render the implementation list grouped by component, then the parts.
 pub fn render_table() -> String {
     let implementations = all();
     let mut out = String::new();
@@ -58,16 +79,30 @@ pub fn render_table() -> String {
             let crates = if imp.is_baseline() {
                 String::from("(baseline)")
             } else {
-                imp.crates
-                    .iter()
-                    .map(|c| format!("{}@{}", c.name, c.version))
-                    .collect::<Vec<_>>()
-                    .join(", ")
+                crate_list(imp.crates)
             };
             let _ = writeln!(
                 out,
                 "  {:<12} {:<18} {:<28} {}",
                 imp.name, imp.highest_step, crates, imp.notes
+            );
+        }
+    }
+    let _ = writeln!(out, "\nParts, each swappable inside its component:");
+    for part in Part::ALL {
+        let component = part.component();
+        let takers = match stack::row_taking(part) {
+            Some(row) => format!("{component} `{row}`"),
+            None => format!("any {component}"),
+        };
+        let _ = writeln!(out, "{part} ({}; {takers})", part.description());
+        for imp in parts::implementations(part) {
+            let _ = writeln!(
+                out,
+                "  {:<22} {:<30} {}",
+                imp.name,
+                crate_list(imp.crates),
+                imp.notes
             );
         }
     }
@@ -98,17 +133,21 @@ mod tests {
     #[test]
     fn crate_versions_match_the_lockfile() {
         let lock = include_str!("../../../Cargo.lock");
-        for imp in all() {
-            for krate in imp.crates {
+        let rows = all()
+            .into_iter()
+            .map(|i| (i.component.slug(), i.name, i.crates));
+        let parts = parts()
+            .into_iter()
+            .map(|i| (i.part.slug(), i.name, i.crates));
+        for (slot, name, crates) in rows.chain(parts) {
+            for krate in crates {
                 let entry = format!(
                     "name = \"{}\"\nversion = \"{}\"\n",
                     krate.name, krate.version
                 );
                 assert!(
                     lock.contains(&entry),
-                    "{}/{}: {} {} is not in Cargo.lock",
-                    imp.component,
-                    imp.name,
+                    "{slot}/{name}: {} {} is not in Cargo.lock",
                     krate.name,
                     krate.version
                 );
@@ -122,6 +161,14 @@ mod tests {
         for imp in all() {
             assert!(table.contains(imp.name), "{} missing from table", imp.name);
             assert!(table.contains(imp.component.slug()));
+        }
+        for imp in parts() {
+            assert!(
+                table.contains(&format!("\n  {:<22} ", imp.name)),
+                "{} missing",
+                imp.name
+            );
+            assert!(table.contains(&format!("\n{} (", imp.part)));
         }
     }
 }

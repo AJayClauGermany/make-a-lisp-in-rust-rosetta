@@ -13,6 +13,13 @@ pub struct CrateRef {
     pub url: &'static str,
 }
 
+impl CrateRef {
+    /// A reference to version `version` of the crate `name`.
+    pub const fn new(name: &'static str, version: &'static str, url: &'static str) -> Self {
+        Self { name, version, url }
+    }
+}
+
 /// Describes one entry in a comparison table.
 ///
 /// Every crate under `comparisons/` exports exactly one `Implementation`

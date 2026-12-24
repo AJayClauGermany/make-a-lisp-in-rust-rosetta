@@ -13,6 +13,10 @@ use std::rc::Rc;
 use fnv::FnvHashMap;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 
+mod part;
+
+pub use part::FnvHasher;
+
 /// Table entry for [`FnvEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "fnv",

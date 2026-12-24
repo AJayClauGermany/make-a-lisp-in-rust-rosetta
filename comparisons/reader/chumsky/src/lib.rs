@@ -12,6 +12,7 @@
 
 use std::fmt;
 
+use chumsky::error::RichReason;
 use chumsky::prelude::*;
 use mal_traits::{Component, CrateRef, Implementation, ReadOutcome, Reader, Step};
 use mal_types::Value;
@@ -41,7 +42,7 @@ impl Reader for ChumskyReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         // The parser's type is tied to the input lifetime, so it cannot be
         // stored in `self` and is built again for every call.
         parser()
@@ -81,6 +82,20 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        // `Rich::found` is also `None` for errors raised in `try_map`, such as
+        // an integer that does not fit, so ask for the reason.
+        self.errors
+            .iter()
+            .any(|e| matches!(e.reason(), RichReason::ExpectedFound { found: None, .. }))
+    }
+
+    fn offset(&self) -> Option<usize> {
+        self.errors.first().map(|e| e.span().start)
+    }
+}
 
 type Extra<'src> = extra::Err<Rich<'src, char>>;
 

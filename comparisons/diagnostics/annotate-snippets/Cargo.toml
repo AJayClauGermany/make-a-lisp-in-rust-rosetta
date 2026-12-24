@@ -1,0 +1,20 @@
+[package]
+name = "diagnostics-annotate-snippets"
+description = "mal syntax errors with annotate-snippets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mal-traits = { path = "../../../crates/mal-traits" }
+# 0.12.17 needs Rust 1.88.
+annotate-snippets = "0.12"
+
+[dev-dependencies]
+mal-parts = { path = "../../../crates/mal-parts" }
+mal-testkit = { path = "../../../crates/mal-testkit" }
+
+[lints]
+workspace = true

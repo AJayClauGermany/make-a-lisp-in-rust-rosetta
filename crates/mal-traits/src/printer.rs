@@ -1,6 +1,7 @@
 //! The printer: values in, text out.
 
 use std::fmt::Write;
+use std::rc::Rc;
 
 /// Renders values as mal source text.
 ///
@@ -27,6 +28,9 @@ pub trait Printer {
     /// `str`, `prn` and `println` require.
     fn pr_seq<'a, I>(&self, values: I, print_readably: bool, separator: &str) -> String
     where
+        // Generic methods cannot be called through a trait object; without
+        // this no `dyn Printer` could exist.
+        Self: Sized,
         Self::Value: 'a,
         I: IntoIterator<Item = &'a Self::Value>,
     {
@@ -39,5 +43,17 @@ pub trait Printer {
             self.pr_str_into(value, print_readably, &mut out);
         }
         out
+    }
+}
+
+impl<T: Printer + ?Sized> Printer for Rc<T> {
+    type Value = T::Value;
+
+    fn pr_str_into(&self, value: &T::Value, print_readably: bool, out: &mut String) {
+        (**self).pr_str_into(value, print_readably, out);
+    }
+
+    fn pr_str(&self, value: &T::Value, print_readably: bool) -> String {
+        (**self).pr_str(value, print_readably)
     }
 }

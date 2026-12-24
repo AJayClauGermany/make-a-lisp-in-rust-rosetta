@@ -1,17 +1,18 @@
 //! The `std` core namespace row: every built-in of the mal guide, written
-//! against `i64`, `String`, `Vec` and `std::fs`/`std::io`/`std::time`.
+//! against `i64`, `String` and `Vec`.
 //!
-//! Most built-ins are plain functions in a static table. The few that need
-//! another component are closures: `pr-str`, `str`, `prn` and `println`
-//! capture the printer row, and `read-string` constructs the reader row, so
-//! swapping either component in the REPL also swaps it here.
+//! Most built-ins are plain functions in a static table. The ones that need
+//! something else are closures over it: `pr-str`, `str`, `prn` and `println`
+//! capture the printer row and `read-string` shares the reader row, so
+//! swapping either in the REPL also swaps it here. Whatever touches the world
+//! outside (time, files, the terminal, what a character is) goes through the
+//! parts in [`Host`].
 
-use std::fs;
-use std::io::{self, BufRead, Write};
 use std::marker::PhantomData;
 use std::rc::Rc;
-use std::time::{SystemTime, UNIX_EPOCH};
 
+use mal_parts::Host;
+use mal_traits::parts::Console;
 use mal_traits::{
     Component, CoreNamespace, Env, Implementation, Printer, ReadOutcome, Reader, Step,
 };
@@ -23,7 +24,7 @@ pub const IMPLEMENTATION: Implementation = Implementation {
     component: Component::Core,
     crates: &[],
     highest_step: Step::Mal,
-    notes: "checked i64 arithmetic; Vec-backed sequences; static fn table plus printer/reader closures",
+    notes: "checked i64 arithmetic; Vec-backed sequences; static fn table plus closures over the printer, reader and host parts",
 };
 
 impl<E, R, P> mal_traits::Row for StdCore<E, R, P> {
@@ -34,23 +35,29 @@ impl<E, R, P> mal_traits::Row for StdCore<E, R, P> {
 /// reader `read-string` uses and the printer the printing functions use.
 pub struct StdCore<E, R, P> {
     printer: P,
+    reader: Rc<R>,
+    host: Host,
     // `fn() -> _` keeps the marker `Send`/`Sync`-neutral and covariant.
-    marker: PhantomData<fn() -> (E, R)>,
+    env: PhantomData<fn() -> E>,
 }
 
 impl<E, R, P> StdCore<E, R, P> {
-    /// A namespace whose printing functions use `printer`.
-    pub fn new(printer: P) -> Self {
+    /// A namespace whose printing functions use `printer`, whose
+    /// `read-string` uses `reader`, and which reaches the outside through
+    /// `host`.
+    pub fn new(printer: P, reader: Rc<R>, host: Host) -> Self {
         Self {
             printer,
-            marker: PhantomData,
+            reader,
+            host,
+            env: PhantomData,
         }
     }
 }
 
-impl<E, R, P: Default> Default for StdCore<E, R, P> {
+impl<E, R: Default, P: Default> Default for StdCore<E, R, P> {
     fn default() -> Self {
-        Self::new(P::default())
+        Self::new(P::default(), Rc::default(), Host::default())
     }
 }
 
@@ -166,17 +173,6 @@ const PURE: &[(&str, NativeFn)] = &[
         [Value::Nil] => Ok(Value::Bool(true)),
         [seq] => Ok(Value::Bool(as_seq("empty?", seq)?.is_empty())),
     }),
-    ("count", |a| {
-        let len = match arity(a)? {
-            [Value::Nil] => 0,
-            [Value::Map(map, _)] => map.len(),
-            [Value::Str(s)] => s.chars().count(),
-            [seq] => as_seq("count", seq)?.len(),
-        };
-        i64::try_from(len)
-            .map(Value::Int)
-            .map_err(|_| MalError::msg("count: too large"))
-    }),
     ("apply", apply),
     ("map", |a| {
         let [f, seq] = arity(a)?;
@@ -187,7 +183,6 @@ const PURE: &[(&str, NativeFn)] = &[
         Ok(Value::list(items))
     }),
     ("conj", conj),
-    ("seq", seq),
     ("meta", |a| {
         let [v] = arity(a)?;
         Ok(v.meta())
@@ -212,25 +207,6 @@ const PURE: &[(&str, NativeFn)] = &[
         [other, _] => Err(type_error("reset!", "an atom", other)),
     }),
     ("swap!", swap),
-    ("slurp", |a| match arity(a)? {
-        [Value::Str(path)] => fs::read_to_string(&**path)
-            .map(|s| Value::string(&s))
-            .map_err(|e| MalError::msg(format!("slurp: {path}: {e}"))),
-        [other] => Err(type_error("slurp", "a file name", other)),
-    }),
-    ("readline", |a| match arity(a)? {
-        [Value::Str(prompt)] => readline(prompt),
-        [other] => Err(type_error("readline", "a prompt string", other)),
-    }),
-    ("time-ms", |_| {
-        let ms = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(|e| MalError::msg(e.to_string()))?
-            .as_millis();
-        i64::try_from(ms)
-            .map(Value::Int)
-            .map_err(|_| MalError::msg("time-ms: clock out of range"))
-    }),
 ];
 
 /// Built-ins that need the printer row.
@@ -238,10 +214,51 @@ const PRINTING: &[&str] = &["pr-str", "str", "prn", "println"];
 /// Built-ins that need the reader row.
 const READING: &[&str] = &["read-string"];
 
+/// A built-in that needs the host.
+type HostFn = fn(&Host, &[Value]) -> Result<Value>;
+
+/// Built-ins that need one of the host parts.
+const HOSTED: &[(&str, HostFn)] = &[
+    ("count", |host, a| {
+        let len = match arity(a)? {
+            [Value::Nil] => 0,
+            [Value::Map(map, _)] => map.len(),
+            [Value::Str(s)] => host.segmenter.count(s),
+            [seq] => as_seq("count", seq)?.len(),
+        };
+        i64::try_from(len)
+            .map(Value::Int)
+            .map_err(|_| MalError::msg("count: too large"))
+    }),
+    ("seq", seq),
+    ("slurp", |host, a| match arity(a)? {
+        [Value::Str(path)] => host
+            .files
+            .read_to_string(path)
+            .map(|s| Value::string(&s))
+            .map_err(|e| MalError::msg(format!("slurp: {path}: {e}"))),
+        [other] => Err(type_error("slurp", "a file name", other)),
+    }),
+    ("readline", |host, a| match arity(a)? {
+        [Value::Str(prompt)] => host
+            .console
+            .read_line(prompt)
+            .map(|line| line.map_or(Value::Nil, |line| Value::string(&line)))
+            .map_err(|e| MalError::msg(format!("readline: {e}"))),
+        [other] => Err(type_error("readline", "a prompt string", other)),
+    }),
+    ("time-ms", |host, _| {
+        host.clock
+            .now_ms()
+            .map(Value::Int)
+            .map_err(|e| MalError::msg(format!("time-ms: {e}")))
+    }),
+];
+
 impl<E, R, P> CoreNamespace for StdCore<E, R, P>
 where
     E: Env<Value = Value>,
-    R: Reader<Value = Value> + Default + 'static,
+    R: Reader<Value = Value> + 'static,
     P: Printer<Value = Value> + Clone + 'static,
 {
     type Env = E;
@@ -250,21 +267,30 @@ where
         for &(name, func) in PURE {
             env.set(name, Value::builtin(name, func));
         }
+        for &(name, func) in HOSTED {
+            let host = self.host.clone();
+            env.set(name, Value::builtin(name, move |args| func(&host, args)));
+        }
         let printer = &self.printer;
+        let console = || Some(Rc::clone(&self.host.console));
         env.set(
             "pr-str",
-            print_fn("pr-str", printer.clone(), true, " ", false),
+            print_fn("pr-str", printer.clone(), true, " ", None),
         );
-        env.set("str", print_fn("str", printer.clone(), false, "", false));
-        env.set("prn", print_fn("prn", printer.clone(), true, " ", true));
+        env.set("str", print_fn("str", printer.clone(), false, "", None));
+        env.set(
+            "prn",
+            print_fn("prn", printer.clone(), true, " ", console()),
+        );
         env.set(
             "println",
-            print_fn("println", printer.clone(), false, " ", true),
+            print_fn("println", printer.clone(), false, " ", console()),
         );
+        let reader = Rc::clone(&self.reader);
         env.set(
             "read-string",
-            Value::builtin("read-string", |a| match arity(a)? {
-                [Value::Str(source)] => match R::default().read_str(source) {
+            Value::builtin("read-string", move |a| match arity(a)? {
+                [Value::Str(source)] => match reader.read_str(source) {
                     Ok(ReadOutcome::Form(v)) => Ok(v),
                     Ok(ReadOutcome::Empty) => Ok(Value::Nil),
                     Err(e) => Err(MalError::msg(e.to_string())),
@@ -277,30 +303,33 @@ where
     fn symbols(&self) -> Vec<&'static str> {
         PURE.iter()
             .map(|&(name, _)| name)
+            .chain(HOSTED.iter().map(|&(name, _)| name))
             .chain(PRINTING.iter().copied())
             .chain(READING.iter().copied())
             .collect()
     }
 }
 
-/// `pr-str`, `str`, `prn` and `println` differ only in these settings.
+/// `pr-str`, `str`, `prn` and `println` differ only in these settings. With
+/// a `console` the text is printed, without one it is returned.
 fn print_fn<P>(
     name: &'static str,
     printer: P,
     readably: bool,
     sep: &'static str,
-    to_stdout: bool,
+    console: Option<Rc<dyn Console>>,
 ) -> Value
 where
     P: Printer<Value = Value> + 'static,
 {
     Value::builtin(name, move |args| {
         let text = printer.pr_seq(args, readably, sep);
-        if to_stdout {
-            println!("{text}");
-            Ok(Value::Nil)
-        } else {
-            Ok(Value::string(&text))
+        match &console {
+            Some(console) => console
+                .print_line(&text)
+                .map(|()| Value::Nil)
+                .map_err(|e| MalError::msg(format!("{name}: {e}"))),
+            None => Ok(Value::string(&text)),
         }
     })
 }
@@ -475,14 +504,16 @@ fn conj(args: &[Value]) -> Result<Value> {
 }
 
 /// Lists, vectors and strings as a list, or `nil` when empty.
-fn seq(args: &[Value]) -> Result<Value> {
+fn seq(host: &Host, args: &[Value]) -> Result<Value> {
     Ok(match arity(args)? {
         [Value::List(items, _) | Value::Vector(items, _)] if items.is_empty() => Value::Nil,
         [Value::List(items, _) | Value::Vector(items, _)] => Value::List(Rc::clone(items), None),
         [Value::Str(s)] if s.is_empty() => Value::Nil,
         [Value::Str(s)] => Value::list(
-            s.chars()
-                .map(|c| Value::string(c.encode_utf8(&mut [0; 4])))
+            host.segmenter
+                .segments(s)
+                .into_iter()
+                .map(Value::string)
                 .collect(),
         ),
         [Value::Nil] => Value::Nil,
@@ -504,21 +535,10 @@ fn swap(args: &[Value]) -> Result<Value> {
     Ok(new)
 }
 
-fn readline(prompt: &str) -> Result<Value> {
-    let io_error = |e: io::Error| MalError::msg(format!("readline: {e}"));
-    let mut stdout = io::stdout().lock();
-    stdout.write_all(prompt.as_bytes()).map_err(io_error)?;
-    stdout.flush().map_err(io_error)?;
-    let mut line = String::new();
-    if io::stdin().lock().read_line(&mut line).map_err(io_error)? == 0 {
-        return Ok(Value::Nil);
-    }
-    Ok(Value::string(line.trim_end_matches(['\n', '\r'])))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mal_parts::{MemoryConsole, MemoryFiles};
     use std::cell::RefCell;
     use std::collections::HashMap;
 
@@ -544,13 +564,24 @@ mod tests {
     #[derive(Default)]
     struct IntReader;
 
+    #[derive(Debug)]
+    struct NotAnInt(std::num::ParseIntError);
+    impl std::fmt::Display for NotAnInt {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+    impl std::error::Error for NotAnInt {}
+    impl mal_traits::ReaderError for NotAnInt {
+        fn is_incomplete(&self) -> bool {
+            false
+        }
+    }
+
     impl Reader for IntReader {
         type Value = Value;
-        type Error = std::num::ParseIntError;
-        fn read_str(
-            &mut self,
-            input: &str,
-        ) -> std::result::Result<ReadOutcome<Value>, Self::Error> {
+        type Error = NotAnInt;
+        fn read_str(&self, input: &str) -> std::result::Result<ReadOutcome<Value>, Self::Error> {
             if input.trim().is_empty() {
                 return Ok(ReadOutcome::Empty);
             }
@@ -558,6 +589,7 @@ mod tests {
                 .trim()
                 .parse()
                 .map(|i| ReadOutcome::Form(Value::Int(i)))
+                .map_err(NotAnInt)
         }
     }
 
@@ -676,5 +708,49 @@ mod tests {
         );
         let thrown = call(&env, "throw", &[1.into()]).unwrap_err();
         assert_eq!(thrown.into_value(), 1.into());
+    }
+
+    #[test]
+    fn the_outside_is_reached_through_the_host() {
+        struct NoonOnly;
+        impl mal_traits::parts::Clock for NoonOnly {
+            fn now_ms(&self) -> std::result::Result<i64, String> {
+                Ok(43_200_000)
+            }
+        }
+        struct Pairs;
+        impl mal_traits::parts::Segmenter for Pairs {
+            fn segments<'a>(&self, s: &'a str) -> Vec<&'a str> {
+                vec![&s[..2], &s[2..]]
+            }
+        }
+        let console = MemoryConsole::with_input(["typed".to_owned()]);
+        let mut files = MemoryFiles::default();
+        files.0.insert("f".into(), "contents".into());
+        let host = Host {
+            clock: Rc::new(NoonOnly),
+            files: Rc::new(files),
+            segmenter: Rc::new(Pairs),
+            console: Rc::new(console.clone()),
+        };
+        let env = TestEnv::default();
+        StdCore::new(TinyPrinter, Rc::new(IntReader), host).install(&env);
+
+        assert_eq!(call(&env, "time-ms", &[]).unwrap(), 43_200_000.into());
+        let s = Value::string;
+        assert_eq!(call(&env, "slurp", &[s("f")]).unwrap(), s("contents"));
+        assert!(call(&env, "slurp", &[s("Cargo.toml")]).is_err());
+        assert_eq!(call(&env, "count", &[s("abcd")]).unwrap(), 2.into());
+        assert_eq!(
+            call(&env, "seq", &[s("abcd")]).unwrap(),
+            Value::list(vec![s("ab"), s("cd")])
+        );
+        assert_eq!(call(&env, "readline", &[s("? ")]).unwrap(), s("typed"));
+        assert_eq!(call(&env, "readline", &[s("? ")]).unwrap(), Value::Nil);
+        assert_eq!(
+            call(&env, "println", &[s("out"), 1.into()]).unwrap(),
+            Value::Nil
+        );
+        assert_eq!(console.take_output(), "? ? out 1\n");
     }
 }

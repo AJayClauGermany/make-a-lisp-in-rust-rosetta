@@ -12,6 +12,10 @@ use std::rc::Rc;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 use rustc_hash::FxHashMap;
 
+mod part;
+
+pub use part::FxHasher;
+
 /// Table entry for [`FxEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "rustc-hash",

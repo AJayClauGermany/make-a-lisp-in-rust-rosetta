@@ -26,6 +26,11 @@ representation, which every reader and printer row is written against
 can build any representation; see
 [Trait notes](../trait-notes.md#shared-value-type).
 
+Two things about the `std` row are [parts](../parts.md): what happens when
+evaluation recurses (`--stack-guard`: nothing, a depth limit a program can
+catch, or a growing stack) and who watches it (`--observer debug-eval` is the
+guide's `DEBUG-EVAL`).
+
 ## Candidates
 
 | crate | value representation | memory management | step reached | version |

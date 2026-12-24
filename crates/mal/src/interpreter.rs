@@ -9,8 +9,13 @@
 //! thrown values with the printer row for the REPL's `Error: ...` line.
 
 use std::fmt;
+use std::rc::Rc;
 
-use mal_traits::{CoreNamespace, Env, Evaluator, Interpreter, Printer, ReadOutcome, Reader};
+use mal_parts::MessageDiagnostics;
+use mal_traits::parts::Diagnostics;
+use mal_traits::{
+    CoreNamespace, Env, Evaluator, Interpreter, Printer, ReadOutcome, Reader, ReaderError,
+};
 use mal_types::{MalError, Value};
 
 /// Definitions every step from 6 on expects, written in mal as the guide
@@ -37,10 +42,11 @@ impl std::error::Error for ReplError {}
 
 /// A complete interpreter over the shared [`Value`] type.
 pub struct Mal<R, P, Ev: Evaluator> {
-    reader: R,
+    reader: Rc<R>,
     printer: P,
     evaluator: Ev,
     env: Ev::Env,
+    diagnostics: Rc<dyn Diagnostics>,
 }
 
 impl<R, P, Ev> Mal<R, P, Ev>
@@ -51,14 +57,15 @@ where
     Ev::Env: 'static,
 {
     /// Build an interpreter: install `core` into `env`, add the REPL
-    /// built-ins and `argv` as `*ARGV*`, and evaluate the prelude.
+    /// built-ins and `argv` as `*ARGV*`, and evaluate the prelude. The reader
+    /// is shared so that `core` can be built over the same one.
     ///
     /// # Panics
     ///
     /// If the prelude fails to evaluate, which means one of the rows is
     /// broken badly enough that nothing else would work either.
     pub fn new<C>(
-        reader: R,
+        reader: Rc<R>,
         printer: P,
         evaluator: Ev,
         env: Ev::Env,
@@ -66,14 +73,14 @@ where
         argv: &[String],
     ) -> Self
     where
-        C: CoreNamespace<Env = Ev::Env>,
+        C: CoreNamespace<Env = Ev::Env> + ?Sized,
     {
         core.install(&env);
         let (eval_with, root) = (evaluator.clone(), env.clone());
         env.set(
             "eval",
             Value::builtin("eval", move |args| match args {
-                [ast] => eval_with.clone().eval(ast.clone(), &root),
+                [ast] => eval_with.eval(ast.clone(), &root),
                 _ => Err(MalError::msg("eval: expected 1 argument")),
             }),
         );
@@ -87,6 +94,7 @@ where
             printer,
             evaluator,
             env,
+            diagnostics: Rc::new(MessageDiagnostics),
         };
         for line in PRELUDE {
             if let Err(e) = mal.rep(line) {
@@ -94,6 +102,15 @@ where
             }
         }
         mal
+    }
+
+    /// Show syntax errors in what is typed at the REPL with `diagnostics`
+    /// instead of as the reader's message alone. Errors from `read-string` are
+    /// mal values and keep the plain message.
+    #[must_use]
+    pub fn with_diagnostics(mut self, diagnostics: Rc<dyn Diagnostics>) -> Self {
+        self.diagnostics = diagnostics;
+        self
     }
 
     /// The top-level environment.
@@ -128,11 +145,19 @@ where
         let ast = match self.reader.read_str(line) {
             Ok(ReadOutcome::Form(ast)) => ast,
             Ok(ReadOutcome::Empty) => return Ok(None),
-            Err(e) => return Err(ReplError(e.to_string())),
+            Err(e) => return Err(ReplError(self.diagnostics.render(line, &e))),
         };
         let value = self.eval(ast)?;
         Ok(Some(self.printer.pr_str(&value, true)))
     }
+
+    fn is_incomplete(&self, line: &str) -> bool {
+        is_incomplete(&*self.reader, line)
+    }
+}
+
+fn is_incomplete(reader: &impl Reader, line: &str) -> bool {
+    matches!(reader.read_str(line), Err(e) if e.is_incomplete())
 }
 
 /// `step1_read_print`: read and print with no evaluation, so the reader and
@@ -140,12 +165,24 @@ where
 pub struct ReadPrint<R, P> {
     reader: R,
     printer: P,
+    diagnostics: Rc<dyn Diagnostics>,
 }
 
 impl<R, P> ReadPrint<R, P> {
     /// Read with `reader`, print with `printer`.
     pub fn new(reader: R, printer: P) -> Self {
-        Self { reader, printer }
+        Self {
+            reader,
+            printer,
+            diagnostics: Rc::new(MessageDiagnostics),
+        }
+    }
+
+    /// Show syntax errors with `diagnostics`.
+    #[must_use]
+    pub fn with_diagnostics(mut self, diagnostics: Rc<dyn Diagnostics>) -> Self {
+        self.diagnostics = diagnostics;
+        self
     }
 }
 
@@ -160,8 +197,12 @@ where
         match self.reader.read_str(line) {
             Ok(ReadOutcome::Form(ast)) => Ok(Some(self.printer.pr_str(&ast, true))),
             Ok(ReadOutcome::Empty) => Ok(None),
-            Err(e) => Err(ReplError(e.to_string())),
+            Err(e) => Err(ReplError(self.diagnostics.render(line, &e))),
         }
+    }
+
+    fn is_incomplete(&self, line: &str) -> bool {
+        is_incomplete(&self.reader, line)
     }
 }
 
@@ -209,5 +250,15 @@ mod tests {
         assert_eq!(results[0], Err(ReplError(r#"{:msg "oops"}"#.into())));
         assert_eq!(results[1], Err(ReplError("'undefined' not found".into())));
         assert!(results[2].as_ref().unwrap_err().0.contains("EOF"));
+    }
+
+    #[test]
+    fn unfinished_input_is_told_from_wrong_input() {
+        let mal = build(&Selection::default(), &[]).unwrap();
+        assert!(mal.is_incomplete("(+ 1"));
+        assert!(mal.is_incomplete("\"abc"));
+        assert!(!mal.is_incomplete("(+ 1 2)"));
+        assert!(!mal.is_incomplete(")"));
+        assert!(!mal.is_incomplete(""));
     }
 }

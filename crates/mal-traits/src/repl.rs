@@ -41,6 +41,13 @@ pub trait Interpreter {
     /// Returns `Ok(None)` when there is nothing to print, which is how an
     /// empty or comment-only line is handled.
     fn rep(&mut self, line: &str) -> Result<Option<String>, Self::Error>;
+
+    /// Whether `input` is the beginning of a form that more lines could
+    /// complete; see [`run_repl_multiline`].
+    fn is_incomplete(&self, input: &str) -> bool {
+        let _ = input;
+        false
+    }
 }
 
 /// Why [`run_repl`] returned.
@@ -97,15 +104,73 @@ where
     W: std::io::Write,
 {
     loop {
-        let Some(line) = editor.read_line("user> ").map_err(ReplError::Input)? else {
+        let Some(line) = editor.read_line(PROMPT).map_err(ReplError::Input)? else {
             return Ok(ReplOutcome::EndOfInput);
         };
         editor.add_history(&line);
-        match interpreter.rep(&line) {
-            Ok(Some(text)) => writeln!(out, "{text}").map_err(ReplError::Output)?,
-            Ok(None) => {}
-            Err(e) => writeln!(out, "Error: {e}").map_err(ReplError::Output)?,
+        rep_line(interpreter, &line, out).map_err(ReplError::Output)?;
+    }
+}
+
+/// [`run_repl`], except that a form may span lines: while what has been typed
+/// [is incomplete](Interpreter::is_incomplete), ask for another line instead
+/// of reporting the error.
+///
+/// An empty line, or the end of input, evaluates what there is, so an
+/// unwanted opening quote does not swallow the rest of the session. The mal
+/// test suite expects the error immediately, so this is a separate loop
+/// rather than what [`run_repl`] does.
+pub fn run_repl_multiline<L, I, W>(
+    editor: &mut L,
+    interpreter: &mut I,
+    out: &mut W,
+) -> Result<ReplOutcome, ReplError<L::Error>>
+where
+    L: LineEditor,
+    I: Interpreter + ?Sized,
+    W: std::io::Write,
+{
+    loop {
+        let Some(mut input) = editor.read_line(PROMPT).map_err(ReplError::Input)? else {
+            return Ok(ReplOutcome::EndOfInput);
+        };
+        editor.add_history(&input);
+        let mut ended = false;
+        while interpreter.is_incomplete(&input) {
+            match editor.read_line(CONTINUATION).map_err(ReplError::Input)? {
+                Some(line) if line.trim().is_empty() => break,
+                Some(line) => {
+                    editor.add_history(&line);
+                    input.push('\n');
+                    input.push_str(&line);
+                }
+                None => {
+                    ended = true;
+                    break;
+                }
+            }
         }
+        rep_line(interpreter, &input, out).map_err(ReplError::Output)?;
+        if ended {
+            return Ok(ReplOutcome::EndOfInput);
+        }
+    }
+}
+
+/// The prompt the mal test runner looks for.
+const PROMPT: &str = "user> ";
+/// The prompt for the second and later lines of a form.
+const CONTINUATION: &str = " ...> ";
+
+fn rep_line<I, W>(interpreter: &mut I, line: &str, out: &mut W) -> std::io::Result<()>
+where
+    I: Interpreter + ?Sized,
+    W: std::io::Write,
+{
+    match interpreter.rep(line) {
+        Ok(Some(text)) => writeln!(out, "{text}"),
+        Ok(None) => Ok(()),
+        Err(e) => writeln!(out, "Error: {e}"),
     }
 }
 
@@ -140,8 +205,11 @@ mod tests {
             match line.trim() {
                 "" => Ok(None),
                 "fail" => Err(Boom),
-                other => Ok(Some(other.to_uppercase())),
+                other => Ok(Some(other.to_uppercase().replace('\n', "|"))),
             }
+        }
+        fn is_incomplete(&self, input: &str) -> bool {
+            input.matches('(').count() > input.matches(')').count()
         }
     }
 
@@ -152,6 +220,21 @@ mod tests {
         let outcome = run_repl(&mut editor, &mut Shout, &mut out).unwrap();
         assert_eq!(outcome, ReplOutcome::EndOfInput);
         assert_eq!(String::from_utf8(out).unwrap(), "HELLO\nError: boom\nBYE\n");
+    }
+
+    #[test]
+    fn forms_span_lines_only_in_the_multiline_loop() {
+        let script = ["(a", "b)", "(c", "", "x", "(d"];
+        let mut out = Vec::new();
+        let mut editor = Scripted(VecDeque::from(script));
+        run_repl_multiline(&mut editor, &mut Shout, &mut out).unwrap();
+        // A blank line gives up on `(c`; the end of input on `(d`.
+        assert_eq!(String::from_utf8(out).unwrap(), "(A|B)\n(C\nX\n(D\n");
+
+        let mut out = Vec::new();
+        run_repl(&mut Scripted(VecDeque::from(script)), &mut Shout, &mut out).unwrap();
+        // One result per line.
+        assert_eq!(String::from_utf8(out).unwrap(), "(A\nB)\n(C\nX\n(D\n");
     }
 
     #[test]

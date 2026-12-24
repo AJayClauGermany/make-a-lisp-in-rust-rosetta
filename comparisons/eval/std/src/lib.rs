@@ -9,12 +9,16 @@
 //! be compared against.
 //!
 //! The evaluator is generic over the environment row, so the same evaluator
-//! runs on every environment implementation.
+//! runs on every environment implementation, and over two parts: a
+//! [`StackGuard`] around every recursive evaluation and an [`Observer`] of
+//! every step. Their defaults do nothing and compile to nothing.
 
 use std::any::Any;
 use std::marker::PhantomData;
 use std::rc::Rc;
 
+use mal_parts::{NoGuard, NoObserver};
+use mal_traits::parts::{Observer, StackGuard};
 use mal_traits::{Component, Env, Evaluator, Implementation, Step};
 use mal_types::{Closure, MalError, Result, Value};
 
@@ -27,227 +31,270 @@ pub const IMPLEMENTATION: Implementation = Implementation {
     notes: "Rc values, loop-based TCO, closures capture a type-erased env; Rc cycles leak",
 };
 
-impl<E> mal_traits::Row for StdEvaluator<E> {
+impl<E, G, O> mal_traits::Row for StdEvaluator<E, G, O> {
     const IMPLEMENTATION: &'static Implementation = &IMPLEMENTATION;
 }
 
-/// The evaluator. It has no state of its own: everything lives in the
-/// environment, which is what lets closures call back into it from the core
-/// namespace.
-pub struct StdEvaluator<E>(PhantomData<fn() -> E>);
+/// The evaluator. It has no state of its own beyond its parts: everything
+/// lives in the environment, and each closure carries a clone of the evaluator
+/// that created it, which is what lets the core namespace call it.
+pub struct StdEvaluator<E, G = NoGuard, O = NoObserver> {
+    guard: G,
+    observer: O,
+    // `fn() -> _` keeps the marker `Send`/`Sync`-neutral and covariant.
+    env: PhantomData<fn() -> E>,
+}
 
 impl<E> StdEvaluator<E> {
-    /// An evaluator for environments of type `E`.
+    /// An evaluator for environments of type `E`, with the default parts.
     pub const fn new() -> Self {
-        Self(PhantomData)
+        Self::with_parts(NoGuard, NoObserver)
     }
 }
 
-impl<E> Default for StdEvaluator<E> {
+impl<E, G, O> StdEvaluator<E, G, O> {
+    /// An evaluator that recurses through `guard` and reports to `observer`.
+    pub const fn with_parts(guard: G, observer: O) -> Self {
+        Self {
+            guard,
+            observer,
+            env: PhantomData,
+        }
+    }
+}
+
+impl<E, G: Default, O: Default> Default for StdEvaluator<E, G, O> {
     fn default() -> Self {
-        Self::new()
+        Self::with_parts(G::default(), O::default())
     }
 }
 
-impl<E> Clone for StdEvaluator<E> {
+// Derived `Clone` would require `E: Clone`.
+impl<E, G: Clone, O: Clone> Clone for StdEvaluator<E, G, O> {
     fn clone(&self) -> Self {
-        *self
+        Self::with_parts(self.guard.clone(), self.observer.clone())
     }
 }
 
-impl<E> Copy for StdEvaluator<E> {}
-
-impl<E> std::fmt::Debug for StdEvaluator<E> {
+impl<E, G, O> std::fmt::Debug for StdEvaluator<E, G, O> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("StdEvaluator")
     }
 }
 
-impl<E: Env<Value = Value> + 'static> Evaluator for StdEvaluator<E> {
+impl<E, G, O> Evaluator for StdEvaluator<E, G, O>
+where
+    E: Env<Value = Value> + 'static,
+    G: StackGuard + 'static,
+    O: Observer<E> + 'static,
+{
     type Value = Value;
     type Env = E;
     type Error = MalError;
 
-    fn eval(&mut self, ast: Value, env: &E) -> Result<Value> {
-        eval(ast, env)
+    fn eval(&self, ast: Value, env: &E) -> Result<Value> {
+        self.guard
+            .enter(|| self.run(ast, env), |e| Err(MalError::msg(e.to_string())))
     }
 }
 
-/// Evaluate `ast` in `env`.
-#[allow(clippy::too_many_lines)] // One match over the special forms reads best whole.
-pub fn eval<E: Env<Value = Value> + 'static>(mut ast: Value, env: &E) -> Result<Value> {
-    let mut env = env.clone();
-    loop {
-        let items = match &ast {
-            Value::List(items, _) if !items.is_empty() => Rc::clone(items),
-            Value::Symbol(name) => {
-                return env
-                    .get(name)
-                    .ok_or_else(|| MalError::msg(format!("'{name}' not found")));
-            }
-            Value::Vector(items, _) => {
-                let items = items
-                    .iter()
-                    .map(|item| eval(item.clone(), &env))
-                    .collect::<Result<_>>()?;
-                return Ok(Value::vector(items));
-            }
-            Value::Map(map, _) => {
-                let mut evaluated = map.as_ref().clone();
-                for value in evaluated.values_mut() {
-                    *value = eval(value.clone(), &env)?;
-                }
-                return Ok(Value::map(evaluated));
-            }
-            _ => return Ok(ast),
-        };
+/// What a closure captures: its environment, and the evaluator to run it with
+/// when it is called from outside one.
+struct Captured<E, G, O> {
+    env: E,
+    evaluator: StdEvaluator<E, G, O>,
+}
 
-        let special = match &items[0] {
-            Value::Symbol(name) => Some(name.as_ref()),
-            _ => None,
-        };
-        match (special, &items[1..]) {
-            (Some("def!"), [Value::Symbol(name), value]) => {
-                let value = eval(value.clone(), &env)?;
-                env.set(name, value.clone());
-                return Ok(value);
-            }
-            (Some("defmacro!"), [Value::Symbol(name), value]) => {
-                let Value::Closure(closure) = eval(value.clone(), &env)? else {
-                    return Err(MalError::msg("defmacro!: expected a function"));
-                };
-                let mac = Value::Closure(Rc::new(Closure {
-                    is_macro: true,
-                    ..Closure::clone(&closure)
-                }));
-                env.set(name, mac.clone());
-                return Ok(mac);
-            }
-            (Some("let*"), [bindings, body]) => {
-                let bindings = bindings
-                    .as_seq()
-                    .ok_or_else(|| MalError::msg("let*: bindings must be a list or vector"))?;
-                let inner = env.child();
-                for pair in bindings.chunks(2) {
-                    let [Value::Symbol(name), value] = pair else {
-                        return Err(MalError::msg("let*: expected symbol/value pairs"));
+impl<E, G, O> StdEvaluator<E, G, O>
+where
+    E: Env<Value = Value> + 'static,
+    G: StackGuard + 'static,
+    O: Observer<E> + 'static,
+{
+    /// The body of [`eval`](Evaluator::eval): one level of recursion, looping
+    /// for tail calls.
+    #[allow(clippy::too_many_lines)] // One match over the special forms reads best whole.
+    fn run(&self, mut ast: Value, env: &E) -> Result<Value> {
+        let mut env = env.clone();
+        loop {
+            self.observer.on_eval(&ast, &env);
+            let items = match &ast {
+                Value::List(items, _) if !items.is_empty() => Rc::clone(items),
+                Value::Symbol(name) => {
+                    return env
+                        .get(name)
+                        .ok_or_else(|| MalError::msg(format!("'{name}' not found")));
+                }
+                Value::Vector(items, _) => {
+                    let items = items
+                        .iter()
+                        .map(|item| self.eval(item.clone(), &env))
+                        .collect::<Result<_>>()?;
+                    return Ok(Value::vector(items));
+                }
+                Value::Map(map, _) => {
+                    let mut evaluated = map.as_ref().clone();
+                    for value in evaluated.values_mut() {
+                        *value = self.eval(value.clone(), &env)?;
+                    }
+                    return Ok(Value::map(evaluated));
+                }
+                _ => return Ok(ast),
+            };
+
+            let special = match &items[0] {
+                Value::Symbol(name) => Some(name.as_ref()),
+                _ => None,
+            };
+            match (special, &items[1..]) {
+                (Some("def!"), [Value::Symbol(name), value]) => {
+                    let value = self.eval(value.clone(), &env)?;
+                    env.set_shared(name, value.clone());
+                    return Ok(value);
+                }
+                (Some("defmacro!"), [Value::Symbol(name), value]) => {
+                    let Value::Closure(closure) = self.eval(value.clone(), &env)? else {
+                        return Err(MalError::msg("defmacro!: expected a function"));
                     };
-                    let value = eval(value.clone(), &inner)?;
-                    inner.set(name, value);
+                    let mac = Value::Closure(Rc::new(Closure {
+                        is_macro: true,
+                        ..Closure::clone(&closure)
+                    }));
+                    env.set_shared(name, mac.clone());
+                    return Ok(mac);
                 }
-                env = inner;
-                ast = body.clone();
-            }
-            (Some("do"), forms) => {
-                let Some((last, init)) = forms.split_last() else {
-                    return Ok(Value::Nil);
-                };
-                for form in init {
-                    eval(form.clone(), &env)?;
+                (Some("let*"), [bindings, body]) => {
+                    let bindings = bindings
+                        .as_seq()
+                        .ok_or_else(|| MalError::msg("let*: bindings must be a list or vector"))?;
+                    let inner = env.child();
+                    for pair in bindings.chunks(2) {
+                        let [Value::Symbol(name), value] = pair else {
+                            return Err(MalError::msg("let*: expected symbol/value pairs"));
+                        };
+                        let value = self.eval(value.clone(), &inner)?;
+                        inner.set_shared(name, value);
+                    }
+                    env = inner;
+                    ast = body.clone();
                 }
-                ast = last.clone();
-            }
-            (Some("if"), [cond, then, otherwise @ ..]) if otherwise.len() <= 1 => {
-                ast = if eval(cond.clone(), &env)?.is_truthy() {
-                    then.clone()
-                } else {
-                    otherwise.first().cloned().unwrap_or_default()
-                };
-            }
-            (Some("fn*"), [params, body]) => return closure(params, body, &env),
-            (Some("quote"), [form]) => return Ok(form.clone()),
-            (Some("quasiquote"), [form]) => ast = quasiquote(form),
-            (Some("try*"), [body]) => ast = body.clone(),
-            (Some("try*"), [body, handler]) => {
-                let Some([Value::Symbol(catch), Value::Symbol(name), handler]) =
-                    handler.as_seq().map(<[Value]>::as_ref)
-                else {
-                    return Err(MalError::msg("try*: expected (catch* symbol form)"));
-                };
-                if catch.as_ref() != "catch*" {
-                    return Err(MalError::msg("try*: expected (catch* symbol form)"));
+                (Some("do"), forms) => {
+                    let Some((last, init)) = forms.split_last() else {
+                        return Ok(Value::Nil);
+                    };
+                    for form in init {
+                        self.eval(form.clone(), &env)?;
+                    }
+                    ast = last.clone();
                 }
-                match eval(body.clone(), &env) {
-                    Ok(value) => return Ok(value),
-                    Err(error) => {
-                        let inner = env.child();
-                        inner.set(name, error.into_value());
-                        env = inner;
-                        ast = handler.clone();
+                (Some("if"), [cond, then, otherwise @ ..]) if otherwise.len() <= 1 => {
+                    ast = if self.eval(cond.clone(), &env)?.is_truthy() {
+                        then.clone()
+                    } else {
+                        otherwise.first().cloned().unwrap_or_default()
+                    };
+                }
+                (Some("fn*"), [params, body]) => return self.closure(params, body, &env),
+                (Some("quote"), [form]) => return Ok(form.clone()),
+                (Some("quasiquote"), [form]) => ast = quasiquote(form),
+                (Some("try*"), [body]) => ast = body.clone(),
+                (Some("try*"), [body, handler]) => {
+                    let Some([Value::Symbol(catch), Value::Symbol(name), handler]) =
+                        handler.as_seq().map(<[Value]>::as_ref)
+                    else {
+                        return Err(MalError::msg("try*: expected (catch* symbol form)"));
+                    };
+                    if catch.as_ref() != "catch*" {
+                        return Err(MalError::msg("try*: expected (catch* symbol form)"));
+                    }
+                    match self.eval(body.clone(), &env) {
+                        Ok(value) => return Ok(value),
+                        Err(error) => {
+                            let inner = env.child();
+                            inner.set_shared(name, error.into_value());
+                            env = inner;
+                            ast = handler.clone();
+                        }
                     }
                 }
-            }
-            (
-                Some(
-                    name @ ("def!" | "defmacro!" | "let*" | "if" | "fn*" | "quote" | "quasiquote"
-                    | "try*"),
-                ),
-                _,
-            ) => return Err(MalError::msg(format!("{name}: malformed special form"))),
-            _ => {
-                let f = eval(items[0].clone(), &env)?;
-                if let Value::Closure(c) = &f {
-                    if c.is_macro {
-                        ast = c.call(&items[1..])?;
-                        continue;
+                (
+                    Some(
+                        name @ ("def!" | "defmacro!" | "let*" | "if" | "fn*" | "quote"
+                        | "quasiquote" | "try*"),
+                    ),
+                    _,
+                ) => return Err(MalError::msg(format!("{name}: malformed special form"))),
+                _ => {
+                    let f = self.eval(items[0].clone(), &env)?;
+                    if let Value::Closure(c) = &f {
+                        if c.is_macro {
+                            ast = c.call(&items[1..])?;
+                            continue;
+                        }
                     }
-                }
-                let args = items[1..]
-                    .iter()
-                    .map(|arg| eval(arg.clone(), &env))
-                    .collect::<Result<Vec<_>>>()?;
-                match f {
-                    // Tail call: evaluate the body here instead of recursing.
-                    Value::Closure(c) => {
-                        env = bind::<E>(&c, &args)?;
-                        ast = c.body.clone();
+                    let args = items[1..]
+                        .iter()
+                        .map(|arg| self.eval(arg.clone(), &env))
+                        .collect::<Result<Vec<_>>>()?;
+                    match f {
+                        // Tail call: evaluate the body here instead of recursing.
+                        Value::Closure(c) => {
+                            env = bind::<E, G, O>(&c, &args)?.0;
+                            ast = c.body.clone();
+                        }
+                        other => return other.apply(&args),
                     }
-                    other => return other.apply(&args),
                 }
             }
         }
     }
+
+    /// `(fn* [a b & rest] body)`.
+    fn closure(&self, params: &Value, body: &Value, env: &E) -> Result<Value> {
+        let names = params
+            .as_seq()
+            .ok_or_else(|| MalError::msg("fn*: parameters must be a list or vector"))?
+            .iter()
+            .map(|p| match p {
+                Value::Symbol(name) => Ok(Rc::clone(name)),
+                other => Err(MalError::msg(format!(
+                    "fn*: parameter must be a symbol, not {}",
+                    other.type_name()
+                ))),
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let (params, rest) = match names.iter().position(|n| n.as_ref() == "&") {
+            Some(i) if i + 2 == names.len() => (names[..i].into(), Some(Rc::clone(&names[i + 1]))),
+            Some(_) => return Err(MalError::msg("fn*: expected exactly one parameter after &")),
+            None => (names.into(), None),
+        };
+        Ok(Value::Closure(Rc::new(Closure {
+            params,
+            rest,
+            body: body.clone(),
+            env: Rc::new(Captured {
+                env: env.clone(),
+                evaluator: self.clone(),
+            }) as Rc<dyn Any>,
+            apply: apply::<E, G, O>,
+            is_macro: false,
+            meta: None,
+        })))
+    }
 }
 
-/// `(fn* [a b & rest] body)`.
-fn closure<E: Env<Value = Value> + 'static>(
-    params: &Value,
-    body: &Value,
-    env: &E,
-) -> Result<Value> {
-    let names = params
-        .as_seq()
-        .ok_or_else(|| MalError::msg("fn*: parameters must be a list or vector"))?
-        .iter()
-        .map(|p| match p {
-            Value::Symbol(name) => Ok(Rc::clone(name)),
-            other => Err(MalError::msg(format!(
-                "fn*: parameter must be a symbol, not {}",
-                other.type_name()
-            ))),
-        })
-        .collect::<Result<Vec<_>>>()?;
-    let (params, rest) = match names.iter().position(|n| n.as_ref() == "&") {
-        Some(i) if i + 2 == names.len() => (names[..i].into(), Some(Rc::clone(&names[i + 1]))),
-        Some(_) => return Err(MalError::msg("fn*: expected exactly one parameter after &")),
-        None => (names.into(), None),
-    };
-    Ok(Value::Closure(Rc::new(Closure {
-        params,
-        rest,
-        body: body.clone(),
-        env: Rc::new(env.clone()) as Rc<dyn Any>,
-        apply: apply::<E>,
-        is_macro: false,
-        meta: None,
-    })))
-}
-
-/// The environment a call to `closure` with `args` runs its body in.
-fn bind<E: Env<Value = Value> + 'static>(closure: &Closure, args: &[Value]) -> Result<E> {
-    let captured = closure.env.downcast_ref::<E>().ok_or_else(|| {
-        MalError::msg("closure was created by an evaluator with another environment type")
-    })?;
+/// The environment a call to `closure` with `args` runs its body in, and the
+/// evaluator that created the closure.
+fn bind<'a, E, G, O>(closure: &'a Closure, args: &[Value]) -> Result<(E, &'a StdEvaluator<E, G, O>)>
+where
+    E: Env<Value = Value> + 'static,
+    G: 'static,
+    O: 'static,
+{
+    let captured = closure
+        .env
+        .downcast_ref::<Captured<E, G, O>>()
+        .ok_or_else(|| MalError::msg("closure was created by a different evaluator"))?;
     let arity_ok = match closure.rest {
         Some(_) => args.len() >= closure.params.len(),
         None => args.len() == closure.params.len(),
@@ -264,21 +311,26 @@ fn bind<E: Env<Value = Value> + 'static>(closure: &Closure, args: &[Value]) -> R
             args.len()
         )));
     }
-    let env = captured.child();
+    let env = captured.env.child();
     for (name, value) in closure.params.iter().zip(args) {
-        env.set(name, value.clone());
+        env.set_shared(name, value.clone());
     }
     if let Some(rest) = &closure.rest {
-        env.set(rest, Value::list(args[closure.params.len()..].to_vec()));
+        env.set_shared(rest, Value::list(args[closure.params.len()..].to_vec()));
     }
-    Ok(env)
+    Ok((env, &captured.evaluator))
 }
 
 /// How the core namespace calls a closure (`apply`, `map`, `swap!`) and
 /// how macros are expanded.
-fn apply<E: Env<Value = Value> + 'static>(closure: &Closure, args: &[Value]) -> Result<Value> {
-    let env = bind::<E>(closure, args)?;
-    eval(closure.body.clone(), &env)
+fn apply<E, G, O>(closure: &Closure, args: &[Value]) -> Result<Value>
+where
+    E: Env<Value = Value> + 'static,
+    G: StackGuard + 'static,
+    O: Observer<E> + 'static,
+{
+    let (env, evaluator) = bind::<E, G, O>(closure, args)?;
+    evaluator.eval(closure.body.clone(), &env)
 }
 
 /// Expand a quasiquoted form into the `cons`/`concat`/`vec`/`quote` calls
@@ -314,6 +366,7 @@ fn quasiquote_seq(items: &[Value]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mal_parts::DepthLimit;
     use std::cell::RefCell;
     use std::collections::HashMap;
 
@@ -337,6 +390,10 @@ mod tests {
                 None => self.0.1.as_ref()?.get(symbol),
             }
         }
+    }
+
+    fn eval(ast: Value, env: &TestEnv) -> Result<Value> {
+        StdEvaluator::new().eval(ast, env)
     }
 
     fn sym(s: &str) -> Value {
@@ -376,7 +433,7 @@ mod tests {
     #[test]
     fn evaluates_through_the_trait() {
         let env = env();
-        let mut ev = StdEvaluator::<TestEnv>::new();
+        let ev = StdEvaluator::<TestEnv>::new();
         let ast = list([sym("+"), 1.into(), 2.into()]);
         assert_eq!(ev.eval(ast, &env).unwrap(), Value::Int(3));
         let err = ev.eval(sym("nope"), &env).unwrap_err();
@@ -464,5 +521,55 @@ mod tests {
         ]);
         let result = eval(Value::wrap("quasiquote", form), &env).unwrap();
         assert_eq!(result, list([1.into(), 2.into(), 3.into(), 4.into()]));
+    }
+    /// `(def! nest (fn* (n) (if (= n 0) 0 (+ 1 (nest (- n 1))))))`
+    fn define_nest<G, O>(ev: &StdEvaluator<TestEnv, G, O>, env: &TestEnv)
+    where
+        G: StackGuard + 'static,
+        O: Observer<TestEnv> + 'static,
+    {
+        let call = list([sym("nest"), list([sym("-"), sym("n"), 1.into()])]);
+        let body = list([
+            sym("if"),
+            list([sym("="), sym("n"), 0.into()]),
+            0.into(),
+            list([sym("+"), 1.into(), call]),
+        ]);
+        let f = list([sym("fn*"), list([sym("n")]), body]);
+        ev.eval(list([sym("def!"), sym("nest"), f]), env).unwrap();
+    }
+
+    #[test]
+    fn a_guard_wraps_recursion_from_inside_and_outside() {
+        let env = env();
+        let ev = StdEvaluator::with_parts(DepthLimit::new(100), NoObserver);
+        define_nest(&ev, &env);
+        let nest = |n: i64| list([sym("nest"), n.into()]);
+        assert_eq!(ev.eval(nest(20), &env).unwrap(), Value::Int(20));
+        let err = ev.eval(nest(1_000), &env).unwrap_err();
+        assert!(err.to_string().contains("deeper than 100"), "{err}");
+        // The core namespace calls closures through `Value::apply`, which has
+        // to find the same guard.
+        let f = env.get("nest").unwrap();
+        assert!(f.apply(&[1_000.into()]).is_err());
+        assert_eq!(f.apply(&[20.into()]).unwrap(), Value::Int(20));
+    }
+
+    #[test]
+    fn an_observer_sees_every_step() {
+        #[derive(Clone, Default)]
+        struct Count(Rc<std::cell::Cell<usize>>);
+        impl Observer<TestEnv> for Count {
+            fn on_eval(&self, _ast: &Value, _env: &TestEnv) {
+                self.0.set(self.0.get() + 1);
+            }
+        }
+        let env = env();
+        let count = Count::default();
+        let ev = StdEvaluator::with_parts(NoGuard, count.clone());
+        // The `if`, its condition, and the branch it loops to.
+        let form = list([sym("if"), true.into(), 7.into()]);
+        assert_eq!(ev.eval(form, &env).unwrap(), Value::Int(7));
+        assert_eq!(count.0.get(), 3);
     }
 }

@@ -7,6 +7,27 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- Parts: thirteen separable jobs below the components (lexer, diagnostics,
+  int-format, escape, symbols, scope-map, hasher, stack-guard, observer,
+  clock, files, segmenter, console), one small trait each in
+  `mal_traits::parts`, chosen with `--<part> <name>`. `mal-parts` has the
+  `parts` reader, printer and environment rows they plug into and every
+  implementation that needs no crate; 17 existing rows also export the part
+  their crate does, and 13 new crates under `comparisons/<part>/` add numtoa,
+  aho-corasick, string-interner, litemap, xxhash-rust, stacker, jiff, quanta,
+  fs-err, unicode-segmentation, ariadne, codespan-reporting and
+  annotate-snippets. See `docs/src/parts.md`.
+- Any combination of rows and parts runs in every build: `mal_traits::erased`
+  hides a component behind its trait, and `mal::dynamic` is one interpreter
+  over those. The `matrix` feature is only needed to benchmark combinations.
+- Stack specs name parts too, and `parts` and `pairwise` are new sets;
+  `tests/stacks.rs` runs both, comparing console output as well.
+- `cargo xtask bench --parts` times every part inside its component, and what
+  hiding a stack behind trait objects costs; the results page has a section
+  for them. Stack specs can be joined with `+`.
+- `mal --multiline`, `DEBUG-EVAL` (`--observer debug-eval`), and a catchable
+  recursion limit (`--stack-guard limit`).
+
 - Stacks: any combination of reader, printer, env, eval and core rows as
   one monomorphised interpreter. `mal_traits::Row` attaches each row's
   `Implementation` to its type; `crates/mal/src/stack.rs` is now the single

@@ -1,0 +1,18 @@
+[package]
+name = "scope-map-litemap"
+description = "mal scope map with litemap"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mal-traits = { path = "../../../crates/mal-traits" }
+litemap = { version = "0.8", features = ["alloc"] }
+
+[dev-dependencies]
+mal-testkit = { path = "../../../crates/mal-testkit" }
+
+[lints]
+workspace = true

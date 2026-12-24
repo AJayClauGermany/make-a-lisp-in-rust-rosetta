@@ -11,11 +11,11 @@ authors.workspace = true
 publish.workspace = true
 
 [features]
-# Compile every combination of reader, printer, environment, evaluator and
-# core rows, so `mal --reader nom --env rustc-hash` and the stack benchmarks
-# and tests can run any of them. Off by default: the number of interpreter
-# copies is the product of the row counts instead of their sum, which costs
-# build time. See docs/src/stacks.md.
+# Compile a copy of the interpreter for every combination of reader, printer,
+# environment, evaluator and core rows. Only benchmarks need that: without it
+# a combination still runs, with its rows hidden behind trait objects. Off by
+# default, because the number of copies is the product of the row counts
+# instead of their sum, which costs build time. See docs/src/stacks.md.
 matrix = []
 
 [[bin]]
@@ -25,6 +25,7 @@ path = "src/main.rs"
 [dependencies]
 mal-traits = { path = "../mal-traits" }
 mal-types = { path = "../mal-types" }
+mal-parts = { path = "../mal-parts" }
 # Comparison rows, selected at run time with `--<component> <name>`.
 reader-std = { path = "../../comparisons/reader/std" }
 reader-nom = { path = "../../comparisons/reader/nom" }
@@ -62,17 +63,36 @@ core-std = { path = "../../comparisons/core/std" }
 line-editor-rustyline = { path = "../../comparisons/line-editor/rustyline" }
 line-editor-reedline = { path = "../../comparisons/line-editor/reedline" }
 line-editor-dialoguer = { path = "../../comparisons/line-editor/dialoguer" }
+# Parts, selected with `--<part> <name>`. Row crates above export some too.
+int-format-numtoa = { path = "../../comparisons/int-format/numtoa" }
+escape-aho-corasick = { path = "../../comparisons/escape/aho-corasick" }
+symbols-string-interner = { path = "../../comparisons/symbols/string-interner" }
+scope-map-litemap = { path = "../../comparisons/scope-map/litemap" }
+hasher-xxhash-rust = { path = "../../comparisons/hasher/xxhash-rust" }
+stack-guard-stacker = { path = "../../comparisons/stack-guard/stacker" }
+clock-jiff = { path = "../../comparisons/clock/jiff" }
+clock-quanta = { path = "../../comparisons/clock/quanta" }
+files-fs-err = { path = "../../comparisons/files/fs-err" }
+segmenter-unicode-segmentation = { path = "../../comparisons/segmenter/unicode-segmentation" }
+diagnostics-ariadne = { path = "../../comparisons/diagnostics/ariadne" }
+diagnostics-codespan-reporting = { path = "../../comparisons/diagnostics/codespan-reporting" }
+diagnostics-annotate-snippets = { path = "../../comparisons/diagnostics/annotate-snippets" }
 
 # Benchmarks only. Dev-dependencies never reach the `mal` binary, so the size
 # and build-time columns are unaffected.
 [dev-dependencies]
 mal-bench = { path = "../mal-bench" }
+mal-testkit = { path = "../mal-testkit" }
 criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
 # The conformance tests port the mal test runner's output matching.
 fancy-regex = "0.14"
 
 [[bench]]
 name = "components"
+harness = false
+
+[[bench]]
+name = "parts"
 harness = false
 
 [[bench]]

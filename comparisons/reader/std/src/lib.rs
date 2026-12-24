@@ -8,7 +8,7 @@
 use std::fmt;
 
 use mal_traits::{Component, Implementation, ReadOutcome, Reader, Step};
-use mal_types::{MalError, Value};
+use mal_types::Value;
 
 /// Table entry for [`StdReader`].
 pub const IMPLEMENTATION: Implementation = Implementation {
@@ -31,7 +31,7 @@ impl Reader for StdReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let mut parser = Parser { input, pos: 0 };
         parser.skip_trivia();
         if parser.peek().is_none() {
@@ -49,12 +49,13 @@ pub enum ReadError {
         /// What the reader was waiting for.
         expected: &'static str,
     },
-    /// A closing delimiter with no matching opener.
-    UnexpectedClose(char),
-    /// A hash-map literal with an odd number of forms or a bad key.
-    BadMap(String),
-    /// An integer literal that does not fit in 64 bits.
-    IntegerOverflow(String),
+    /// A closing delimiter with no matching opener, and its byte offset.
+    UnexpectedClose(char, usize),
+    /// A hash-map literal with an odd number of forms or a bad key, and the
+    /// byte offset it starts at.
+    BadMap(String, usize),
+    /// An integer literal that does not fit in 64 bits, and its byte offset.
+    IntegerOverflow(String, usize),
 }
 
 impl fmt::Display for ReadError {
@@ -63,18 +64,28 @@ impl fmt::Display for ReadError {
             ReadError::UnexpectedEof { expected } => {
                 write!(f, "unbalanced input: expected {expected}, got EOF")
             }
-            ReadError::UnexpectedClose(c) => write!(f, "unexpected '{c}'"),
-            ReadError::BadMap(message) => f.write_str(message),
-            ReadError::IntegerOverflow(token) => write!(f, "integer out of range: {token}"),
+            ReadError::UnexpectedClose(c, _) => write!(f, "unexpected '{c}'"),
+            ReadError::BadMap(message, _) => f.write_str(message),
+            ReadError::IntegerOverflow(token, _) => write!(f, "integer out of range: {token}"),
         }
     }
 }
 
 impl std::error::Error for ReadError {}
 
-impl From<MalError> for ReadError {
-    fn from(e: MalError) -> Self {
-        ReadError::BadMap(e.to_string())
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof { .. })
+    }
+
+    fn offset(&self) -> Option<usize> {
+        match self {
+            // The end of the input, wherever that was.
+            ReadError::UnexpectedEof { .. } => None,
+            ReadError::UnexpectedClose(_, offset)
+            | ReadError::BadMap(_, offset)
+            | ReadError::IntegerOverflow(_, offset) => Some(*offset),
+        }
     }
 }
 
@@ -122,11 +133,13 @@ impl Parser<'_> {
         let Some(c) = self.bump() else {
             return Err(ReadError::UnexpectedEof { expected: "a form" });
         };
+        let start = self.pos - c.len_utf8();
         match c {
             '(' => self.read_seq(')').map(Value::list),
             '[' => self.read_seq(']').map(Value::vector),
-            '{' => Ok(Value::map_from_pairs(self.read_seq('}')?)?),
-            ')' | ']' | '}' => Err(ReadError::UnexpectedClose(c)),
+            '{' => Value::map_from_pairs(self.read_seq('}')?)
+                .map_err(|e| ReadError::BadMap(e.to_string(), start)),
+            ')' | ']' | '}' => Err(ReadError::UnexpectedClose(c, start)),
             '\'' => self.read_macro("quote"),
             '`' => self.read_macro("quasiquote"),
             '~' if self.peek() == Some('@') => {
@@ -141,7 +154,7 @@ impl Parser<'_> {
                 Ok(Value::list(vec![Value::symbol("with-meta"), form, meta]))
             }
             '"' => self.read_string(),
-            _ => self.read_atom(self.pos - c.len_utf8()),
+            _ => self.read_atom(start),
         }
     }
 
@@ -201,7 +214,7 @@ impl Parser<'_> {
             _ if is_integer(token) => token
                 .parse()
                 .map(Value::Int)
-                .map_err(|_| ReadError::IntegerOverflow(token.to_owned()))?,
+                .map_err(|_| ReadError::IntegerOverflow(token.to_owned(), start))?,
             _ => match token.strip_prefix(':') {
                 Some(keyword) => Value::keyword(keyword),
                 None => Value::symbol(token),
@@ -231,7 +244,7 @@ mod tests {
         assert_eq!(err.to_string(), "unbalanced input: expected ']', got EOF");
         assert_eq!(
             StdReader.read_str(")").unwrap_err(),
-            ReadError::UnexpectedClose(')')
+            ReadError::UnexpectedClose(')', 0)
         );
     }
 }

@@ -15,8 +15,15 @@
 //! as values rather than printed text so a reader can be checked without a
 //! printer and the other way round. This is a dev-dependency only.
 
-use mal_traits::{Env, Printer, ReadOutcome, Reader};
+use mal_traits::{Env, Printer, ReadOutcome, Reader, ReaderError};
 use mal_types::Value;
+
+mod parts;
+
+pub use parts::{
+    check_clock, check_diagnostics, check_escape, check_files, check_int_format, check_lexer,
+    check_scope_map, check_segmenter, check_stack_guard, check_symbols,
+};
 
 fn sym(name: &str) -> Value {
     Value::symbol(name)
@@ -211,6 +218,33 @@ const UNBALANCED_INPUTS: &[&str] = &[
     r#""abc\"#,
 ];
 
+/// Inputs that are wrong however they continue: errors, but not incomplete.
+const MALFORMED_INPUTS: &[&str] = &[
+    ")",
+    "]",
+    "}",
+    "(1 ])",
+    "{:a}",
+    "{1 2}",
+    "99999999999999999999",
+];
+
+/// What must hold of every error: it is exactly the unbalanced inputs that
+/// are incomplete, and an offset, if there is one, points into the input.
+fn check_error(input: &str, error: &impl ReaderError, incomplete: bool) {
+    assert_eq!(
+        error.is_incomplete(),
+        incomplete,
+        "reading {input:?}: is_incomplete() is wrong for error {error}"
+    );
+    if let Some(offset) = error.offset() {
+        assert!(
+            input.is_char_boundary(offset),
+            "reading {input:?}: offset {offset} is not a position in the input"
+        );
+    }
+}
+
 /// Check a [`Reader`] against the shared cases. `new` is called for every
 /// case so a reader that keeps state between calls is also exercised fresh.
 ///
@@ -222,9 +256,9 @@ where
     R: Reader<Value = Value>,
     F: FnMut() -> R,
 {
-    let mut reused = new();
+    let reused = new();
     for (input, expected) in reader_cases() {
-        for reader in [&mut new(), &mut reused] {
+        for reader in [&new(), &reused] {
             match reader.read_str(input) {
                 Ok(ReadOutcome::Form(value)) => {
                     assert!(
@@ -254,7 +288,14 @@ where
                         .any(|m| message.contains(m)),
                     "reading {input:?}: error {message:?} mentions neither EOF nor unbalanced"
                 );
+                check_error(input, &e, true);
             }
+            Ok(outcome) => panic!("reading {input:?}: expected an error, got {outcome:?}"),
+        }
+    }
+    for input in MALFORMED_INPUTS {
+        match new().read_str(input) {
+            Err(e) => check_error(input, &e, false),
             Ok(outcome) => panic!("reading {input:?}: expected an error, got {outcome:?}"),
         }
     }
@@ -400,6 +441,11 @@ where
     handle.set("late", Value::string("x"));
     assert_eq!(root.get("late"), Some(Value::string("x")));
     assert_eq!(deep.get("late"), Some(Value::string("x")));
+
+    // Binding through shared text is the same binding.
+    let symbol: std::rc::Rc<str> = "late".into();
+    handle.set_shared(&symbol, int(4));
+    assert_eq!(deep.get("late"), Some(int(4)));
 
     // Fresh environments are independent.
     assert_eq!(new().get("a"), None);

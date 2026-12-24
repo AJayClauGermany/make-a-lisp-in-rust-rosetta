@@ -12,6 +12,10 @@ use std::fmt::Write;
 use mal_traits::{Component, CrateRef, Implementation, Printer, Step};
 use mal_types::Value;
 
+mod part;
+
+pub use part::MemchrEscape;
+
 /// Table entry for [`MemchrPrinter`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "memchr",

@@ -4,15 +4,15 @@
 the implementation registry. Do not edit by hand: CI checks that this page
 matches the generator. To change the layout, edit `xtask/src/report.rs`. -->
 
-Newest component run: [`20261124-084024-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261124-084024-vm/results.json), recorded 2026-11-24 08:40:24 UTC.
+Newest component run: [`20261224-052839-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-052839-vm/results.json), recorded 2026-12-24 05:28:39 UTC.
 
 | | |
 |---|---|
-| host | `vm`, linux x86_64, 4 logical CPUs, Intel(R) Xeon(R) Processor @ 2.30GHz |
+| host | `vm`, linux x86_64, 4 logical CPUs, Intel(R) Xeon(R) Processor |
 | toolchain | `rustc 1.97.0 (2d8144b78 2026-07-07)` |
-| commit | [`0114190041ef`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/commit/0114190041ef) |
+| commit | [`21fdc7df103d`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/commit/21fdc7df103d) |
 | command | `cargo bench --package mal --bench components -- --noplot` |
-| compared against | [`20261109-042245-cloud-sandbox`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261109-042245-cloud-sandbox/results.json) on `cloud-sandbox` |
+| compared against | [`20261124-084024-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261124-084024-vm/results.json) on `vm` |
 
 Times are Criterion's point estimate of the mean per iteration, with the
 standard deviation; throughput divides the declared input size by the mean.
@@ -64,126 +64,136 @@ heatmap of that ratio per workload. The tables remain the reference.
 - **stacker**: reaches `stepA_mal`; [stacker 0.1.25](https://github.com/rust-lang/stacker). std recursive descent with stacker::maybe_grow per form: deep nesting cannot overflow
 - **combine**: reaches `stepA_mal`; [combine 4.6.9](https://github.com/Marwes/combine). LL(1) combinators generic over the stream; commit-on-consume replaces cut; easy errors made owned
 - **lexpr**: reaches `step0_repl`; [lexpr 0.2.7](https://github.com/rotty/lexpr-rs). ready-made Scheme/Elisp S-expression parser + conversion; fits the trait, not mal's grammar ({}, ~, @, ^)
+- **parts**: reaches `stepA_mal`; no third-party crates. recursive descent over any Lexer part, building through a Builder; --lexer picks one
 
-<figure class="malc"><svg viewBox="0 0 680 322" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Reader: geometric mean time relative to std, one bar per implementation</title>
-<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="298.0"/><text class="m" x="166.0" y="314.0" text-anchor="middle">1/2×</text><line class="axis" x1="243.0" y1="8.0" x2="243.0" y2="298.0"/><text class="m" x="243.0" y="314.0" text-anchor="middle">1×</text><line class="grid" x1="320.0" y1="8.0" x2="320.0" y2="298.0"/><text class="m" x="320.0" y="314.0" text-anchor="middle">2×</text><line class="grid" x1="397.0" y1="8.0" x2="397.0" y2="298.0"/><text class="m" x="397.0" y="314.0" text-anchor="middle">4×</text><line class="grid" x1="474.0" y1="8.0" x2="474.0" y2="298.0"/><text class="m" x="474.0" y="314.0" text-anchor="middle">8×</text><line class="grid" x1="551.0" y1="8.0" x2="551.0" y2="298.0"/><text class="m" x="551.0" y="314.0" text-anchor="middle">16×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="298.0"/><text class="m" x="628.0" y="314.0" text-anchor="middle">32×</text>
+<figure class="malc"><svg viewBox="0 0 680 348" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Reader: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="324.0"/><text class="m" x="166.0" y="340.0" text-anchor="middle">1/2×</text><line class="axis" x1="243.0" y1="8.0" x2="243.0" y2="324.0"/><text class="m" x="243.0" y="340.0" text-anchor="middle">1×</text><line class="grid" x1="320.0" y1="8.0" x2="320.0" y2="324.0"/><text class="m" x="320.0" y="340.0" text-anchor="middle">2×</text><line class="grid" x1="397.0" y1="8.0" x2="397.0" y2="324.0"/><text class="m" x="397.0" y="340.0" text-anchor="middle">4×</text><line class="grid" x1="474.0" y1="8.0" x2="474.0" y2="324.0"/><text class="m" x="474.0" y="340.0" text-anchor="middle">8×</text><line class="grid" x1="551.0" y1="8.0" x2="551.0" y2="324.0"/><text class="m" x="551.0" y="340.0" text-anchor="middle">16×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="324.0"/><text class="m" x="628.0" y="340.0" text-anchor="middle">32×</text>
 <g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="243.0" cy="21.0" r="5"/></g>
-<g><title>logos: 0.76× the time of std (1.3× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">logos</text><path class="bf" d="M243.0,39.0H217.1Q213.1,39.0 213.1,43.0V51.0Q213.1,55.0 217.1,55.0H243.0Z"/><text class="t" x="207.1" y="51.0" text-anchor="end">0.76×</text></g>
-<g><title>stacker: 1.1× the time of std (1.1× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">stacker</text><path class="bs" d="M243.0,65.0H244.5Q248.5,65.0 248.5,69.0V77.0Q248.5,81.0 244.5,81.0H243.0Z"/><text class="t" x="254.5" y="77.0" text-anchor="start">1.1×</text></g>
-<g><title>peg: 1.5× the time of std (1.5× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">peg</text><path class="bs" d="M243.0,91.0H282.4Q286.4,91.0 286.4,95.0V103.0Q286.4,107.0 282.4,107.0H243.0Z"/><text class="t" x="292.4" y="103.0" text-anchor="start">1.5×</text></g>
-<g><title>winnow: 1.6× the time of std (1.6× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">winnow</text><path class="bs" d="M243.0,117.0H290.6Q294.6,117.0 294.6,121.0V129.0Q294.6,133.0 290.6,133.0H243.0Z"/><text class="t" x="300.6" y="129.0" text-anchor="start">1.6×</text></g>
-<g><title>nom: 3.4× the time of std (3.4× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">nom</text><path class="bs" d="M243.0,143.0H375.4Q379.4,143.0 379.4,147.0V155.0Q379.4,159.0 375.4,159.0H243.0Z"/><text class="t" x="385.4" y="155.0" text-anchor="start">3.4×</text></g>
-<g><title>regex: 6.6× the time of std (6.6× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="181.0" text-anchor="end">regex</text><path class="bs" d="M243.0,169.0H448.0Q452.0,169.0 452.0,173.0V181.0Q452.0,185.0 448.0,185.0H243.0Z"/><text class="t" x="458.0" y="181.0" text-anchor="start">6.6×</text></g>
-<g><title>combine: 11× the time of std (11× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="207.0" text-anchor="end">combine</text><path class="bs" d="M243.0,195.0H502.4Q506.4,195.0 506.4,199.0V207.0Q506.4,211.0 502.4,211.0H243.0Z"/><text class="t" x="512.4" y="207.0" text-anchor="start">11×</text></g>
-<g><title>pest: 12× the time of std (12× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="233.0" text-anchor="end">pest</text><path class="bs" d="M243.0,221.0H517.3Q521.3,221.0 521.3,225.0V233.0Q521.3,237.0 517.3,237.0H243.0Z"/><text class="t" x="527.3" y="233.0" text-anchor="start">12×</text></g>
-<g><title>chumsky: 17× the time of std (17× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="259.0" text-anchor="end">chumsky</text><path class="bs" d="M243.0,247.0H554.2Q558.2,247.0 558.2,251.0V259.0Q558.2,263.0 554.2,263.0H243.0Z"/><text class="t" x="564.2" y="259.0" text-anchor="start">17×</text></g>
-<g><title>lalrpop: 20× the time of std (20× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="285.0" text-anchor="end">lalrpop</text><path class="bs" d="M243.0,273.0H571.0Q575.0,273.0 575.0,277.0V285.0Q575.0,289.0 571.0,289.0H243.0Z"/><text class="t" x="581.0" y="285.0" text-anchor="start">20×</text></g>
+<g><title>logos: 0.74× the time of std (1.4× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">logos</text><path class="bf" d="M243.0,39.0H213.0Q209.0,39.0 209.0,43.0V51.0Q209.0,55.0 213.0,55.0H243.0Z"/><text class="t" x="203.0" y="51.0" text-anchor="end">0.74×</text></g>
+<g><title>parts: 0.95× the time of std (1.1× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">parts</text><path class="bf" d="M243.0,65.0H240.7Q236.7,65.0 236.7,69.0V77.0Q236.7,81.0 240.7,81.0H243.0Z"/><text class="t" x="230.7" y="77.0" text-anchor="end">0.95×</text></g>
+<g><title>stacker: 0.98× the time of std (1.0× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">stacker</text><path class="bf" d="M243.0,91.0H243.0Q241.2,91.0 241.2,92.8V105.2Q241.2,107.0 243.0,107.0H243.0Z"/><text class="t" x="235.2" y="103.0" text-anchor="end">0.98×</text></g>
+<g><title>peg: 1.3× the time of std (1.3× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">peg</text><path class="bs" d="M243.0,117.0H270.9Q274.9,117.0 274.9,121.0V129.0Q274.9,133.0 270.9,133.0H243.0Z"/><text class="t" x="280.9" y="129.0" text-anchor="start">1.3×</text></g>
+<g><title>winnow: 1.5× the time of std (1.5× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">winnow</text><path class="bs" d="M243.0,143.0H284.2Q288.2,143.0 288.2,147.0V155.0Q288.2,159.0 284.2,159.0H243.0Z"/><text class="t" x="294.2" y="155.0" text-anchor="start">1.5×</text></g>
+<g><title>nom: 3.4× the time of std (3.4× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="181.0" text-anchor="end">nom</text><path class="bs" d="M243.0,169.0H374.0Q378.0,169.0 378.0,173.0V181.0Q378.0,185.0 374.0,185.0H243.0Z"/><text class="t" x="384.0" y="181.0" text-anchor="start">3.4×</text></g>
+<g><title>regex: 6.3× the time of std (6.3× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="207.0" text-anchor="end">regex</text><path class="bs" d="M243.0,195.0H442.8Q446.8,195.0 446.8,199.0V207.0Q446.8,211.0 442.8,211.0H243.0Z"/><text class="t" x="452.8" y="207.0" text-anchor="start">6.3×</text></g>
+<g><title>combine: 10× the time of std (10× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="233.0" text-anchor="end">combine</text><path class="bs" d="M243.0,221.0H498.4Q502.4,221.0 502.4,225.0V233.0Q502.4,237.0 498.4,237.0H243.0Z"/><text class="t" x="508.4" y="233.0" text-anchor="start">10×</text></g>
+<g><title>pest: 11× the time of std (11× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="259.0" text-anchor="end">pest</text><path class="bs" d="M243.0,247.0H510.1Q514.1,247.0 514.1,251.0V259.0Q514.1,263.0 510.1,263.0H243.0Z"/><text class="t" x="520.1" y="259.0" text-anchor="start">11×</text></g>
+<g><title>chumsky: 16× the time of std (16× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="285.0" text-anchor="end">chumsky</text><path class="bs" d="M243.0,273.0H544.4Q548.4,273.0 548.4,277.0V285.0Q548.4,289.0 544.4,289.0H243.0Z"/><text class="t" x="554.4" y="285.0" text-anchor="start">16×</text></g>
+<g><title>lalrpop: 18× the time of std (18× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="311.0" text-anchor="end">lalrpop</text><path class="bs" d="M243.0,299.0H562.2Q566.2,299.0 566.2,303.0V311.0Q566.2,315.0 562.2,315.0H243.0Z"/><text class="t" x="572.2" y="311.0" text-anchor="start">18×</text></g>
 </svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
 
-<figure class="malc"><svg viewBox="0 0 869 268" style="max-width:869px;min-width:695px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Reader: time of each implementation relative to std, per workload</title>
-<text class="t" x="207.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="270.5" y="14.0" text-anchor="middle" font-weight="600">nom</text><text class="t" x="333.5" y="14.0" text-anchor="middle" font-weight="600">winnow</text><text class="t" x="396.5" y="14.0" text-anchor="middle" font-weight="600">chumsky</text><text class="t" x="459.5" y="14.0" text-anchor="middle" font-weight="600">pest</text><text class="t" x="522.5" y="14.0" text-anchor="middle" font-weight="600">peg</text><text class="t" x="585.5" y="14.0" text-anchor="middle" font-weight="600">lalrpop</text><text class="t" x="648.5" y="14.0" text-anchor="middle" font-weight="600">logos</text><text class="t" x="711.5" y="14.0" text-anchor="middle" font-weight="600">regex</text><text class="t" x="774.5" y="14.0" text-anchor="middle" font-weight="600">stacker</text><text class="t" x="837.5" y="14.0" text-anchor="middle" font-weight="600">combine</text>
-<text class="t" x="166.0" y="38.0" text-anchor="end" font-family="monospace">read_str/atom</text><g><title>std · read_str/atom: 21.6 ns ± 1.96 ns (the baseline)</title><rect class="c0" x="177.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="38.0" text-anchor="middle" font-style="italic">21.6 ns</text></g><g><title>nom · read_str/atom: 119 ns ± 8.41 ns, 5.5× the time of std</title><rect class="s3" x="240.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="270.5" y="38.0" text-anchor="middle">5.5×</text></g><g><title>winnow · read_str/atom: 45.6 ns ± 4.33 ns, 2.1× the time of std</title><rect class="s2" x="303.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="38.0" text-anchor="middle">2.1×</text></g><g><title>chumsky · read_str/atom: 818 ns ± 63.6 ns, 38× the time of std</title><rect class="s4" x="366.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="38.0" text-anchor="middle">38×</text></g><g><title>pest · read_str/atom: 457 ns ± 55.7 ns, 21× the time of std</title><rect class="s4" x="429.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="38.0" text-anchor="middle">21×</text></g><g><title>peg · read_str/atom: 33.7 ns ± 2.20 ns, 1.6× the time of std</title><rect class="s1" x="492.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="38.0" text-anchor="middle">1.6×</text></g><g><title>lalrpop · read_str/atom: 2.41 µs ± 309 ns, 112× the time of std</title><rect class="s4" x="555.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="38.0" text-anchor="middle">112×</text></g><g><title>logos · read_str/atom: 23.7 ns ± 1.82 ns, 1.1× the time of std</title><rect class="c0" x="618.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="38.0" text-anchor="middle">1.1×</text></g><g><title>regex · read_str/atom: 271 ns ± 21.2 ns, 13× the time of std</title><rect class="s4" x="681.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="38.0" text-anchor="middle">13×</text></g><g><title>stacker · read_str/atom: 22.2 ns ± 1.02 ns, 1.0× the time of std</title><rect class="c0" x="744.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="38.0" text-anchor="middle">1.0×</text></g><g><title>combine · read_str/atom: 393 ns ± 16.1 ns, 18× the time of std</title><rect class="s4" x="807.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="38.0" text-anchor="middle">18×</text></g>
-<text class="t" x="166.0" y="62.0" text-anchor="end" font-family="monospace">read_str/collections</text><g><title>std · read_str/collections: 880 ns ± 59.3 ns (the baseline)</title><rect class="c0" x="177.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="62.0" text-anchor="middle" font-style="italic">880 ns</text></g><g><title>nom · read_str/collections: 3.18 µs ± 32.8 ns, 3.6× the time of std</title><rect class="s2" x="240.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="62.0" text-anchor="middle">3.6×</text></g><g><title>winnow · read_str/collections: 1.47 µs ± 124 ns, 1.7× the time of std</title><rect class="s1" x="303.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="62.0" text-anchor="middle">1.7×</text></g><g><title>chumsky · read_str/collections: 14.3 µs ± 1.40 µs, 16× the time of std</title><rect class="s4" x="366.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="62.0" text-anchor="middle">16×</text></g><g><title>pest · read_str/collections: 9.05 µs ± 547 ns, 10× the time of std</title><rect class="s4" x="429.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="62.0" text-anchor="middle">10×</text></g><g><title>peg · read_str/collections: 1.13 µs ± 53.4 ns, 1.3× the time of std</title><rect class="s1" x="492.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="62.0" text-anchor="middle">1.3×</text></g><g><title>lalrpop · read_str/collections: 16.0 µs ± 1.99 µs, 18× the time of std</title><rect class="s4" x="555.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="62.0" text-anchor="middle">18×</text></g><g><title>logos · read_str/collections: 769 ns ± 54.3 ns, 0.87× the time of std</title><rect class="c0" x="618.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="62.0" text-anchor="middle">0.87×</text></g><g><title>regex · read_str/collections: 4.36 µs ± 424 ns, 5.0× the time of std</title><rect class="s3" x="681.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="62.0" text-anchor="middle">5.0×</text></g><g><title>stacker · read_str/collections: 923 ns ± 112 ns, 1.0× the time of std</title><rect class="c0" x="744.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="62.0" text-anchor="middle">1.0×</text></g><g><title>combine · read_str/collections: 8.81 µs ± 439 ns, 10× the time of std</title><rect class="s4" x="807.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="62.0" text-anchor="middle">10×</text></g>
-<text class="t" x="166.0" y="86.0" text-anchor="end" font-family="monospace">read_str/list</text><g><title>std · read_str/list: 363 ns ± 73.9 ns (the baseline)</title><rect class="c0" x="177.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="86.0" text-anchor="middle" font-style="italic">363 ns</text></g><g><title>nom · read_str/list: 1.62 µs ± 64.8 ns, 4.5× the time of std</title><rect class="s3" x="240.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="270.5" y="86.0" text-anchor="middle">4.5×</text></g><g><title>winnow · read_str/list: 571 ns ± 29.7 ns, 1.6× the time of std</title><rect class="s1" x="303.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="86.0" text-anchor="middle">1.6×</text></g><g><title>chumsky · read_str/list: 7.54 µs ± 505 ns, 21× the time of std</title><rect class="s4" x="366.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="86.0" text-anchor="middle">21×</text></g><g><title>pest · read_str/list: 4.33 µs ± 247 ns, 12× the time of std</title><rect class="s4" x="429.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="86.0" text-anchor="middle">12×</text></g><g><title>peg · read_str/list: 533 ns ± 48.1 ns, 1.5× the time of std</title><rect class="s1" x="492.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="86.0" text-anchor="middle">1.5×</text></g><g><title>lalrpop · read_str/list: 4.85 µs ± 214 ns, 13× the time of std</title><rect class="s4" x="555.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="86.0" text-anchor="middle">13×</text></g><g><title>logos · read_str/list: 358 ns ± 17.1 ns, 0.99× the time of std</title><rect class="c0" x="618.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="86.0" text-anchor="middle">0.99×</text></g><g><title>regex · read_str/list: 2.21 µs ± 245 ns, 6.1× the time of std</title><rect class="s3" x="681.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="86.0" text-anchor="middle">6.1×</text></g><g><title>stacker · read_str/list: 359 ns ± 22.5 ns, 0.99× the time of std</title><rect class="c0" x="744.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="86.0" text-anchor="middle">0.99×</text></g><g><title>combine · read_str/list: 4.69 µs ± 311 ns, 13× the time of std</title><rect class="s4" x="807.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="86.0" text-anchor="middle">13×</text></g>
-<text class="t" x="166.0" y="110.0" text-anchor="end" font-family="monospace">read_str/nested</text><g><title>std · read_str/nested: 934 ns ± 73.3 ns (the baseline)</title><rect class="c0" x="177.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="110.0" text-anchor="middle" font-style="italic">934 ns</text></g><g><title>nom · read_str/nested: 4.90 µs ± 352 ns, 5.3× the time of std</title><rect class="s3" x="240.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="270.5" y="110.0" text-anchor="middle">5.3×</text></g><g><title>winnow · read_str/nested: 2.21 µs ± 41.5 ns, 2.4× the time of std</title><rect class="s2" x="303.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="110.0" text-anchor="middle">2.4×</text></g><g><title>chumsky · read_str/nested: 21.1 µs ± 1.58 µs, 23× the time of std</title><rect class="s4" x="366.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="110.0" text-anchor="middle">23×</text></g><g><title>pest · read_str/nested: 14.5 µs ± 897 ns, 15× the time of std</title><rect class="s4" x="429.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="110.0" text-anchor="middle">15×</text></g><g><title>peg · read_str/nested: 1.66 µs ± 108 ns, 1.8× the time of std</title><rect class="s1" x="492.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="110.0" text-anchor="middle">1.8×</text></g><g><title>lalrpop · read_str/nested: 11.6 µs ± 1.01 µs, 12× the time of std</title><rect class="s4" x="555.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="110.0" text-anchor="middle">12×</text></g><g><title>logos · read_str/nested: 929 ns ± 111 ns, 1.0× the time of std</title><rect class="c0" x="618.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="110.0" text-anchor="middle">1.0×</text></g><g><title>regex · read_str/nested: 6.22 µs ± 851 ns, 6.7× the time of std</title><rect class="s3" x="681.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="110.0" text-anchor="middle">6.7×</text></g><g><title>stacker · read_str/nested: 1.05 µs ± 92.3 ns, 1.1× the time of std</title><rect class="c0" x="744.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="110.0" text-anchor="middle">1.1×</text></g><g><title>combine · read_str/nested: 12.3 µs ± 520 ns, 13× the time of std</title><rect class="s4" x="807.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="110.0" text-anchor="middle">13×</text></g>
-<text class="t" x="166.0" y="134.0" text-anchor="end" font-family="monospace">read_str/program</text><g><title>std · read_str/program: 15.2 µs ± 1.88 µs (the baseline)</title><rect class="c0" x="177.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="134.0" text-anchor="middle" font-style="italic">15.2 µs</text></g><g><title>nom · read_str/program: 57.0 µs ± 4.40 µs, 3.8× the time of std</title><rect class="s2" x="240.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="134.0" text-anchor="middle">3.8×</text></g><g><title>winnow · read_str/program: 35.5 µs ± 1.91 µs, 2.3× the time of std</title><rect class="s2" x="303.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="134.0" text-anchor="middle">2.3×</text></g><g><title>chumsky · read_str/program: 255 µs ± 13.1 µs, 17× the time of std</title><rect class="s4" x="366.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="134.0" text-anchor="middle">17×</text></g><g><title>pest · read_str/program: 176 µs ± 10.7 µs, 12× the time of std</title><rect class="s4" x="429.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="134.0" text-anchor="middle">12×</text></g><g><title>peg · read_str/program: 22.0 µs ± 975 ns, 1.5× the time of std</title><rect class="s1" x="492.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="134.0" text-anchor="middle">1.5×</text></g><g><title>lalrpop · read_str/program: 66.5 µs ± 5.29 µs, 4.4× the time of std</title><rect class="s3" x="555.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="134.0" text-anchor="middle">4.4×</text></g><g><title>logos · read_str/program: 10.6 µs ± 846 ns, 0.70× the time of std</title><rect class="f1" x="618.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="134.0" text-anchor="middle">0.70×</text></g><g><title>regex · read_str/program: 73.4 µs ± 4.56 µs, 4.8× the time of std</title><rect class="s3" x="681.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="134.0" text-anchor="middle">4.8×</text></g><g><title>stacker · read_str/program: 15.0 µs ± 1.25 µs, 0.99× the time of std</title><rect class="c0" x="744.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="134.0" text-anchor="middle">0.99×</text></g><g><title>combine · read_str/program: 139 µs ± 5.54 µs, 9.2× the time of std</title><rect class="s4" x="807.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="134.0" text-anchor="middle">9.2×</text></g>
-<text class="t" x="166.0" y="158.0" text-anchor="end" font-family="monospace">read_str/quoting</text><g><title>std · read_str/quoting: 881 ns ± 54.4 ns (the baseline)</title><rect class="c0" x="177.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="158.0" text-anchor="middle" font-style="italic">881 ns</text></g><g><title>nom · read_str/quoting: 3.29 µs ± 177 ns, 3.7× the time of std</title><rect class="s2" x="240.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="158.0" text-anchor="middle">3.7×</text></g><g><title>winnow · read_str/quoting: 1.54 µs ± 134 ns, 1.8× the time of std</title><rect class="s1" x="303.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="158.0" text-anchor="middle">1.8×</text></g><g><title>chumsky · read_str/quoting: 14.2 µs ± 1.53 µs, 16× the time of std</title><rect class="s4" x="366.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="158.0" text-anchor="middle">16×</text></g><g><title>pest · read_str/quoting: 9.84 µs ± 890 ns, 11× the time of std</title><rect class="s4" x="429.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="158.0" text-anchor="middle">11×</text></g><g><title>peg · read_str/quoting: 1.23 µs ± 47.6 ns, 1.4× the time of std</title><rect class="s1" x="492.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="158.0" text-anchor="middle">1.4×</text></g><g><title>lalrpop · read_str/quoting: 16.2 µs ± 2.05 µs, 18× the time of std</title><rect class="s4" x="555.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="158.0" text-anchor="middle">18×</text></g><g><title>logos · read_str/quoting: 865 ns ± 95.9 ns, 0.98× the time of std</title><rect class="c0" x="618.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="158.0" text-anchor="middle">0.98×</text></g><g><title>regex · read_str/quoting: 4.86 µs ± 406 ns, 5.5× the time of std</title><rect class="s3" x="681.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="158.0" text-anchor="middle">5.5×</text></g><g><title>stacker · read_str/quoting: 948 ns ± 87.4 ns, 1.1× the time of std</title><rect class="c0" x="744.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="158.0" text-anchor="middle">1.1×</text></g><g><title>combine · read_str/quoting: 9.12 µs ± 427 ns, 10× the time of std</title><rect class="s4" x="807.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="158.0" text-anchor="middle">10×</text></g>
-<text class="t" x="166.0" y="182.0" text-anchor="end" font-family="monospace">read_str/string</text><g><title>std · read_str/string: 248 ns ± 9.98 ns (the baseline)</title><rect class="c0" x="177.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="182.0" text-anchor="middle" font-style="italic">248 ns</text></g><g><title>nom · read_str/string: 276 ns ± 2.31 ns, 1.1× the time of std</title><rect class="c0" x="240.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="182.0" text-anchor="middle">1.1×</text></g><g><title>winnow · read_str/string: 135 ns ± 10.9 ns, 0.54× the time of std</title><rect class="f1" x="303.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="182.0" text-anchor="middle">0.54×</text></g><g><title>chumsky · read_str/string: 1.37 µs ± 148 ns, 5.5× the time of std</title><rect class="s3" x="366.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="182.0" text-anchor="middle">5.5×</text></g><g><title>pest · read_str/string: 1.37 µs ± 133 ns, 5.5× the time of std</title><rect class="s3" x="429.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="182.0" text-anchor="middle">5.5×</text></g><g><title>peg · read_str/string: 386 ns ± 45.5 ns, 1.6× the time of std</title><rect class="s1" x="492.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="182.0" text-anchor="middle">1.6×</text></g><g><title>lalrpop · read_str/string: 5.14 µs ± 481 ns, 21× the time of std</title><rect class="s4" x="555.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="182.0" text-anchor="middle">21×</text></g><g><title>logos · read_str/string: 106 ns ± 9.60 ns, 0.42× the time of std</title><rect class="f2" x="618.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="182.0" text-anchor="middle">0.42×</text></g><g><title>regex · read_str/string: 1.79 µs ± 265 ns, 7.2× the time of std</title><rect class="s3" x="681.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="182.0" text-anchor="middle">7.2×</text></g><g><title>stacker · read_str/string: 285 ns ± 17.5 ns, 1.1× the time of std</title><rect class="c0" x="744.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="182.0" text-anchor="middle">1.1×</text></g><g><title>combine · read_str/string: 1.98 µs ± 89.9 ns, 8.0× the time of std</title><rect class="s3" x="807.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="182.0" text-anchor="middle">8.0×</text></g>
-<text class="t" x="166.0" y="206.0" text-anchor="end" font-family="monospace">read_str/symbol</text><g><title>std · read_str/symbol: 69.4 ns ± 4.04 ns (the baseline)</title><rect class="c0" x="177.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="206.0" text-anchor="middle" font-style="italic">69.4 ns</text></g><g><title>nom · read_str/symbol: 175 ns ± 12.3 ns, 2.5× the time of std</title><rect class="s2" x="240.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="206.0" text-anchor="middle">2.5×</text></g><g><title>winnow · read_str/symbol: 96.8 ns ± 7.78 ns, 1.4× the time of std</title><rect class="s1" x="303.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="206.0" text-anchor="middle">1.4×</text></g><g><title>chumsky · read_str/symbol: 1.16 µs ± 111 ns, 17× the time of std</title><rect class="s4" x="366.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="206.0" text-anchor="middle">17×</text></g><g><title>pest · read_str/symbol: 1.21 µs ± 86.6 ns, 17× the time of std</title><rect class="s4" x="429.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="206.0" text-anchor="middle">17×</text></g><g><title>peg · read_str/symbol: 95.2 ns ± 7.49 ns, 1.4× the time of std</title><rect class="s1" x="492.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="206.0" text-anchor="middle">1.4×</text></g><g><title>lalrpop · read_str/symbol: 2.98 µs ± 277 ns, 43× the time of std</title><rect class="s4" x="555.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="206.0" text-anchor="middle">43×</text></g><g><title>logos · read_str/symbol: 29.3 ns ± 1.42 ns, 0.42× the time of std</title><rect class="f2" x="618.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="206.0" text-anchor="middle">0.42×</text></g><g><title>regex · read_str/symbol: 488 ns ± 51.8 ns, 7.0× the time of std</title><rect class="s3" x="681.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="206.0" text-anchor="middle">7.0×</text></g><g><title>stacker · read_str/symbol: 69.6 ns ± 2.49 ns, 1.0× the time of std</title><rect class="c0" x="744.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="206.0" text-anchor="middle">1.0×</text></g><g><title>combine · read_str/symbol: 512 ns ± 26.5 ns, 7.4× the time of std</title><rect class="s3" x="807.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="206.0" text-anchor="middle">7.4×</text></g>
-<rect class="f4" x="5.0" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="51.8" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="100.7" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="147.5" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="196.3" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="243.2" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="292.0" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="338.8" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="387.7" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="434.5" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="483.3" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="530.2" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="579.0" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="625.8" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="674.7" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="721.5" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="770.3" y="228.0" width="93.7" height="10" rx="2"/><text class="m" x="817.2" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
+<figure class="malc"><svg viewBox="0 0 932 268" style="max-width:932px;min-width:746px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Reader: time of each implementation relative to std, per workload</title>
+<text class="t" x="207.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="270.5" y="14.0" text-anchor="middle" font-weight="600">nom</text><text class="t" x="333.5" y="14.0" text-anchor="middle" font-weight="600">winnow</text><text class="t" x="396.5" y="14.0" text-anchor="middle" font-weight="600">chumsky</text><text class="t" x="459.5" y="14.0" text-anchor="middle" font-weight="600">pest</text><text class="t" x="522.5" y="14.0" text-anchor="middle" font-weight="600">peg</text><text class="t" x="585.5" y="14.0" text-anchor="middle" font-weight="600">lalrpop</text><text class="t" x="648.5" y="14.0" text-anchor="middle" font-weight="600">logos</text><text class="t" x="711.5" y="14.0" text-anchor="middle" font-weight="600">regex</text><text class="t" x="774.5" y="14.0" text-anchor="middle" font-weight="600">stacker</text><text class="t" x="837.5" y="14.0" text-anchor="middle" font-weight="600">combine</text><text class="t" x="900.5" y="14.0" text-anchor="middle" font-weight="600">parts</text>
+<text class="t" x="166.0" y="38.0" text-anchor="end" font-family="monospace">read_str/atom</text><g><title>std · read_str/atom: 23.3 ns ± 0.19 ns (the baseline)</title><rect class="c0" x="177.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="38.0" text-anchor="middle" font-style="italic">23.3 ns</text></g><g><title>nom · read_str/atom: 119 ns ± 0.16 ns, 5.1× the time of std</title><rect class="s3" x="240.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="270.5" y="38.0" text-anchor="middle">5.1×</text></g><g><title>winnow · read_str/atom: 43.7 ns ± 0.03 ns, 1.9× the time of std</title><rect class="s1" x="303.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="38.0" text-anchor="middle">1.9×</text></g><g><title>chumsky · read_str/atom: 775 ns ± 2.00 ns, 33× the time of std</title><rect class="s4" x="366.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="38.0" text-anchor="middle">33×</text></g><g><title>pest · read_str/atom: 438 ns ± 2.05 ns, 19× the time of std</title><rect class="s4" x="429.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="38.0" text-anchor="middle">19×</text></g><g><title>peg · read_str/atom: 30.6 ns ± 0.41 ns, 1.3× the time of std</title><rect class="s1" x="492.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="38.0" text-anchor="middle">1.3×</text></g><g><title>lalrpop · read_str/atom: 2.11 µs ± 8.75 ns, 91× the time of std</title><rect class="s4" x="555.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="38.0" text-anchor="middle">91×</text></g><g><title>logos · read_str/atom: 23.4 ns ± 0.05 ns, 1.0× the time of std</title><rect class="c0" x="618.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="38.0" text-anchor="middle">1.0×</text></g><g><title>regex · read_str/atom: 269 ns ± 0.73 ns, 12× the time of std</title><rect class="s4" x="681.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="38.0" text-anchor="middle">12×</text></g><g><title>stacker · read_str/atom: 22.1 ns ± 0.09 ns, 0.95× the time of std</title><rect class="c0" x="744.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="38.0" text-anchor="middle">0.95×</text></g><g><title>combine · read_str/atom: 389 ns ± 0.81 ns, 17× the time of std</title><rect class="s4" x="807.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="38.0" text-anchor="middle">17×</text></g><g><title>parts · read_str/atom: 23.6 ns ± 0.13 ns, 1.0× the time of std</title><rect class="c0" x="870.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="38.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="166.0" y="62.0" text-anchor="end" font-family="monospace">read_str/collections</text><g><title>std · read_str/collections: 901 ns ± 4.43 ns (the baseline)</title><rect class="c0" x="177.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="62.0" text-anchor="middle" font-style="italic">901 ns</text></g><g><title>nom · read_str/collections: 3.38 µs ± 10.3 ns, 3.8× the time of std</title><rect class="s2" x="240.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="62.0" text-anchor="middle">3.8×</text></g><g><title>winnow · read_str/collections: 1.39 µs ± 6.72 ns, 1.5× the time of std</title><rect class="s1" x="303.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="62.0" text-anchor="middle">1.5×</text></g><g><title>chumsky · read_str/collections: 13.3 µs ± 32.5 ns, 15× the time of std</title><rect class="s4" x="366.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="62.0" text-anchor="middle">15×</text></g><g><title>pest · read_str/collections: 8.68 µs ± 25.9 ns, 9.6× the time of std</title><rect class="s4" x="429.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="62.0" text-anchor="middle">9.6×</text></g><g><title>peg · read_str/collections: 1.07 µs ± 6.29 ns, 1.2× the time of std</title><rect class="c0" x="492.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="62.0" text-anchor="middle">1.2×</text></g><g><title>lalrpop · read_str/collections: 14.7 µs ± 103 ns, 16× the time of std</title><rect class="s4" x="555.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="62.0" text-anchor="middle">16×</text></g><g><title>logos · read_str/collections: 749 ns ± 2.43 ns, 0.83× the time of std</title><rect class="c0" x="618.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="62.0" text-anchor="middle">0.83×</text></g><g><title>regex · read_str/collections: 4.38 µs ± 16.0 ns, 4.9× the time of std</title><rect class="s3" x="681.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="62.0" text-anchor="middle">4.9×</text></g><g><title>stacker · read_str/collections: 894 ns ± 3.82 ns, 0.99× the time of std</title><rect class="c0" x="744.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="62.0" text-anchor="middle">0.99×</text></g><g><title>combine · read_str/collections: 8.67 µs ± 20.5 ns, 9.6× the time of std</title><rect class="s4" x="807.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="62.0" text-anchor="middle">9.6×</text></g><g><title>parts · read_str/collections: 902 ns ± 2.63 ns, 1.0× the time of std</title><rect class="c0" x="870.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="62.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="166.0" y="86.0" text-anchor="end" font-family="monospace">read_str/list</text><g><title>std · read_str/list: 381 ns ± 1.80 ns (the baseline)</title><rect class="c0" x="177.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="86.0" text-anchor="middle" font-style="italic">381 ns</text></g><g><title>nom · read_str/list: 1.64 µs ± 3.17 ns, 4.3× the time of std</title><rect class="s3" x="240.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="270.5" y="86.0" text-anchor="middle">4.3×</text></g><g><title>winnow · read_str/list: 571 ns ± 2.41 ns, 1.5× the time of std</title><rect class="s1" x="303.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="86.0" text-anchor="middle">1.5×</text></g><g><title>chumsky · read_str/list: 7.33 µs ± 13.6 ns, 19× the time of std</title><rect class="s4" x="366.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="86.0" text-anchor="middle">19×</text></g><g><title>pest · read_str/list: 4.25 µs ± 13.0 ns, 11× the time of std</title><rect class="s4" x="429.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="86.0" text-anchor="middle">11×</text></g><g><title>peg · read_str/list: 469 ns ± 1.78 ns, 1.2× the time of std</title><rect class="c0" x="492.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="86.0" text-anchor="middle">1.2×</text></g><g><title>lalrpop · read_str/list: 4.97 µs ± 24.0 ns, 13× the time of std</title><rect class="s4" x="555.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="86.0" text-anchor="middle">13×</text></g><g><title>logos · read_str/list: 340 ns ± 1.50 ns, 0.89× the time of std</title><rect class="c0" x="618.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="86.0" text-anchor="middle">0.89×</text></g><g><title>regex · read_str/list: 2.17 µs ± 8.35 ns, 5.7× the time of std</title><rect class="s3" x="681.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="86.0" text-anchor="middle">5.7×</text></g><g><title>stacker · read_str/list: 352 ns ± 2.60 ns, 0.92× the time of std</title><rect class="c0" x="744.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="86.0" text-anchor="middle">0.92×</text></g><g><title>combine · read_str/list: 4.58 µs ± 10.9 ns, 12× the time of std</title><rect class="s4" x="807.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="86.0" text-anchor="middle">12×</text></g><g><title>parts · read_str/list: 374 ns ± 1.10 ns, 0.98× the time of std</title><rect class="c0" x="870.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="86.0" text-anchor="middle">0.98×</text></g>
+<text class="t" x="166.0" y="110.0" text-anchor="end" font-family="monospace">read_str/nested</text><g><title>std · read_str/nested: 1.06 µs ± 7.48 ns (the baseline)</title><rect class="c0" x="177.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="110.0" text-anchor="middle" font-style="italic">1.06 µs</text></g><g><title>nom · read_str/nested: 4.98 µs ± 6.08 ns, 4.7× the time of std</title><rect class="s3" x="240.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="270.5" y="110.0" text-anchor="middle">4.7×</text></g><g><title>winnow · read_str/nested: 2.19 µs ± 7.56 ns, 2.1× the time of std</title><rect class="s2" x="303.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="110.0" text-anchor="middle">2.1×</text></g><g><title>chumsky · read_str/nested: 20.3 µs ± 37.3 ns, 19× the time of std</title><rect class="s4" x="366.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="110.0" text-anchor="middle">19×</text></g><g><title>pest · read_str/nested: 14.1 µs ± 41.4 ns, 13× the time of std</title><rect class="s4" x="429.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="110.0" text-anchor="middle">13×</text></g><g><title>peg · read_str/nested: 1.51 µs ± 10.2 ns, 1.4× the time of std</title><rect class="s1" x="492.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="110.0" text-anchor="middle">1.4×</text></g><g><title>lalrpop · read_str/nested: 11.3 µs ± 87.2 ns, 11× the time of std</title><rect class="s4" x="555.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="110.0" text-anchor="middle">11×</text></g><g><title>logos · read_str/nested: 874 ns ± 8.28 ns, 0.82× the time of std</title><rect class="c0" x="618.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="110.0" text-anchor="middle">0.82×</text></g><g><title>regex · read_str/nested: 6.10 µs ± 14.5 ns, 5.7× the time of std</title><rect class="s3" x="681.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="110.0" text-anchor="middle">5.7×</text></g><g><title>stacker · read_str/nested: 978 ns ± 6.38 ns, 0.92× the time of std</title><rect class="c0" x="744.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="110.0" text-anchor="middle">0.92×</text></g><g><title>combine · read_str/nested: 12.1 µs ± 38.9 ns, 11× the time of std</title><rect class="s4" x="807.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="110.0" text-anchor="middle">11×</text></g><g><title>parts · read_str/nested: 1.12 µs ± 4.11 ns, 1.1× the time of std</title><rect class="c0" x="870.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="110.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="166.0" y="134.0" text-anchor="end" font-family="monospace">read_str/program</text><g><title>std · read_str/program: 14.8 µs ± 101 ns (the baseline)</title><rect class="c0" x="177.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="134.0" text-anchor="middle" font-style="italic">14.8 µs</text></g><g><title>nom · read_str/program: 56.7 µs ± 84.5 ns, 3.8× the time of std</title><rect class="s2" x="240.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="134.0" text-anchor="middle">3.8×</text></g><g><title>winnow · read_str/program: 34.8 µs ± 106 ns, 2.4× the time of std</title><rect class="s2" x="303.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="134.0" text-anchor="middle">2.4×</text></g><g><title>chumsky · read_str/program: 246 µs ± 510 ns, 17× the time of std</title><rect class="s4" x="366.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="134.0" text-anchor="middle">17×</text></g><g><title>pest · read_str/program: 170 µs ± 518 ns, 11× the time of std</title><rect class="s4" x="429.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="134.0" text-anchor="middle">11×</text></g><g><title>peg · read_str/program: 20.0 µs ± 57.7 ns, 1.4× the time of std</title><rect class="s1" x="492.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="134.0" text-anchor="middle">1.4×</text></g><g><title>lalrpop · read_str/program: 64.8 µs ± 374 ns, 4.4× the time of std</title><rect class="s3" x="555.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="134.0" text-anchor="middle">4.4×</text></g><g><title>logos · read_str/program: 10.7 µs ± 61.1 ns, 0.72× the time of std</title><rect class="f1" x="618.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="134.0" text-anchor="middle">0.72×</text></g><g><title>regex · read_str/program: 73.6 µs ± 325 ns, 5.0× the time of std</title><rect class="s3" x="681.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="134.0" text-anchor="middle">5.0×</text></g><g><title>stacker · read_str/program: 14.0 µs ± 51.8 ns, 0.95× the time of std</title><rect class="c0" x="744.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="134.0" text-anchor="middle">0.95×</text></g><g><title>combine · read_str/program: 140 µs ± 444 ns, 9.5× the time of std</title><rect class="s4" x="807.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="134.0" text-anchor="middle">9.5×</text></g><g><title>parts · read_str/program: 14.0 µs ± 78.4 ns, 0.95× the time of std</title><rect class="c0" x="870.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="134.0" text-anchor="middle">0.95×</text></g>
+<text class="t" x="166.0" y="158.0" text-anchor="end" font-family="monospace">read_str/quoting</text><g><title>std · read_str/quoting: 919 ns ± 5.57 ns (the baseline)</title><rect class="c0" x="177.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="158.0" text-anchor="middle" font-style="italic">919 ns</text></g><g><title>nom · read_str/quoting: 3.28 µs ± 6.52 ns, 3.6× the time of std</title><rect class="s2" x="240.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="158.0" text-anchor="middle">3.6×</text></g><g><title>winnow · read_str/quoting: 1.49 µs ± 7.58 ns, 1.6× the time of std</title><rect class="s1" x="303.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="158.0" text-anchor="middle">1.6×</text></g><g><title>chumsky · read_str/quoting: 13.5 µs ± 24.8 ns, 15× the time of std</title><rect class="s4" x="366.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="158.0" text-anchor="middle">15×</text></g><g><title>pest · read_str/quoting: 9.00 µs ± 23.8 ns, 9.8× the time of std</title><rect class="s4" x="429.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="158.0" text-anchor="middle">9.8×</text></g><g><title>peg · read_str/quoting: 1.17 µs ± 3.27 ns, 1.3× the time of std</title><rect class="s1" x="492.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="158.0" text-anchor="middle">1.3×</text></g><g><title>lalrpop · read_str/quoting: 15.2 µs ± 149 ns, 16× the time of std</title><rect class="s4" x="555.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="158.0" text-anchor="middle">16×</text></g><g><title>logos · read_str/quoting: 824 ns ± 2.92 ns, 0.90× the time of std</title><rect class="c0" x="618.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="158.0" text-anchor="middle">0.90×</text></g><g><title>regex · read_str/quoting: 4.70 µs ± 13.3 ns, 5.1× the time of std</title><rect class="s3" x="681.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="158.0" text-anchor="middle">5.1×</text></g><g><title>stacker · read_str/quoting: 901 ns ± 2.97 ns, 0.98× the time of std</title><rect class="c0" x="744.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="158.0" text-anchor="middle">0.98×</text></g><g><title>combine · read_str/quoting: 9.04 µs ± 13.9 ns, 9.8× the time of std</title><rect class="s4" x="807.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="158.0" text-anchor="middle">9.8×</text></g><g><title>parts · read_str/quoting: 1.04 µs ± 4.35 ns, 1.1× the time of std</title><rect class="c0" x="870.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="158.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="166.0" y="182.0" text-anchor="end" font-family="monospace">read_str/string</text><g><title>std · read_str/string: 220 ns ± 1.44 ns (the baseline)</title><rect class="c0" x="177.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="182.0" text-anchor="middle" font-style="italic">220 ns</text></g><g><title>nom · read_str/string: 280 ns ± 0.47 ns, 1.3× the time of std</title><rect class="s1" x="240.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="182.0" text-anchor="middle">1.3×</text></g><g><title>winnow · read_str/string: 121 ns ± 0.59 ns, 0.55× the time of std</title><rect class="f1" x="303.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="182.0" text-anchor="middle">0.55×</text></g><g><title>chumsky · read_str/string: 1.24 µs ± 4.60 ns, 5.6× the time of std</title><rect class="s3" x="366.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="182.0" text-anchor="middle">5.6×</text></g><g><title>pest · read_str/string: 1.31 µs ± 14.3 ns, 5.9× the time of std</title><rect class="s3" x="429.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="182.0" text-anchor="middle">5.9×</text></g><g><title>peg · read_str/string: 368 ns ± 1.58 ns, 1.7× the time of std</title><rect class="s1" x="492.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="182.0" text-anchor="middle">1.7×</text></g><g><title>lalrpop · read_str/string: 4.75 µs ± 16.5 ns, 22× the time of std</title><rect class="s4" x="555.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="182.0" text-anchor="middle">22×</text></g><g><title>logos · read_str/string: 112 ns ± 3.05 ns, 0.51× the time of std</title><rect class="f1" x="618.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="182.0" text-anchor="middle">0.51×</text></g><g><title>regex · read_str/string: 1.67 µs ± 4.55 ns, 7.6× the time of std</title><rect class="s3" x="681.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="182.0" text-anchor="middle">7.6×</text></g><g><title>stacker · read_str/string: 272 ns ± 1.86 ns, 1.2× the time of std</title><rect class="c0" x="744.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="182.0" text-anchor="middle">1.2×</text></g><g><title>combine · read_str/string: 1.96 µs ± 3.04 ns, 8.9× the time of std</title><rect class="s4" x="807.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="182.0" text-anchor="middle">8.9×</text></g><g><title>parts · read_str/string: 195 ns ± 2.77 ns, 0.89× the time of std</title><rect class="c0" x="870.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="182.0" text-anchor="middle">0.89×</text></g>
+<text class="t" x="166.0" y="206.0" text-anchor="end" font-family="monospace">read_str/symbol</text><g><title>std · read_str/symbol: 70.6 ns ± 0.46 ns (the baseline)</title><rect class="c0" x="177.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="206.0" text-anchor="middle" font-style="italic">70.6 ns</text></g><g><title>nom · read_str/symbol: 174 ns ± 0.22 ns, 2.5× the time of std</title><rect class="s2" x="240.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="206.0" text-anchor="middle">2.5×</text></g><g><title>winnow · read_str/symbol: 97.0 ns ± 0.23 ns, 1.4× the time of std</title><rect class="s1" x="303.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="206.0" text-anchor="middle">1.4×</text></g><g><title>chumsky · read_str/symbol: 1.01 µs ± 3.22 ns, 14× the time of std</title><rect class="s4" x="366.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="396.5" y="206.0" text-anchor="middle">14×</text></g><g><title>pest · read_str/symbol: 1.18 µs ± 3.30 ns, 17× the time of std</title><rect class="s4" x="429.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="459.5" y="206.0" text-anchor="middle">17×</text></g><g><title>peg · read_str/symbol: 89.3 ns ± 0.37 ns, 1.3× the time of std</title><rect class="s1" x="492.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="522.5" y="206.0" text-anchor="middle">1.3×</text></g><g><title>lalrpop · read_str/symbol: 2.84 µs ± 9.70 ns, 40× the time of std</title><rect class="s4" x="555.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="585.5" y="206.0" text-anchor="middle">40×</text></g><g><title>logos · read_str/symbol: 30.1 ns ± 0.08 ns, 0.43× the time of std</title><rect class="f2" x="618.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="648.5" y="206.0" text-anchor="middle">0.43×</text></g><g><title>regex · read_str/symbol: 471 ns ± 0.94 ns, 6.7× the time of std</title><rect class="s3" x="681.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="711.5" y="206.0" text-anchor="middle">6.7×</text></g><g><title>stacker · read_str/symbol: 67.5 ns ± 0.57 ns, 0.96× the time of std</title><rect class="c0" x="744.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="774.5" y="206.0" text-anchor="middle">0.96×</text></g><g><title>combine · read_str/symbol: 498 ns ± 2.65 ns, 7.1× the time of std</title><rect class="s3" x="807.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="837.5" y="206.0" text-anchor="middle">7.1×</text></g><g><title>parts · read_str/symbol: 45.1 ns ± 0.22 ns, 0.64× the time of std</title><rect class="f1" x="870.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="900.5" y="206.0" text-anchor="middle">0.64×</text></g>
+<rect class="f4" x="5.0" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="55.3" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="107.7" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="158.0" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="210.3" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="260.7" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="313.0" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="363.3" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="415.7" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="466.0" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="518.3" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="568.7" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="621.0" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="671.3" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="723.7" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="774.0" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="826.3" y="228.0" width="100.7" height="10" rx="2"/><text class="m" x="876.7" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
 </svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
 
 | implementation | workload | mean | std dev | throughput | vs previous |
 |---|---|---:|---:|---:|---:|
-| std | `read_str/atom` | 21.6 ns | 1.96 ns | 88.5 MiB/s | -38.7% |
-| std | `read_str/collections` | 880 ns | 59.3 ns | 62.9 MiB/s | -44.5% |
-| std | `read_str/list` | 363 ns | 73.9 ns | 63.1 MiB/s | -30.7% |
-| std | `read_str/nested` | 934 ns | 73.3 ns | 68.4 MiB/s | -37.9% |
-| std | `read_str/program` | 15.2 µs | 1.88 µs | 78.3 MiB/s | -33.0% |
-| std | `read_str/quoting` | 881 ns | 54.4 ns | 58.5 MiB/s | -27.0% |
-| std | `read_str/string` | 248 ns | 9.98 ns | 226 MiB/s | -31.9% |
-| std | `read_str/symbol` | 69.4 ns | 4.04 ns | 206 MiB/s | -39.0% |
-| nom | `read_str/atom` | 119 ns | 8.41 ns | 16.0 MiB/s | -41.0% |
-| nom | `read_str/collections` | 3.18 µs | 32.8 ns | 17.4 MiB/s | -31.5% |
-| nom | `read_str/list` | 1.62 µs | 64.8 ns | 14.1 MiB/s | -26.6% |
-| nom | `read_str/nested` | 4.90 µs | 352 ns | 13.0 MiB/s | -41.9% |
-| nom | `read_str/program` | 57.0 µs | 4.40 µs | 20.8 MiB/s | -30.0% |
-| nom | `read_str/quoting` | 3.29 µs | 177 ns | 15.6 MiB/s | -32.6% |
-| nom | `read_str/string` | 276 ns | 2.31 ns | 204 MiB/s | -38.7% |
-| nom | `read_str/symbol` | 175 ns | 12.3 ns | 81.6 MiB/s | -42.1% |
-| winnow | `read_str/atom` | 45.6 ns | 4.33 ns | 41.8 MiB/s | -24.1% |
-| winnow | `read_str/collections` | 1.47 µs | 124 ns | 37.5 MiB/s | -30.9% |
-| winnow | `read_str/list` | 571 ns | 29.7 ns | 40.1 MiB/s | -41.3% |
-| winnow | `read_str/nested` | 2.21 µs | 41.5 ns | 28.9 MiB/s | -40.6% |
-| winnow | `read_str/program` | 35.5 µs | 1.91 µs | 33.4 MiB/s | -43.0% |
-| winnow | `read_str/quoting` | 1.54 µs | 134 ns | 33.4 MiB/s | -24.3% |
-| winnow | `read_str/string` | 135 ns | 10.9 ns | 416 MiB/s | -36.4% |
-| winnow | `read_str/symbol` | 96.8 ns | 7.78 ns | 148 MiB/s | -23.1% |
-| chumsky | `read_str/atom` | 818 ns | 63.6 ns | 2.33 MiB/s | -33.0% |
-| chumsky | `read_str/collections` | 14.3 µs | 1.40 µs | 3.87 MiB/s | -20.5% |
-| chumsky | `read_str/list` | 7.54 µs | 505 ns | 3.04 MiB/s | -37.2% |
-| chumsky | `read_str/nested` | 21.1 µs | 1.58 µs | 3.03 MiB/s | -36.7% |
-| chumsky | `read_str/program` | 255 µs | 13.1 µs | 4.65 MiB/s | -47.6% |
-| chumsky | `read_str/quoting` | 14.2 µs | 1.53 µs | 3.62 MiB/s | -46.7% |
-| chumsky | `read_str/string` | 1.37 µs | 148 ns | 41.0 MiB/s | -31.0% |
-| chumsky | `read_str/symbol` | 1.16 µs | 111 ns | 12.4 MiB/s | -34.9% |
-| pest | `read_str/atom` | 457 ns | 55.7 ns | 4.17 MiB/s | -44.3% |
-| pest | `read_str/collections` | 9.05 µs | 547 ns | 6.11 MiB/s | -45.2% |
-| pest | `read_str/list` | 4.33 µs | 247 ns | 5.29 MiB/s | -54.9% |
-| pest | `read_str/nested` | 14.5 µs | 897 ns | 4.42 MiB/s | -44.2% |
-| pest | `read_str/program` | 176 µs | 10.7 µs | 6.73 MiB/s | -43.0% |
-| pest | `read_str/quoting` | 9.84 µs | 890 ns | 5.24 MiB/s | -47.3% |
-| pest | `read_str/string` | 1.37 µs | 133 ns | 40.9 MiB/s | -42.6% |
-| pest | `read_str/symbol` | 1.21 µs | 86.6 ns | 11.8 MiB/s | -36.8% |
-| peg | `read_str/atom` | 33.7 ns | 2.20 ns | 56.6 MiB/s | -48.4% |
-| peg | `read_str/collections` | 1.13 µs | 53.4 ns | 49.0 MiB/s | -63.7% |
-| peg | `read_str/list` | 533 ns | 48.1 ns | 42.9 MiB/s | -54.5% |
-| peg | `read_str/nested` | 1.66 µs | 108 ns | 38.5 MiB/s | -51.0% |
-| peg | `read_str/program` | 22.0 µs | 975 ns | 53.9 MiB/s | -42.8% |
-| peg | `read_str/quoting` | 1.23 µs | 47.6 ns | 41.8 MiB/s | -53.1% |
-| peg | `read_str/string` | 386 ns | 45.5 ns | 146 MiB/s | -38.1% |
-| peg | `read_str/symbol` | 95.2 ns | 7.49 ns | 150 MiB/s | -48.3% |
-| lalrpop | `read_str/atom` | 2.41 µs | 309 ns | 809 KiB/s | -46.4% |
-| lalrpop | `read_str/collections` | 16.0 µs | 1.99 µs | 3.45 MiB/s | -52.6% |
-| lalrpop | `read_str/list` | 4.85 µs | 214 ns | 4.72 MiB/s | -52.8% |
-| lalrpop | `read_str/nested` | 11.6 µs | 1.01 µs | 5.53 MiB/s | -53.7% |
-| lalrpop | `read_str/program` | 66.5 µs | 5.29 µs | 17.9 MiB/s | -48.9% |
-| lalrpop | `read_str/quoting` | 16.2 µs | 2.05 µs | 3.17 MiB/s | -69.0% |
-| lalrpop | `read_str/string` | 5.14 µs | 481 ns | 10.9 MiB/s | -61.8% |
-| lalrpop | `read_str/symbol` | 2.98 µs | 277 ns | 4.80 MiB/s | -40.8% |
-| logos | `read_str/atom` | 23.7 ns | 1.82 ns | 80.6 MiB/s | -31.9% |
-| logos | `read_str/collections` | 769 ns | 54.3 ns | 71.9 MiB/s | -46.2% |
-| logos | `read_str/list` | 358 ns | 17.1 ns | 63.9 MiB/s | -50.5% |
-| logos | `read_str/nested` | 929 ns | 111 ns | 68.8 MiB/s | -32.5% |
-| logos | `read_str/program` | 10.6 µs | 846 ns | 112 MiB/s | -57.1% |
-| logos | `read_str/quoting` | 865 ns | 95.9 ns | 59.6 MiB/s | -52.7% |
-| logos | `read_str/string` | 106 ns | 9.60 ns | 533 MiB/s | -28.8% |
-| logos | `read_str/symbol` | 29.3 ns | 1.42 ns | 488 MiB/s | -31.0% |
-| regex | `read_str/atom` | 271 ns | 21.2 ns | 7.03 MiB/s | -41.6% |
-| regex | `read_str/collections` | 4.36 µs | 424 ns | 12.7 MiB/s | -47.8% |
-| regex | `read_str/list` | 2.21 µs | 245 ns | 10.3 MiB/s | -44.4% |
-| regex | `read_str/nested` | 6.22 µs | 851 ns | 10.3 MiB/s | -48.2% |
-| regex | `read_str/program` | 73.4 µs | 4.56 µs | 16.2 MiB/s | -44.5% |
-| regex | `read_str/quoting` | 4.86 µs | 406 ns | 10.6 MiB/s | -45.2% |
-| regex | `read_str/string` | 1.79 µs | 265 ns | 31.4 MiB/s | -47.4% |
-| regex | `read_str/symbol` | 488 ns | 51.8 ns | 29.3 MiB/s | -39.8% |
-| stacker | `read_str/atom` | 22.2 ns | 1.02 ns | 85.8 MiB/s | new |
-| stacker | `read_str/collections` | 923 ns | 112 ns | 60.0 MiB/s | new |
-| stacker | `read_str/list` | 359 ns | 22.5 ns | 63.7 MiB/s | new |
-| stacker | `read_str/nested` | 1.05 µs | 92.3 ns | 60.8 MiB/s | new |
-| stacker | `read_str/program` | 15.0 µs | 1.25 µs | 78.9 MiB/s | new |
-| stacker | `read_str/quoting` | 948 ns | 87.4 ns | 54.3 MiB/s | new |
-| stacker | `read_str/string` | 285 ns | 17.5 ns | 197 MiB/s | new |
-| stacker | `read_str/symbol` | 69.6 ns | 2.49 ns | 206 MiB/s | new |
-| combine | `read_str/atom` | 393 ns | 16.1 ns | 4.85 MiB/s | new |
-| combine | `read_str/collections` | 8.81 µs | 439 ns | 6.28 MiB/s | new |
-| combine | `read_str/list` | 4.69 µs | 311 ns | 4.88 MiB/s | new |
-| combine | `read_str/nested` | 12.3 µs | 520 ns | 5.21 MiB/s | new |
-| combine | `read_str/program` | 139 µs | 5.54 µs | 8.52 MiB/s | new |
-| combine | `read_str/quoting` | 9.12 µs | 427 ns | 5.65 MiB/s | new |
-| combine | `read_str/string` | 1.98 µs | 89.9 ns | 28.5 MiB/s | new |
-| combine | `read_str/symbol` | 512 ns | 26.5 ns | 27.9 MiB/s | new |
+| std | `read_str/atom` | 23.3 ns | 0.19 ns | 82.0 MiB/s | +7.9% |
+| std | `read_str/collections` | 901 ns | 4.43 ns | 61.4 MiB/s | +2.4% |
+| std | `read_str/list` | 381 ns | 1.80 ns | 60.0 MiB/s | +5.1% |
+| std | `read_str/nested` | 1.06 µs | 7.48 ns | 60.3 MiB/s | +13.6% |
+| std | `read_str/program` | 14.8 µs | 101 ns | 80.4 MiB/s | -2.6% |
+| std | `read_str/quoting` | 919 ns | 5.57 ns | 56.0 MiB/s | +4.4% |
+| std | `read_str/string` | 220 ns | 1.44 ns | 255 MiB/s | -11.3% |
+| std | `read_str/symbol` | 70.6 ns | 0.46 ns | 203 MiB/s | +1.8% |
+| nom | `read_str/atom` | 119 ns | 0.16 ns | 16.0 MiB/s | +0.0% |
+| nom | `read_str/collections` | 3.38 µs | 10.3 ns | 16.3 MiB/s | +6.4% |
+| nom | `read_str/list` | 1.64 µs | 3.17 ns | 14.0 MiB/s | +1.2% |
+| nom | `read_str/nested` | 4.98 µs | 6.08 ns | 12.8 MiB/s | +1.5% |
+| nom | `read_str/program` | 56.7 µs | 84.5 ns | 20.9 MiB/s | -0.5% |
+| nom | `read_str/quoting` | 3.28 µs | 6.52 ns | 15.7 MiB/s | -0.5% |
+| nom | `read_str/string` | 280 ns | 0.47 ns | 201 MiB/s | +1.7% |
+| nom | `read_str/symbol` | 174 ns | 0.22 ns | 82.1 MiB/s | -0.7% |
+| winnow | `read_str/atom` | 43.7 ns | 0.03 ns | 43.7 MiB/s | -4.3% |
+| winnow | `read_str/collections` | 1.39 µs | 6.72 ns | 39.9 MiB/s | -6.0% |
+| winnow | `read_str/list` | 571 ns | 2.41 ns | 40.1 MiB/s | -0.1% |
+| winnow | `read_str/nested` | 2.19 µs | 7.56 ns | 29.1 MiB/s | -0.6% |
+| winnow | `read_str/program` | 34.8 µs | 106 ns | 34.1 MiB/s | -2.1% |
+| winnow | `read_str/quoting` | 1.49 µs | 7.58 ns | 34.5 MiB/s | -3.3% |
+| winnow | `read_str/string` | 121 ns | 0.59 ns | 465 MiB/s | -10.5% |
+| winnow | `read_str/symbol` | 97.0 ns | 0.23 ns | 147 MiB/s | +0.3% |
+| chumsky | `read_str/atom` | 775 ns | 2.00 ns | 2.46 MiB/s | -5.3% |
+| chumsky | `read_str/collections` | 13.3 µs | 32.5 ns | 4.16 MiB/s | -6.9% |
+| chumsky | `read_str/list` | 7.33 µs | 13.6 ns | 3.12 MiB/s | -2.8% |
+| chumsky | `read_str/nested` | 20.3 µs | 37.3 ns | 3.15 MiB/s | -3.5% |
+| chumsky | `read_str/program` | 246 µs | 510 ns | 4.83 MiB/s | -3.7% |
+| chumsky | `read_str/quoting` | 13.5 µs | 24.8 ns | 3.81 MiB/s | -5.0% |
+| chumsky | `read_str/string` | 1.24 µs | 4.60 ns | 45.4 MiB/s | -9.6% |
+| chumsky | `read_str/symbol` | 1.01 µs | 3.22 ns | 14.2 MiB/s | -12.6% |
+| pest | `read_str/atom` | 438 ns | 2.05 ns | 4.36 MiB/s | -4.3% |
+| pest | `read_str/collections` | 8.68 µs | 25.9 ns | 6.38 MiB/s | -4.1% |
+| pest | `read_str/list` | 4.25 µs | 13.0 ns | 5.38 MiB/s | -1.8% |
+| pest | `read_str/nested` | 14.1 µs | 41.4 ns | 4.52 MiB/s | -2.2% |
+| pest | `read_str/program` | 170 µs | 518 ns | 7.00 MiB/s | -3.8% |
+| pest | `read_str/quoting` | 9.00 µs | 23.8 ns | 5.72 MiB/s | -8.5% |
+| pest | `read_str/string` | 1.31 µs | 14.3 ns | 43.0 MiB/s | -4.8% |
+| pest | `read_str/symbol` | 1.18 µs | 3.30 ns | 12.1 MiB/s | -2.0% |
+| peg | `read_str/atom` | 30.6 ns | 0.41 ns | 62.3 MiB/s | -9.2% |
+| peg | `read_str/collections` | 1.07 µs | 6.29 ns | 51.8 MiB/s | -5.5% |
+| peg | `read_str/list` | 469 ns | 1.78 ns | 48.9 MiB/s | -12.1% |
+| peg | `read_str/nested` | 1.51 µs | 10.2 ns | 42.4 MiB/s | -9.1% |
+| peg | `read_str/program` | 20.0 µs | 57.7 ns | 59.3 MiB/s | -9.1% |
+| peg | `read_str/quoting` | 1.17 µs | 3.27 ns | 44.1 MiB/s | -5.3% |
+| peg | `read_str/string` | 368 ns | 1.58 ns | 153 MiB/s | -4.6% |
+| peg | `read_str/symbol` | 89.3 ns | 0.37 ns | 160 MiB/s | -6.2% |
+| lalrpop | `read_str/atom` | 2.11 µs | 8.75 ns | 927 KiB/s | -12.8% |
+| lalrpop | `read_str/collections` | 14.7 µs | 103 ns | 3.77 MiB/s | -8.5% |
+| lalrpop | `read_str/list` | 4.97 µs | 24.0 ns | 4.61 MiB/s | +2.4% |
+| lalrpop | `read_str/nested` | 11.3 µs | 87.2 ns | 5.67 MiB/s | -2.5% |
+| lalrpop | `read_str/program` | 64.8 µs | 374 ns | 18.3 MiB/s | -2.5% |
+| lalrpop | `read_str/quoting` | 15.2 µs | 149 ns | 3.40 MiB/s | -6.6% |
+| lalrpop | `read_str/string` | 4.75 µs | 16.5 ns | 11.8 MiB/s | -7.6% |
+| lalrpop | `read_str/symbol` | 2.84 µs | 9.70 ns | 5.04 MiB/s | -4.6% |
+| logos | `read_str/atom` | 23.4 ns | 0.05 ns | 81.6 MiB/s | -1.2% |
+| logos | `read_str/collections` | 749 ns | 2.43 ns | 73.8 MiB/s | -2.6% |
+| logos | `read_str/list` | 340 ns | 1.50 ns | 67.4 MiB/s | -5.1% |
+| logos | `read_str/nested` | 874 ns | 8.28 ns | 73.1 MiB/s | -5.9% |
+| logos | `read_str/program` | 10.7 µs | 61.1 ns | 111 MiB/s | +1.2% |
+| logos | `read_str/quoting` | 824 ns | 2.92 ns | 62.5 MiB/s | -4.8% |
+| logos | `read_str/string` | 112 ns | 3.05 ns | 503 MiB/s | +5.9% |
+| logos | `read_str/symbol` | 30.1 ns | 0.08 ns | 475 MiB/s | +2.8% |
+| regex | `read_str/atom` | 269 ns | 0.73 ns | 7.09 MiB/s | -0.9% |
+| regex | `read_str/collections` | 4.38 µs | 16.0 ns | 12.6 MiB/s | +0.3% |
+| regex | `read_str/list` | 2.17 µs | 8.35 ns | 10.5 MiB/s | -1.9% |
+| regex | `read_str/nested` | 6.10 µs | 14.5 ns | 10.5 MiB/s | -2.0% |
+| regex | `read_str/program` | 73.6 µs | 325 ns | 16.1 MiB/s | +0.3% |
+| regex | `read_str/quoting` | 4.70 µs | 13.3 ns | 11.0 MiB/s | -3.3% |
+| regex | `read_str/string` | 1.67 µs | 4.55 ns | 33.7 MiB/s | -6.8% |
+| regex | `read_str/symbol` | 471 ns | 0.94 ns | 30.4 MiB/s | -3.5% |
+| stacker | `read_str/atom` | 22.1 ns | 0.09 ns | 86.3 MiB/s | -0.6% |
+| stacker | `read_str/collections` | 894 ns | 3.82 ns | 61.9 MiB/s | -3.1% |
+| stacker | `read_str/list` | 352 ns | 2.60 ns | 65.1 MiB/s | -2.1% |
+| stacker | `read_str/nested` | 978 ns | 6.38 ns | 65.3 MiB/s | -6.9% |
+| stacker | `read_str/program` | 14.0 µs | 51.8 ns | 84.6 MiB/s | -6.7% |
+| stacker | `read_str/quoting` | 901 ns | 2.97 ns | 57.1 MiB/s | -4.9% |
+| stacker | `read_str/string` | 272 ns | 1.86 ns | 207 MiB/s | -4.7% |
+| stacker | `read_str/symbol` | 67.5 ns | 0.57 ns | 212 MiB/s | -3.0% |
+| combine | `read_str/atom` | 389 ns | 0.81 ns | 4.90 MiB/s | -1.0% |
+| combine | `read_str/collections` | 8.67 µs | 20.5 ns | 6.38 MiB/s | -1.6% |
+| combine | `read_str/list` | 4.58 µs | 10.9 ns | 4.99 MiB/s | -2.2% |
+| combine | `read_str/nested` | 12.1 µs | 38.9 ns | 5.28 MiB/s | -1.3% |
+| combine | `read_str/program` | 140 µs | 444 ns | 8.49 MiB/s | +0.4% |
+| combine | `read_str/quoting` | 9.04 µs | 13.9 ns | 5.70 MiB/s | -0.9% |
+| combine | `read_str/string` | 1.96 µs | 3.04 ns | 28.6 MiB/s | -0.6% |
+| combine | `read_str/symbol` | 498 ns | 2.65 ns | 28.7 MiB/s | -2.8% |
 | lexpr | *not measured in this run* | | | | |
+| parts | `read_str/atom` | 23.6 ns | 0.13 ns | 80.7 MiB/s | new |
+| parts | `read_str/collections` | 902 ns | 2.63 ns | 61.3 MiB/s | new |
+| parts | `read_str/list` | 374 ns | 1.10 ns | 61.2 MiB/s | new |
+| parts | `read_str/nested` | 1.12 µs | 4.11 ns | 57.3 MiB/s | new |
+| parts | `read_str/program` | 14.0 µs | 78.4 ns | 85.0 MiB/s | new |
+| parts | `read_str/quoting` | 1.04 µs | 4.35 ns | 49.5 MiB/s | new |
+| parts | `read_str/string` | 195 ns | 2.77 ns | 288 MiB/s | new |
+| parts | `read_str/symbol` | 45.1 ns | 0.22 ns | 317 MiB/s | new |
 
 ## Printer
 
@@ -193,136 +203,154 @@ heatmap of that ratio per workload. The tables remain the reference.
 - **ufmt**: reaches `stepA_mal`; [ufmt 0.2.0](https://github.com/japaric/ufmt). std printer with integers through ufmt::uwrite! (no core::fmt)
 - **pretty**: reaches `stepA_mal`; [pretty 0.12.5](https://github.com/Marwes/pretty.rs). Wadler-style RcDoc with soft line breaks, rendered at an unbounded width (the trait has none)
 - **lexical**: reaches `stepA_mal`; [lexical-write-integer 1.0.6](https://github.com/Alexhuszagh/rust-lexical). std printer with integers through lexical's ToLexical (bytes, UTF-8 checked)
+- **parts**: reaches `stepA_mal`; no third-party crates. structure only; integers and escaping are parts (--int-format, --escape)
 
-<figure class="malc"><svg viewBox="0 0 680 192" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Printer: geometric mean time relative to std, one bar per implementation</title>
-<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="168.0"/><text class="m" x="166.0" y="184.0" text-anchor="middle">1/2×</text><line class="axis" x1="258.4" y1="8.0" x2="258.4" y2="168.0"/><text class="m" x="258.4" y="184.0" text-anchor="middle">1×</text><line class="grid" x1="350.8" y1="8.0" x2="350.8" y2="168.0"/><text class="m" x="350.8" y="184.0" text-anchor="middle">2×</text><line class="grid" x1="443.2" y1="8.0" x2="443.2" y2="168.0"/><text class="m" x="443.2" y="184.0" text-anchor="middle">4×</text><line class="grid" x1="535.6" y1="8.0" x2="535.6" y2="168.0"/><text class="m" x="535.6" y="184.0" text-anchor="middle">8×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="168.0"/><text class="m" x="628.0" y="184.0" text-anchor="middle">16×</text>
+<figure class="malc"><svg viewBox="0 0 680 218" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Printer: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="194.0"/><text class="m" x="166.0" y="210.0" text-anchor="middle">1/2×</text><line class="axis" x1="258.4" y1="8.0" x2="258.4" y2="194.0"/><text class="m" x="258.4" y="210.0" text-anchor="middle">1×</text><line class="grid" x1="350.8" y1="8.0" x2="350.8" y2="194.0"/><text class="m" x="350.8" y="210.0" text-anchor="middle">2×</text><line class="grid" x1="443.2" y1="8.0" x2="443.2" y2="194.0"/><text class="m" x="443.2" y="210.0" text-anchor="middle">4×</text><line class="grid" x1="535.6" y1="8.0" x2="535.6" y2="194.0"/><text class="m" x="535.6" y="210.0" text-anchor="middle">8×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="194.0"/><text class="m" x="628.0" y="210.0" text-anchor="middle">16×</text>
 <g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="258.4" cy="21.0" r="5"/></g>
-<g><title>itoa: 0.72× the time of std (1.4× faster), geometric mean over 16 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">itoa</text><path class="bf" d="M258.4,39.0H219.5Q215.5,39.0 215.5,43.0V51.0Q215.5,55.0 219.5,55.0H258.4Z"/><text class="t" x="209.5" y="51.0" text-anchor="end">0.72×</text></g>
-<g><title>lexical: 0.74× the time of std (1.3× faster), geometric mean over 16 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">lexical</text><path class="bf" d="M258.4,65.0H222.6Q218.6,65.0 218.6,69.0V77.0Q218.6,81.0 222.6,81.0H258.4Z"/><text class="t" x="212.6" y="77.0" text-anchor="end">0.74×</text></g>
-<g><title>ufmt: 0.80× the time of std (1.3× faster), geometric mean over 16 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">ufmt</text><path class="bf" d="M258.4,91.0H232.4Q228.4,91.0 228.4,95.0V103.0Q228.4,107.0 232.4,107.0H258.4Z"/><text class="t" x="222.4" y="103.0" text-anchor="end">0.80×</text></g>
-<g><title>memchr: 1.0× the time of std (1.0× slower), geometric mean over 16 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">memchr</text><path class="bs" d="M258.4,117.0H258.4Q258.4,117.0 258.4,117.0V133.0Q258.4,133.0 258.4,133.0H258.4Z"/><text class="t" x="264.4" y="129.0" text-anchor="start">1.0×</text></g>
-<g><title>pretty: 13× the time of std (13× slower), geometric mean over 16 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">pretty</text><path class="bs" d="M258.4,143.0H593.3Q597.3,143.0 597.3,147.0V155.0Q597.3,159.0 593.3,159.0H258.4Z"/><text class="t" x="603.3" y="155.0" text-anchor="start">13×</text></g>
+<g><title>ufmt: 0.75× the time of std (1.3× faster), geometric mean over 16 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">ufmt</text><path class="bf" d="M258.4,39.0H224.7Q220.7,39.0 220.7,43.0V51.0Q220.7,55.0 224.7,55.0H258.4Z"/><text class="t" x="214.7" y="51.0" text-anchor="end">0.75×</text></g>
+<g><title>lexical: 0.76× the time of std (1.3× faster), geometric mean over 16 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">lexical</text><path class="bf" d="M258.4,65.0H225.8Q221.8,65.0 221.8,69.0V77.0Q221.8,81.0 225.8,81.0H258.4Z"/><text class="t" x="215.8" y="77.0" text-anchor="end">0.76×</text></g>
+<g><title>itoa: 0.76× the time of std (1.3× faster), geometric mean over 16 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">itoa</text><path class="bf" d="M258.4,91.0H226.1Q222.1,91.0 222.1,95.0V103.0Q222.1,107.0 226.1,107.0H258.4Z"/><text class="t" x="216.1" y="103.0" text-anchor="end">0.76×</text></g>
+<g><title>memchr: 0.96× the time of std (1.0× faster), geometric mean over 16 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">memchr</text><path class="bf" d="M258.4,117.0H257.3Q253.3,117.0 253.3,121.0V129.0Q253.3,133.0 257.3,133.0H258.4Z"/><text class="t" x="247.3" y="129.0" text-anchor="end">0.96×</text></g>
+<g><title>parts: 1.1× the time of std (1.1× slower), geometric mean over 16 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">parts</text><path class="bs" d="M258.4,143.0H264.3Q268.3,143.0 268.3,147.0V155.0Q268.3,159.0 264.3,159.0H258.4Z"/><text class="t" x="274.3" y="155.0" text-anchor="start">1.1×</text></g>
+<g><title>pretty: 13× the time of std (13× slower), geometric mean over 16 workloads</title><text class="t" x="104.0" y="181.0" text-anchor="end">pretty</text><path class="bs" d="M258.4,169.0H594.4Q598.4,169.0 598.4,173.0V181.0Q598.4,185.0 594.4,185.0H258.4Z"/><text class="t" x="604.4" y="181.0" text-anchor="start">13×</text></g>
 </svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
 
-<figure class="malc"><svg viewBox="0 0 610 460" style="max-width:610px;min-width:488px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Printer: time of each implementation relative to std, per workload</title>
-<text class="t" x="263.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="326.5" y="14.0" text-anchor="middle" font-weight="600">itoa</text><text class="t" x="389.5" y="14.0" text-anchor="middle" font-weight="600">memchr</text><text class="t" x="452.5" y="14.0" text-anchor="middle" font-weight="600">ufmt</text><text class="t" x="515.5" y="14.0" text-anchor="middle" font-weight="600">pretty</text><text class="t" x="578.5" y="14.0" text-anchor="middle" font-weight="600">lexical</text>
-<text class="t" x="222.0" y="38.0" text-anchor="end" font-family="monospace">pr_str-raw/atom</text><g><title>std · pr_str-raw/atom: 11.9 ns ± 0.74 ns (the baseline)</title><rect class="c0" x="233.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="38.0" text-anchor="middle" font-style="italic">11.9 ns</text></g><g><title>itoa · pr_str-raw/atom: 4.46 ns ± 0.36 ns, 0.38× the time of std</title><rect class="f2" x="296.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="38.0" text-anchor="middle">0.38×</text></g><g><title>memchr · pr_str-raw/atom: 12.7 ns ± 1.56 ns, 1.1× the time of std</title><rect class="c0" x="359.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="38.0" text-anchor="middle">1.1×</text></g><g><title>ufmt · pr_str-raw/atom: 7.38 ns ± 0.42 ns, 0.62× the time of std</title><rect class="f1" x="422.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="38.0" text-anchor="middle">0.62×</text></g><g><title>pretty · pr_str-raw/atom: 53.1 ns ± 6.06 ns, 4.5× the time of std</title><rect class="s3" x="485.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="38.0" text-anchor="middle">4.5×</text></g><g><title>lexical · pr_str-raw/atom: 6.19 ns ± 0.32 ns, 0.52× the time of std</title><rect class="f1" x="548.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="38.0" text-anchor="middle">0.52×</text></g>
-<text class="t" x="222.0" y="62.0" text-anchor="end" font-family="monospace">pr_str-raw/collections</text><g><title>std · pr_str-raw/collections: 165 ns ± 28.4 ns (the baseline)</title><rect class="c0" x="233.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="62.0" text-anchor="middle" font-style="italic">165 ns</text></g><g><title>itoa · pr_str-raw/collections: 114 ns ± 10.9 ns, 0.69× the time of std</title><rect class="f1" x="296.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="62.0" text-anchor="middle">0.69×</text></g><g><title>memchr · pr_str-raw/collections: 152 ns ± 4.67 ns, 0.92× the time of std</title><rect class="c0" x="359.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="62.0" text-anchor="middle">0.92×</text></g><g><title>ufmt · pr_str-raw/collections: 119 ns ± 12.0 ns, 0.72× the time of std</title><rect class="f1" x="422.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="62.0" text-anchor="middle">0.72×</text></g><g><title>pretty · pr_str-raw/collections: 3.08 µs ± 242 ns, 19× the time of std</title><rect class="s4" x="485.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="62.0" text-anchor="middle">19×</text></g><g><title>lexical · pr_str-raw/collections: 119 ns ± 13.7 ns, 0.72× the time of std</title><rect class="f1" x="548.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="62.0" text-anchor="middle">0.72×</text></g>
-<text class="t" x="222.0" y="86.0" text-anchor="end" font-family="monospace">pr_str-raw/list</text><g><title>std · pr_str-raw/list: 147 ns ± 20.6 ns (the baseline)</title><rect class="c0" x="233.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="86.0" text-anchor="middle" font-style="italic">147 ns</text></g><g><title>itoa · pr_str-raw/list: 60.6 ns ± 3.76 ns, 0.41× the time of std</title><rect class="f2" x="296.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="86.0" text-anchor="middle">0.41×</text></g><g><title>memchr · pr_str-raw/list: 146 ns ± 16.9 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="86.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-raw/list: 53.0 ns ± 1.64 ns, 0.36× the time of std</title><rect class="f2" x="422.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="86.0" text-anchor="middle">0.36×</text></g><g><title>pretty · pr_str-raw/list: 1.35 µs ± 92.2 ns, 9.2× the time of std</title><rect class="s4" x="485.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="86.0" text-anchor="middle">9.2×</text></g><g><title>lexical · pr_str-raw/list: 69.6 ns ± 11.8 ns, 0.47× the time of std</title><rect class="f2" x="548.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="86.0" text-anchor="middle">0.47×</text></g>
-<text class="t" x="222.0" y="110.0" text-anchor="end" font-family="monospace">pr_str-raw/nested</text><g><title>std · pr_str-raw/nested: 132 ns ± 7.39 ns (the baseline)</title><rect class="c0" x="233.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="110.0" text-anchor="middle" font-style="italic">132 ns</text></g><g><title>itoa · pr_str-raw/nested: 136 ns ± 5.35 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="110.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-raw/nested: 128 ns ± 6.24 ns, 0.97× the time of std</title><rect class="c0" x="359.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="110.0" text-anchor="middle">0.97×</text></g><g><title>ufmt · pr_str-raw/nested: 123 ns ± 10.1 ns, 0.93× the time of std</title><rect class="c0" x="422.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="110.0" text-anchor="middle">0.93×</text></g><g><title>pretty · pr_str-raw/nested: 3.40 µs ± 113 ns, 26× the time of std</title><rect class="s4" x="485.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="110.0" text-anchor="middle">26×</text></g><g><title>lexical · pr_str-raw/nested: 114 ns ± 13.6 ns, 0.86× the time of std</title><rect class="c0" x="548.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="110.0" text-anchor="middle">0.86×</text></g>
-<text class="t" x="222.0" y="134.0" text-anchor="end" font-family="monospace">pr_str-raw/program</text><g><title>std · pr_str-raw/program: 1.62 µs ± 135 ns (the baseline)</title><rect class="c0" x="233.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="134.0" text-anchor="middle" font-style="italic">1.62 µs</text></g><g><title>itoa · pr_str-raw/program: 1.38 µs ± 125 ns, 0.85× the time of std</title><rect class="c0" x="296.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="134.0" text-anchor="middle">0.85×</text></g><g><title>memchr · pr_str-raw/program: 2.17 µs ± 88.9 ns, 1.3× the time of std</title><rect class="s1" x="359.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="134.0" text-anchor="middle">1.3×</text></g><g><title>ufmt · pr_str-raw/program: 1.95 µs ± 82.2 ns, 1.2× the time of std</title><rect class="c0" x="422.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="134.0" text-anchor="middle">1.2×</text></g><g><title>pretty · pr_str-raw/program: 44.2 µs ± 3.77 µs, 27× the time of std</title><rect class="s4" x="485.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="134.0" text-anchor="middle">27×</text></g><g><title>lexical · pr_str-raw/program: 1.27 µs ± 42.9 ns, 0.78× the time of std</title><rect class="f1" x="548.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="134.0" text-anchor="middle">0.78×</text></g>
-<text class="t" x="222.0" y="158.0" text-anchor="end" font-family="monospace">pr_str-raw/quoting</text><g><title>std · pr_str-raw/quoting: 198 ns ± 36.5 ns (the baseline)</title><rect class="c0" x="233.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="158.0" text-anchor="middle" font-style="italic">198 ns</text></g><g><title>itoa · pr_str-raw/quoting: 130 ns ± 12.9 ns, 0.66× the time of std</title><rect class="f1" x="296.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="158.0" text-anchor="middle">0.66×</text></g><g><title>memchr · pr_str-raw/quoting: 182 ns ± 19.1 ns, 0.92× the time of std</title><rect class="c0" x="359.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="158.0" text-anchor="middle">0.92×</text></g><g><title>ufmt · pr_str-raw/quoting: 131 ns ± 9.27 ns, 0.66× the time of std</title><rect class="f1" x="422.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="158.0" text-anchor="middle">0.66×</text></g><g><title>pretty · pr_str-raw/quoting: 3.87 µs ± 261 ns, 20× the time of std</title><rect class="s4" x="485.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="158.0" text-anchor="middle">20×</text></g><g><title>lexical · pr_str-raw/quoting: 136 ns ± 13.0 ns, 0.69× the time of std</title><rect class="f1" x="548.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="158.0" text-anchor="middle">0.69×</text></g>
-<text class="t" x="222.0" y="182.0" text-anchor="end" font-family="monospace">pr_str-raw/string</text><g><title>std · pr_str-raw/string: 3.48 ns ± 0.31 ns (the baseline)</title><rect class="c0" x="233.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="182.0" text-anchor="middle" font-style="italic">3.48 ns</text></g><g><title>itoa · pr_str-raw/string: 3.51 ns ± 0.42 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="182.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-raw/string: 3.81 ns ± 0.52 ns, 1.1× the time of std</title><rect class="c0" x="359.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="182.0" text-anchor="middle">1.1×</text></g><g><title>ufmt · pr_str-raw/string: 3.89 ns ± 0.52 ns, 1.1× the time of std</title><rect class="c0" x="422.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="182.0" text-anchor="middle">1.1×</text></g><g><title>pretty · pr_str-raw/string: 35.3 ns ± 3.02 ns, 10× the time of std</title><rect class="s4" x="485.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="182.0" text-anchor="middle">10×</text></g><g><title>lexical · pr_str-raw/string: 3.44 ns ± 0.29 ns, 0.99× the time of std</title><rect class="c0" x="548.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="182.0" text-anchor="middle">0.99×</text></g>
-<text class="t" x="222.0" y="206.0" text-anchor="end" font-family="monospace">pr_str-raw/symbol</text><g><title>std · pr_str-raw/symbol: 3.22 ns ± 0.19 ns (the baseline)</title><rect class="c0" x="233.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="206.0" text-anchor="middle" font-style="italic">3.22 ns</text></g><g><title>itoa · pr_str-raw/symbol: 3.25 ns ± 0.27 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="206.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-raw/symbol: 3.50 ns ± 0.09 ns, 1.1× the time of std</title><rect class="c0" x="359.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="206.0" text-anchor="middle">1.1×</text></g><g><title>ufmt · pr_str-raw/symbol: 3.47 ns ± 0.30 ns, 1.1× the time of std</title><rect class="c0" x="422.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="206.0" text-anchor="middle">1.1×</text></g><g><title>pretty · pr_str-raw/symbol: 35.2 ns ± 4.15 ns, 11× the time of std</title><rect class="s4" x="485.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="206.0" text-anchor="middle">11×</text></g><g><title>lexical · pr_str-raw/symbol: 3.33 ns ± 0.36 ns, 1.0× the time of std</title><rect class="c0" x="548.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="206.0" text-anchor="middle">1.0×</text></g>
-<text class="t" x="222.0" y="230.0" text-anchor="end" font-family="monospace">pr_str-readably/atom</text><g><title>std · pr_str-readably/atom: 12.0 ns ± 0.37 ns (the baseline)</title><rect class="c0" x="233.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="230.0" text-anchor="middle" font-style="italic">12.0 ns</text></g><g><title>itoa · pr_str-readably/atom: 4.61 ns ± 0.38 ns, 0.39× the time of std</title><rect class="f2" x="296.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="230.0" text-anchor="middle">0.39×</text></g><g><title>memchr · pr_str-readably/atom: 12.5 ns ± 1.35 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="230.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/atom: 7.51 ns ± 0.59 ns, 0.63× the time of std</title><rect class="f1" x="422.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="230.0" text-anchor="middle">0.63×</text></g><g><title>pretty · pr_str-readably/atom: 54.9 ns ± 7.58 ns, 4.6× the time of std</title><rect class="s3" x="485.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="230.0" text-anchor="middle">4.6×</text></g><g><title>lexical · pr_str-readably/atom: 5.99 ns ± 0.48 ns, 0.50× the time of std</title><rect class="f1" x="548.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="230.0" text-anchor="middle">0.50×</text></g>
-<text class="t" x="222.0" y="254.0" text-anchor="end" font-family="monospace">pr_str-readably/collections</text><g><title>std · pr_str-readably/collections: 152 ns ± 12.5 ns (the baseline)</title><rect class="c0" x="233.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="254.0" text-anchor="middle" font-style="italic">152 ns</text></g><g><title>itoa · pr_str-readably/collections: 121 ns ± 12.3 ns, 0.79× the time of std</title><rect class="f1" x="296.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="254.0" text-anchor="middle">0.79×</text></g><g><title>memchr · pr_str-readably/collections: 160 ns ± 20.3 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="254.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/collections: 116 ns ± 13.6 ns, 0.76× the time of std</title><rect class="f1" x="422.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="254.0" text-anchor="middle">0.76×</text></g><g><title>pretty · pr_str-readably/collections: 3.12 µs ± 318 ns, 20× the time of std</title><rect class="s4" x="485.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="254.0" text-anchor="middle">20×</text></g><g><title>lexical · pr_str-readably/collections: 117 ns ± 12.1 ns, 0.77× the time of std</title><rect class="f1" x="548.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="254.0" text-anchor="middle">0.77×</text></g>
-<text class="t" x="222.0" y="278.0" text-anchor="end" font-family="monospace">pr_str-readably/list</text><g><title>std · pr_str-readably/list: 147 ns ± 24.6 ns (the baseline)</title><rect class="c0" x="233.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="278.0" text-anchor="middle" font-style="italic">147 ns</text></g><g><title>itoa · pr_str-readably/list: 65.2 ns ± 9.08 ns, 0.44× the time of std</title><rect class="f2" x="296.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="278.0" text-anchor="middle">0.44×</text></g><g><title>memchr · pr_str-readably/list: 140 ns ± 12.7 ns, 0.95× the time of std</title><rect class="c0" x="359.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="278.0" text-anchor="middle">0.95×</text></g><g><title>ufmt · pr_str-readably/list: 56.0 ns ± 7.86 ns, 0.38× the time of std</title><rect class="f2" x="422.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="278.0" text-anchor="middle">0.38×</text></g><g><title>pretty · pr_str-readably/list: 1.37 µs ± 136 ns, 9.3× the time of std</title><rect class="s4" x="485.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="278.0" text-anchor="middle">9.3×</text></g><g><title>lexical · pr_str-readably/list: 69.4 ns ± 13.2 ns, 0.47× the time of std</title><rect class="f2" x="548.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="278.0" text-anchor="middle">0.47×</text></g>
-<text class="t" x="222.0" y="302.0" text-anchor="end" font-family="monospace">pr_str-readably/nested</text><g><title>std · pr_str-readably/nested: 127 ns ± 5.25 ns (the baseline)</title><rect class="c0" x="233.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="302.0" text-anchor="middle" font-style="italic">127 ns</text></g><g><title>itoa · pr_str-readably/nested: 134 ns ± 4.76 ns, 1.1× the time of std</title><rect class="c0" x="296.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="302.0" text-anchor="middle">1.1×</text></g><g><title>memchr · pr_str-readably/nested: 127 ns ± 11.9 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="302.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/nested: 120 ns ± 6.34 ns, 0.95× the time of std</title><rect class="c0" x="422.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="302.0" text-anchor="middle">0.95×</text></g><g><title>pretty · pr_str-readably/nested: 3.57 µs ± 360 ns, 28× the time of std</title><rect class="s4" x="485.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="302.0" text-anchor="middle">28×</text></g><g><title>lexical · pr_str-readably/nested: 110 ns ± 7.07 ns, 0.87× the time of std</title><rect class="c0" x="548.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="302.0" text-anchor="middle">0.87×</text></g>
-<text class="t" x="222.0" y="326.0" text-anchor="end" font-family="monospace">pr_str-readably/program</text><g><title>std · pr_str-readably/program: 1.66 µs ± 128 ns (the baseline)</title><rect class="c0" x="233.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="326.0" text-anchor="middle" font-style="italic">1.66 µs</text></g><g><title>itoa · pr_str-readably/program: 1.41 µs ± 58.8 ns, 0.85× the time of std</title><rect class="c0" x="296.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="326.0" text-anchor="middle">0.85×</text></g><g><title>memchr · pr_str-readably/program: 2.00 µs ± 151 ns, 1.2× the time of std</title><rect class="c0" x="359.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="326.0" text-anchor="middle">1.2×</text></g><g><title>ufmt · pr_str-readably/program: 2.08 µs ± 53.4 ns, 1.3× the time of std</title><rect class="s1" x="422.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="326.0" text-anchor="middle">1.3×</text></g><g><title>pretty · pr_str-readably/program: 46.5 µs ± 6.40 µs, 28× the time of std</title><rect class="s4" x="485.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="326.0" text-anchor="middle">28×</text></g><g><title>lexical · pr_str-readably/program: 1.32 µs ± 50.8 ns, 0.80× the time of std</title><rect class="f1" x="548.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="326.0" text-anchor="middle">0.80×</text></g>
-<text class="t" x="222.0" y="350.0" text-anchor="end" font-family="monospace">pr_str-readably/quoting</text><g><title>std · pr_str-readably/quoting: 181 ns ± 18.5 ns (the baseline)</title><rect class="c0" x="233.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="350.0" text-anchor="middle" font-style="italic">181 ns</text></g><g><title>itoa · pr_str-readably/quoting: 135 ns ± 13.9 ns, 0.75× the time of std</title><rect class="f1" x="296.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="350.0" text-anchor="middle">0.75×</text></g><g><title>memchr · pr_str-readably/quoting: 181 ns ± 15.7 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="350.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/quoting: 134 ns ± 11.3 ns, 0.74× the time of std</title><rect class="f1" x="422.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="350.0" text-anchor="middle">0.74×</text></g><g><title>pretty · pr_str-readably/quoting: 4.07 µs ± 420 ns, 23× the time of std</title><rect class="s4" x="485.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="350.0" text-anchor="middle">23×</text></g><g><title>lexical · pr_str-readably/quoting: 131 ns ± 1.86 ns, 0.72× the time of std</title><rect class="f1" x="548.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="350.0" text-anchor="middle">0.72×</text></g>
-<text class="t" x="222.0" y="374.0" text-anchor="end" font-family="monospace">pr_str-readably/string</text><g><title>std · pr_str-readably/string: 75.6 ns ± 8.35 ns (the baseline)</title><rect class="c0" x="233.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="374.0" text-anchor="middle" font-style="italic">75.6 ns</text></g><g><title>itoa · pr_str-readably/string: 76.9 ns ± 9.99 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="374.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-readably/string: 40.4 ns ± 3.12 ns, 0.53× the time of std</title><rect class="f1" x="359.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="374.0" text-anchor="middle">0.53×</text></g><g><title>ufmt · pr_str-readably/string: 77.4 ns ± 6.11 ns, 1.0× the time of std</title><rect class="c0" x="422.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="374.0" text-anchor="middle">1.0×</text></g><g><title>pretty · pr_str-readably/string: 166 ns ± 31.2 ns, 2.2× the time of std</title><rect class="s2" x="485.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="515.5" y="374.0" text-anchor="middle">2.2×</text></g><g><title>lexical · pr_str-readably/string: 79.3 ns ± 9.75 ns, 1.0× the time of std</title><rect class="c0" x="548.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="374.0" text-anchor="middle">1.0×</text></g>
-<text class="t" x="222.0" y="398.0" text-anchor="end" font-family="monospace">pr_str-readably/symbol</text><g><title>std · pr_str-readably/symbol: 3.07 ns ± 0.48 ns (the baseline)</title><rect class="c0" x="233.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="398.0" text-anchor="middle" font-style="italic">3.07 ns</text></g><g><title>itoa · pr_str-readably/symbol: 3.06 ns ± 0.30 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="398.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-readably/symbol: 3.27 ns ± 0.31 ns, 1.1× the time of std</title><rect class="c0" x="359.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="398.0" text-anchor="middle">1.1×</text></g><g><title>ufmt · pr_str-readably/symbol: 3.53 ns ± 0.35 ns, 1.2× the time of std</title><rect class="c0" x="422.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="398.0" text-anchor="middle">1.2×</text></g><g><title>pretty · pr_str-readably/symbol: 35.6 ns ± 5.12 ns, 12× the time of std</title><rect class="s4" x="485.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="398.0" text-anchor="middle">12×</text></g><g><title>lexical · pr_str-readably/symbol: 3.24 ns ± 0.24 ns, 1.1× the time of std</title><rect class="c0" x="548.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="398.0" text-anchor="middle">1.1×</text></g>
-<rect class="f4" x="5.0" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="37.4" y="445.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.9" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="104.3" y="445.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="138.8" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="171.2" y="445.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="205.7" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="238.1" y="445.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="272.6" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="305.0" y="445.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="339.4" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="371.9" y="445.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="406.3" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="438.8" y="445.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="473.2" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="505.7" y="445.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="540.1" y="420.0" width="64.9" height="10" rx="2"/><text class="m" x="572.6" y="445.0" text-anchor="middle" font-size="11">&gt;8×</text>
+<figure class="malc"><svg viewBox="0 0 673 460" style="max-width:673px;min-width:538px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Printer: time of each implementation relative to std, per workload</title>
+<text class="t" x="263.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="326.5" y="14.0" text-anchor="middle" font-weight="600">itoa</text><text class="t" x="389.5" y="14.0" text-anchor="middle" font-weight="600">memchr</text><text class="t" x="452.5" y="14.0" text-anchor="middle" font-weight="600">ufmt</text><text class="t" x="515.5" y="14.0" text-anchor="middle" font-weight="600">pretty</text><text class="t" x="578.5" y="14.0" text-anchor="middle" font-weight="600">lexical</text><text class="t" x="641.5" y="14.0" text-anchor="middle" font-weight="600">parts</text>
+<text class="t" x="222.0" y="38.0" text-anchor="end" font-family="monospace">pr_str-raw/atom</text><g><title>std · pr_str-raw/atom: 12.1 ns ± 0.03 ns (the baseline)</title><rect class="c0" x="233.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="38.0" text-anchor="middle" font-style="italic">12.1 ns</text></g><g><title>itoa · pr_str-raw/atom: 4.38 ns ± 0.03 ns, 0.36× the time of std</title><rect class="f2" x="296.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="38.0" text-anchor="middle">0.36×</text></g><g><title>memchr · pr_str-raw/atom: 12.1 ns ± 0.02 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="38.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-raw/atom: 7.05 ns ± 0.01 ns, 0.58× the time of std</title><rect class="f1" x="422.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="38.0" text-anchor="middle">0.58×</text></g><g><title>pretty · pr_str-raw/atom: 51.6 ns ± 0.08 ns, 4.3× the time of std</title><rect class="s3" x="485.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="38.0" text-anchor="middle">4.3×</text></g><g><title>lexical · pr_str-raw/atom: 6.32 ns ± 0.04 ns, 0.52× the time of std</title><rect class="f1" x="548.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="38.0" text-anchor="middle">0.52×</text></g><g><title>parts · pr_str-raw/atom: 12.1 ns ± 0.15 ns, 1.0× the time of std</title><rect class="c0" x="611.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="38.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="222.0" y="62.0" text-anchor="end" font-family="monospace">pr_str-raw/collections</text><g><title>std · pr_str-raw/collections: 154 ns ± 0.79 ns (the baseline)</title><rect class="c0" x="233.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="62.0" text-anchor="middle" font-style="italic">154 ns</text></g><g><title>itoa · pr_str-raw/collections: 113 ns ± 0.82 ns, 0.73× the time of std</title><rect class="f1" x="296.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="62.0" text-anchor="middle">0.73×</text></g><g><title>memchr · pr_str-raw/collections: 153 ns ± 0.56 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="62.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-raw/collections: 107 ns ± 0.87 ns, 0.70× the time of std</title><rect class="f1" x="422.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="62.0" text-anchor="middle">0.70×</text></g><g><title>pretty · pr_str-raw/collections: 3.09 µs ± 8.16 ns, 20× the time of std</title><rect class="s4" x="485.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="62.0" text-anchor="middle">20×</text></g><g><title>lexical · pr_str-raw/collections: 117 ns ± 0.31 ns, 0.76× the time of std</title><rect class="f1" x="548.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="62.0" text-anchor="middle">0.76×</text></g><g><title>parts · pr_str-raw/collections: 161 ns ± 0.72 ns, 1.1× the time of std</title><rect class="c0" x="611.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="62.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="222.0" y="86.0" text-anchor="end" font-family="monospace">pr_str-raw/list</text><g><title>std · pr_str-raw/list: 142 ns ± 1.16 ns (the baseline)</title><rect class="c0" x="233.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="86.0" text-anchor="middle" font-style="italic">142 ns</text></g><g><title>itoa · pr_str-raw/list: 58.1 ns ± 0.38 ns, 0.41× the time of std</title><rect class="f2" x="296.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="86.0" text-anchor="middle">0.41×</text></g><g><title>memchr · pr_str-raw/list: 138 ns ± 0.71 ns, 0.97× the time of std</title><rect class="c0" x="359.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="86.0" text-anchor="middle">0.97×</text></g><g><title>ufmt · pr_str-raw/list: 50.9 ns ± 0.18 ns, 0.36× the time of std</title><rect class="f2" x="422.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="86.0" text-anchor="middle">0.36×</text></g><g><title>pretty · pr_str-raw/list: 1.40 µs ± 3.74 ns, 9.9× the time of std</title><rect class="s4" x="485.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="86.0" text-anchor="middle">9.9×</text></g><g><title>lexical · pr_str-raw/list: 72.3 ns ± 0.85 ns, 0.51× the time of std</title><rect class="f1" x="548.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="86.0" text-anchor="middle">0.51×</text></g><g><title>parts · pr_str-raw/list: 143 ns ± 0.84 ns, 1.0× the time of std</title><rect class="c0" x="611.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="86.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="222.0" y="110.0" text-anchor="end" font-family="monospace">pr_str-raw/nested</text><g><title>std · pr_str-raw/nested: 125 ns ± 1.99 ns (the baseline)</title><rect class="c0" x="233.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="110.0" text-anchor="middle" font-style="italic">125 ns</text></g><g><title>itoa · pr_str-raw/nested: 126 ns ± 1.83 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="110.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-raw/nested: 131 ns ± 1.52 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="110.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-raw/nested: 110 ns ± 0.39 ns, 0.88× the time of std</title><rect class="c0" x="422.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="110.0" text-anchor="middle">0.88×</text></g><g><title>pretty · pr_str-raw/nested: 3.47 µs ± 17.0 ns, 28× the time of std</title><rect class="s4" x="485.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="110.0" text-anchor="middle">28×</text></g><g><title>lexical · pr_str-raw/nested: 108 ns ± 0.38 ns, 0.87× the time of std</title><rect class="c0" x="548.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="110.0" text-anchor="middle">0.87×</text></g><g><title>parts · pr_str-raw/nested: 140 ns ± 0.51 ns, 1.1× the time of std</title><rect class="c0" x="611.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="110.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="222.0" y="134.0" text-anchor="end" font-family="monospace">pr_str-raw/program</text><g><title>std · pr_str-raw/program: 1.56 µs ± 8.25 ns (the baseline)</title><rect class="c0" x="233.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="134.0" text-anchor="middle" font-style="italic">1.56 µs</text></g><g><title>itoa · pr_str-raw/program: 1.38 µs ± 4.34 ns, 0.88× the time of std</title><rect class="c0" x="296.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="134.0" text-anchor="middle">0.88×</text></g><g><title>memchr · pr_str-raw/program: 1.59 µs ± 7.72 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="134.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-raw/program: 1.47 µs ± 6.25 ns, 0.94× the time of std</title><rect class="c0" x="422.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="134.0" text-anchor="middle">0.94×</text></g><g><title>pretty · pr_str-raw/program: 42.8 µs ± 142 ns, 27× the time of std</title><rect class="s4" x="485.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="134.0" text-anchor="middle">27×</text></g><g><title>lexical · pr_str-raw/program: 1.26 µs ± 7.11 ns, 0.81× the time of std</title><rect class="c0" x="548.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="134.0" text-anchor="middle">0.81×</text></g><g><title>parts · pr_str-raw/program: 1.53 µs ± 5.70 ns, 0.98× the time of std</title><rect class="c0" x="611.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="134.0" text-anchor="middle">0.98×</text></g>
+<text class="t" x="222.0" y="158.0" text-anchor="end" font-family="monospace">pr_str-raw/quoting</text><g><title>std · pr_str-raw/quoting: 179 ns ± 1.20 ns (the baseline)</title><rect class="c0" x="233.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="158.0" text-anchor="middle" font-style="italic">179 ns</text></g><g><title>itoa · pr_str-raw/quoting: 130 ns ± 0.54 ns, 0.73× the time of std</title><rect class="f1" x="296.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="158.0" text-anchor="middle">0.73×</text></g><g><title>memchr · pr_str-raw/quoting: 180 ns ± 0.62 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="158.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-raw/quoting: 123 ns ± 0.83 ns, 0.69× the time of std</title><rect class="f1" x="422.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="158.0" text-anchor="middle">0.69×</text></g><g><title>pretty · pr_str-raw/quoting: 3.92 µs ± 9.75 ns, 22× the time of std</title><rect class="s4" x="485.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="158.0" text-anchor="middle">22×</text></g><g><title>lexical · pr_str-raw/quoting: 138 ns ± 0.57 ns, 0.77× the time of std</title><rect class="f1" x="548.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="158.0" text-anchor="middle">0.77×</text></g><g><title>parts · pr_str-raw/quoting: 187 ns ± 1.55 ns, 1.0× the time of std</title><rect class="c0" x="611.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="158.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="222.0" y="182.0" text-anchor="end" font-family="monospace">pr_str-raw/string</text><g><title>std · pr_str-raw/string: 3.29 ns ± 0.03 ns (the baseline)</title><rect class="c0" x="233.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="182.0" text-anchor="middle" font-style="italic">3.29 ns</text></g><g><title>itoa · pr_str-raw/string: 8.62 ns ± 0.01 ns, 2.6× the time of std</title><rect class="s2" x="296.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="182.0" text-anchor="middle">2.6×</text></g><g><title>memchr · pr_str-raw/string: 3.13 ns ± 0.04 ns, 0.95× the time of std</title><rect class="c0" x="359.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="182.0" text-anchor="middle">0.95×</text></g><g><title>ufmt · pr_str-raw/string: 3.81 ns ± 0.06 ns, 1.2× the time of std</title><rect class="c0" x="422.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="182.0" text-anchor="middle">1.2×</text></g><g><title>pretty · pr_str-raw/string: 35.1 ns ± 0.09 ns, 11× the time of std</title><rect class="s4" x="485.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="182.0" text-anchor="middle">11×</text></g><g><title>lexical · pr_str-raw/string: 3.22 ns ± 0.03 ns, 0.98× the time of std</title><rect class="c0" x="548.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="182.0" text-anchor="middle">0.98×</text></g><g><title>parts · pr_str-raw/string: 3.31 ns ± 0.04 ns, 1.0× the time of std</title><rect class="c0" x="611.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="182.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="222.0" y="206.0" text-anchor="end" font-family="monospace">pr_str-raw/symbol</text><g><title>std · pr_str-raw/symbol: 3.15 ns ± 0.01 ns (the baseline)</title><rect class="c0" x="233.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="206.0" text-anchor="middle" font-style="italic">3.15 ns</text></g><g><title>itoa · pr_str-raw/symbol: 3.16 ns ± 0.02 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="206.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-raw/symbol: 3.18 ns ± 0.04 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="206.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-raw/symbol: 3.84 ns ± 0.03 ns, 1.2× the time of std</title><rect class="c0" x="422.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="206.0" text-anchor="middle">1.2×</text></g><g><title>pretty · pr_str-raw/symbol: 34.2 ns ± 0.07 ns, 11× the time of std</title><rect class="s4" x="485.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="206.0" text-anchor="middle">11×</text></g><g><title>lexical · pr_str-raw/symbol: 3.15 ns ± 0.02 ns, 1.0× the time of std</title><rect class="c0" x="548.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="206.0" text-anchor="middle">1.0×</text></g><g><title>parts · pr_str-raw/symbol: 3.75 ns ± 0.06 ns, 1.2× the time of std</title><rect class="c0" x="611.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="206.0" text-anchor="middle">1.2×</text></g>
+<text class="t" x="222.0" y="230.0" text-anchor="end" font-family="monospace">pr_str-readably/atom</text><g><title>std · pr_str-readably/atom: 12.1 ns ± 0.02 ns (the baseline)</title><rect class="c0" x="233.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="230.0" text-anchor="middle" font-style="italic">12.1 ns</text></g><g><title>itoa · pr_str-readably/atom: 4.25 ns ± 0.03 ns, 0.35× the time of std</title><rect class="f2" x="296.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="230.0" text-anchor="middle">0.35×</text></g><g><title>memchr · pr_str-readably/atom: 12.1 ns ± 0.05 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="230.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/atom: 7.06 ns ± 0.01 ns, 0.58× the time of std</title><rect class="f1" x="422.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="230.0" text-anchor="middle">0.58×</text></g><g><title>pretty · pr_str-readably/atom: 51.5 ns ± 0.18 ns, 4.3× the time of std</title><rect class="s3" x="485.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="230.0" text-anchor="middle">4.3×</text></g><g><title>lexical · pr_str-readably/atom: 6.33 ns ± 0.03 ns, 0.52× the time of std</title><rect class="f1" x="548.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="230.0" text-anchor="middle">0.52×</text></g><g><title>parts · pr_str-readably/atom: 12.1 ns ± 0.03 ns, 1.0× the time of std</title><rect class="c0" x="611.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="230.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="222.0" y="254.0" text-anchor="end" font-family="monospace">pr_str-readably/collections</text><g><title>std · pr_str-readably/collections: 153 ns ± 0.94 ns (the baseline)</title><rect class="c0" x="233.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="254.0" text-anchor="middle" font-style="italic">153 ns</text></g><g><title>itoa · pr_str-readably/collections: 112 ns ± 0.94 ns, 0.73× the time of std</title><rect class="f1" x="296.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="254.0" text-anchor="middle">0.73×</text></g><g><title>memchr · pr_str-readably/collections: 155 ns ± 0.56 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="254.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/collections: 108 ns ± 0.84 ns, 0.71× the time of std</title><rect class="f1" x="422.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="254.0" text-anchor="middle">0.71×</text></g><g><title>pretty · pr_str-readably/collections: 3.09 µs ± 9.84 ns, 20× the time of std</title><rect class="s4" x="485.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="254.0" text-anchor="middle">20×</text></g><g><title>lexical · pr_str-readably/collections: 116 ns ± 0.22 ns, 0.76× the time of std</title><rect class="f1" x="548.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="254.0" text-anchor="middle">0.76×</text></g><g><title>parts · pr_str-readably/collections: 164 ns ± 0.61 ns, 1.1× the time of std</title><rect class="c0" x="611.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="254.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="222.0" y="278.0" text-anchor="end" font-family="monospace">pr_str-readably/list</text><g><title>std · pr_str-readably/list: 142 ns ± 1.17 ns (the baseline)</title><rect class="c0" x="233.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="278.0" text-anchor="middle" font-style="italic">142 ns</text></g><g><title>itoa · pr_str-readably/list: 57.4 ns ± 0.31 ns, 0.40× the time of std</title><rect class="f2" x="296.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="278.0" text-anchor="middle">0.40×</text></g><g><title>memchr · pr_str-readably/list: 139 ns ± 0.69 ns, 0.98× the time of std</title><rect class="c0" x="359.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="278.0" text-anchor="middle">0.98×</text></g><g><title>ufmt · pr_str-readably/list: 51.0 ns ± 0.19 ns, 0.36× the time of std</title><rect class="f2" x="422.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="278.0" text-anchor="middle">0.36×</text></g><g><title>pretty · pr_str-readably/list: 1.41 µs ± 8.01 ns, 10× the time of std</title><rect class="s4" x="485.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="278.0" text-anchor="middle">10×</text></g><g><title>lexical · pr_str-readably/list: 72.3 ns ± 0.87 ns, 0.51× the time of std</title><rect class="f1" x="548.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="278.0" text-anchor="middle">0.51×</text></g><g><title>parts · pr_str-readably/list: 143 ns ± 0.96 ns, 1.0× the time of std</title><rect class="c0" x="611.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="278.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="222.0" y="302.0" text-anchor="end" font-family="monospace">pr_str-readably/nested</text><g><title>std · pr_str-readably/nested: 125 ns ± 2.19 ns (the baseline)</title><rect class="c0" x="233.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="302.0" text-anchor="middle" font-style="italic">125 ns</text></g><g><title>itoa · pr_str-readably/nested: 125 ns ± 1.85 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="302.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-readably/nested: 131 ns ± 1.41 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="302.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/nested: 110 ns ± 0.66 ns, 0.88× the time of std</title><rect class="c0" x="422.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="302.0" text-anchor="middle">0.88×</text></g><g><title>pretty · pr_str-readably/nested: 3.46 µs ± 24.9 ns, 28× the time of std</title><rect class="s4" x="485.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="302.0" text-anchor="middle">28×</text></g><g><title>lexical · pr_str-readably/nested: 109 ns ± 0.32 ns, 0.87× the time of std</title><rect class="c0" x="548.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="302.0" text-anchor="middle">0.87×</text></g><g><title>parts · pr_str-readably/nested: 140 ns ± 0.50 ns, 1.1× the time of std</title><rect class="c0" x="611.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="302.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="222.0" y="326.0" text-anchor="end" font-family="monospace">pr_str-readably/program</text><g><title>std · pr_str-readably/program: 1.61 µs ± 8.55 ns (the baseline)</title><rect class="c0" x="233.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="326.0" text-anchor="middle" font-style="italic">1.61 µs</text></g><g><title>itoa · pr_str-readably/program: 1.44 µs ± 4.01 ns, 0.89× the time of std</title><rect class="c0" x="296.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="326.0" text-anchor="middle">0.89×</text></g><g><title>memchr · pr_str-readably/program: 1.64 µs ± 6.03 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="326.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/program: 1.48 µs ± 4.66 ns, 0.92× the time of std</title><rect class="c0" x="422.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="326.0" text-anchor="middle">0.92×</text></g><g><title>pretty · pr_str-readably/program: 43.3 µs ± 134 ns, 27× the time of std</title><rect class="s4" x="485.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="326.0" text-anchor="middle">27×</text></g><g><title>lexical · pr_str-readably/program: 1.31 µs ± 6.13 ns, 0.81× the time of std</title><rect class="c0" x="548.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="326.0" text-anchor="middle">0.81×</text></g><g><title>parts · pr_str-readably/program: 1.61 µs ± 7.33 ns, 1.0× the time of std</title><rect class="c0" x="611.0" y="311.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="326.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="222.0" y="350.0" text-anchor="end" font-family="monospace">pr_str-readably/quoting</text><g><title>std · pr_str-readably/quoting: 178 ns ± 0.89 ns (the baseline)</title><rect class="c0" x="233.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="350.0" text-anchor="middle" font-style="italic">178 ns</text></g><g><title>itoa · pr_str-readably/quoting: 134 ns ± 0.75 ns, 0.75× the time of std</title><rect class="f1" x="296.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="350.0" text-anchor="middle">0.75×</text></g><g><title>memchr · pr_str-readably/quoting: 185 ns ± 0.96 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="350.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/quoting: 124 ns ± 0.58 ns, 0.69× the time of std</title><rect class="f1" x="422.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="350.0" text-anchor="middle">0.69×</text></g><g><title>pretty · pr_str-readably/quoting: 3.94 µs ± 19.2 ns, 22× the time of std</title><rect class="s4" x="485.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="350.0" text-anchor="middle">22×</text></g><g><title>lexical · pr_str-readably/quoting: 140 ns ± 0.73 ns, 0.79× the time of std</title><rect class="f1" x="548.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="350.0" text-anchor="middle">0.79×</text></g><g><title>parts · pr_str-readably/quoting: 202 ns ± 0.86 ns, 1.1× the time of std</title><rect class="c0" x="611.0" y="335.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="350.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="222.0" y="374.0" text-anchor="end" font-family="monospace">pr_str-readably/string</text><g><title>std · pr_str-readably/string: 74.9 ns ± 0.63 ns (the baseline)</title><rect class="c0" x="233.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="374.0" text-anchor="middle" font-style="italic">74.9 ns</text></g><g><title>itoa · pr_str-readably/string: 74.7 ns ± 0.34 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="374.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-readably/string: 36.9 ns ± 0.15 ns, 0.49× the time of std</title><rect class="f2" x="359.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="374.0" text-anchor="middle">0.49×</text></g><g><title>ufmt · pr_str-readably/string: 71.1 ns ± 0.61 ns, 0.95× the time of std</title><rect class="c0" x="422.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="374.0" text-anchor="middle">0.95×</text></g><g><title>pretty · pr_str-readably/string: 158 ns ± 1.66 ns, 2.1× the time of std</title><rect class="s2" x="485.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="515.5" y="374.0" text-anchor="middle">2.1×</text></g><g><title>lexical · pr_str-readably/string: 76.8 ns ± 0.42 ns, 1.0× the time of std</title><rect class="c0" x="548.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="374.0" text-anchor="middle">1.0×</text></g><g><title>parts · pr_str-readably/string: 101 ns ± 0.72 ns, 1.3× the time of std</title><rect class="s1" x="611.0" y="359.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="374.0" text-anchor="middle">1.3×</text></g>
+<text class="t" x="222.0" y="398.0" text-anchor="end" font-family="monospace">pr_str-readably/symbol</text><g><title>std · pr_str-readably/symbol: 3.15 ns ± 0.02 ns (the baseline)</title><rect class="c0" x="233.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="263.5" y="398.0" text-anchor="middle" font-style="italic">3.15 ns</text></g><g><title>itoa · pr_str-readably/symbol: 3.15 ns ± 0.01 ns, 1.0× the time of std</title><rect class="c0" x="296.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="326.5" y="398.0" text-anchor="middle">1.0×</text></g><g><title>memchr · pr_str-readably/symbol: 3.15 ns ± 0.02 ns, 1.0× the time of std</title><rect class="c0" x="359.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="389.5" y="398.0" text-anchor="middle">1.0×</text></g><g><title>ufmt · pr_str-readably/symbol: 3.68 ns ± 0.02 ns, 1.2× the time of std</title><rect class="c0" x="422.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="452.5" y="398.0" text-anchor="middle">1.2×</text></g><g><title>pretty · pr_str-readably/symbol: 34.5 ns ± 0.08 ns, 11× the time of std</title><rect class="s4" x="485.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="w" x="515.5" y="398.0" text-anchor="middle">11×</text></g><g><title>lexical · pr_str-readably/symbol: 3.14 ns ± 0.01 ns, 1.0× the time of std</title><rect class="c0" x="548.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="578.5" y="398.0" text-anchor="middle">1.0×</text></g><g><title>parts · pr_str-readably/symbol: 3.84 ns ± 0.13 ns, 1.2× the time of std</title><rect class="c0" x="611.0" y="383.0" width="61.0" height="22.0" rx="3"/><text class="t" x="641.5" y="398.0" text-anchor="middle">1.2×</text></g>
+<rect class="f4" x="5.0" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="40.9" y="445.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="78.9" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="114.8" y="445.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="152.8" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="188.7" y="445.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="226.7" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="262.6" y="445.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="300.6" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="336.5" y="445.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="374.4" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="410.4" y="445.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="448.3" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="484.3" y="445.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="522.2" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="558.2" y="445.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="596.1" y="420.0" width="71.9" height="10" rx="2"/><text class="m" x="632.1" y="445.0" text-anchor="middle" font-size="11">&gt;8×</text>
 </svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
 
 | implementation | workload | mean | std dev | throughput | vs previous |
 |---|---|---:|---:|---:|---:|
-| std | `pr_str-raw/atom` | 11.9 ns | 0.74 ns | - | -51.7% |
-| std | `pr_str-raw/collections` | 165 ns | 28.4 ns | - | -40.5% |
-| std | `pr_str-raw/list` | 147 ns | 20.6 ns | - | -46.0% |
-| std | `pr_str-raw/nested` | 132 ns | 7.39 ns | - | -51.1% |
-| std | `pr_str-raw/program` | 1.62 µs | 135 ns | - | -31.7% |
-| std | `pr_str-raw/quoting` | 198 ns | 36.5 ns | - | -44.7% |
-| std | `pr_str-raw/string` | 3.48 ns | 0.31 ns | - | -50.6% |
-| std | `pr_str-raw/symbol` | 3.22 ns | 0.19 ns | - | -54.3% |
-| std | `pr_str-readably/atom` | 12.0 ns | 0.37 ns | - | -44.7% |
-| std | `pr_str-readably/collections` | 152 ns | 12.5 ns | - | -47.6% |
-| std | `pr_str-readably/list` | 147 ns | 24.6 ns | - | -36.6% |
-| std | `pr_str-readably/nested` | 127 ns | 5.25 ns | - | -49.5% |
-| std | `pr_str-readably/program` | 1.66 µs | 128 ns | - | -28.5% |
-| std | `pr_str-readably/quoting` | 181 ns | 18.5 ns | - | -40.4% |
-| std | `pr_str-readably/string` | 75.6 ns | 8.35 ns | - | -37.0% |
-| std | `pr_str-readably/symbol` | 3.07 ns | 0.48 ns | - | -52.3% |
-| itoa | `pr_str-raw/atom` | 4.46 ns | 0.36 ns | - | -33.7% |
-| itoa | `pr_str-raw/collections` | 114 ns | 10.9 ns | - | -44.7% |
-| itoa | `pr_str-raw/list` | 60.6 ns | 3.76 ns | - | -40.7% |
-| itoa | `pr_str-raw/nested` | 136 ns | 5.35 ns | - | -14.3% |
-| itoa | `pr_str-raw/program` | 1.38 µs | 125 ns | - | -38.0% |
-| itoa | `pr_str-raw/quoting` | 130 ns | 12.9 ns | - | -41.0% |
-| itoa | `pr_str-raw/string` | 3.51 ns | 0.42 ns | - | -43.3% |
-| itoa | `pr_str-raw/symbol` | 3.25 ns | 0.27 ns | - | -55.4% |
-| itoa | `pr_str-readably/atom` | 4.61 ns | 0.38 ns | - | -35.1% |
-| itoa | `pr_str-readably/collections` | 121 ns | 12.3 ns | - | -43.3% |
-| itoa | `pr_str-readably/list` | 65.2 ns | 9.08 ns | - | -32.0% |
-| itoa | `pr_str-readably/nested` | 134 ns | 4.76 ns | - | -21.5% |
-| itoa | `pr_str-readably/program` | 1.41 µs | 58.8 ns | - | -26.9% |
-| itoa | `pr_str-readably/quoting` | 135 ns | 13.9 ns | - | -35.4% |
-| itoa | `pr_str-readably/string` | 76.9 ns | 9.99 ns | - | -26.1% |
-| itoa | `pr_str-readably/symbol` | 3.06 ns | 0.30 ns | - | -50.0% |
-| memchr | `pr_str-raw/atom` | 12.7 ns | 1.56 ns | - | -40.2% |
-| memchr | `pr_str-raw/collections` | 152 ns | 4.67 ns | - | -38.4% |
-| memchr | `pr_str-raw/list` | 146 ns | 16.9 ns | - | -33.9% |
-| memchr | `pr_str-raw/nested` | 128 ns | 6.24 ns | - | -36.8% |
-| memchr | `pr_str-raw/program` | 2.17 µs | 88.9 ns | - | -19.5% |
-| memchr | `pr_str-raw/quoting` | 182 ns | 19.1 ns | - | -41.5% |
-| memchr | `pr_str-raw/string` | 3.81 ns | 0.52 ns | - | -25.8% |
-| memchr | `pr_str-raw/symbol` | 3.50 ns | 0.09 ns | - | -46.1% |
-| memchr | `pr_str-readably/atom` | 12.5 ns | 1.35 ns | - | -36.9% |
-| memchr | `pr_str-readably/collections` | 160 ns | 20.3 ns | - | -41.6% |
-| memchr | `pr_str-readably/list` | 140 ns | 12.7 ns | - | -39.9% |
-| memchr | `pr_str-readably/nested` | 127 ns | 11.9 ns | - | -44.8% |
-| memchr | `pr_str-readably/program` | 2.00 µs | 151 ns | - | -25.6% |
-| memchr | `pr_str-readably/quoting` | 181 ns | 15.7 ns | - | -42.1% |
-| memchr | `pr_str-readably/string` | 40.4 ns | 3.12 ns | - | -38.6% |
-| memchr | `pr_str-readably/symbol` | 3.27 ns | 0.31 ns | - | -46.8% |
-| ufmt | `pr_str-raw/atom` | 7.38 ns | 0.42 ns | - | -29.9% |
-| ufmt | `pr_str-raw/collections` | 119 ns | 12.0 ns | - | -29.3% |
-| ufmt | `pr_str-raw/list` | 53.0 ns | 1.64 ns | - | -53.6% |
-| ufmt | `pr_str-raw/nested` | 123 ns | 10.1 ns | - | -34.2% |
-| ufmt | `pr_str-raw/program` | 1.95 µs | 82.2 ns | - | -20.0% |
-| ufmt | `pr_str-raw/quoting` | 131 ns | 9.27 ns | - | -33.7% |
-| ufmt | `pr_str-raw/string` | 3.89 ns | 0.52 ns | - | -44.2% |
-| ufmt | `pr_str-raw/symbol` | 3.47 ns | 0.30 ns | - | -49.0% |
-| ufmt | `pr_str-readably/atom` | 7.51 ns | 0.59 ns | - | -32.0% |
-| ufmt | `pr_str-readably/collections` | 116 ns | 13.6 ns | - | -46.4% |
-| ufmt | `pr_str-readably/list` | 56.0 ns | 7.86 ns | - | -42.7% |
-| ufmt | `pr_str-readably/nested` | 120 ns | 6.34 ns | - | -39.1% |
-| ufmt | `pr_str-readably/program` | 2.08 µs | 53.4 ns | - | -23.0% |
-| ufmt | `pr_str-readably/quoting` | 134 ns | 11.3 ns | - | -42.1% |
-| ufmt | `pr_str-readably/string` | 77.4 ns | 6.11 ns | - | -42.9% |
-| ufmt | `pr_str-readably/symbol` | 3.53 ns | 0.35 ns | - | -47.2% |
-| pretty | `pr_str-raw/atom` | 53.1 ns | 6.06 ns | - | new |
-| pretty | `pr_str-raw/collections` | 3.08 µs | 242 ns | - | new |
-| pretty | `pr_str-raw/list` | 1.35 µs | 92.2 ns | - | new |
-| pretty | `pr_str-raw/nested` | 3.40 µs | 113 ns | - | new |
-| pretty | `pr_str-raw/program` | 44.2 µs | 3.77 µs | - | new |
-| pretty | `pr_str-raw/quoting` | 3.87 µs | 261 ns | - | new |
-| pretty | `pr_str-raw/string` | 35.3 ns | 3.02 ns | - | new |
-| pretty | `pr_str-raw/symbol` | 35.2 ns | 4.15 ns | - | new |
-| pretty | `pr_str-readably/atom` | 54.9 ns | 7.58 ns | - | new |
-| pretty | `pr_str-readably/collections` | 3.12 µs | 318 ns | - | new |
-| pretty | `pr_str-readably/list` | 1.37 µs | 136 ns | - | new |
-| pretty | `pr_str-readably/nested` | 3.57 µs | 360 ns | - | new |
-| pretty | `pr_str-readably/program` | 46.5 µs | 6.40 µs | - | new |
-| pretty | `pr_str-readably/quoting` | 4.07 µs | 420 ns | - | new |
-| pretty | `pr_str-readably/string` | 166 ns | 31.2 ns | - | new |
-| pretty | `pr_str-readably/symbol` | 35.6 ns | 5.12 ns | - | new |
-| lexical | `pr_str-raw/atom` | 6.19 ns | 0.32 ns | - | new |
-| lexical | `pr_str-raw/collections` | 119 ns | 13.7 ns | - | new |
-| lexical | `pr_str-raw/list` | 69.6 ns | 11.8 ns | - | new |
-| lexical | `pr_str-raw/nested` | 114 ns | 13.6 ns | - | new |
-| lexical | `pr_str-raw/program` | 1.27 µs | 42.9 ns | - | new |
-| lexical | `pr_str-raw/quoting` | 136 ns | 13.0 ns | - | new |
-| lexical | `pr_str-raw/string` | 3.44 ns | 0.29 ns | - | new |
-| lexical | `pr_str-raw/symbol` | 3.33 ns | 0.36 ns | - | new |
-| lexical | `pr_str-readably/atom` | 5.99 ns | 0.48 ns | - | new |
-| lexical | `pr_str-readably/collections` | 117 ns | 12.1 ns | - | new |
-| lexical | `pr_str-readably/list` | 69.4 ns | 13.2 ns | - | new |
-| lexical | `pr_str-readably/nested` | 110 ns | 7.07 ns | - | new |
-| lexical | `pr_str-readably/program` | 1.32 µs | 50.8 ns | - | new |
-| lexical | `pr_str-readably/quoting` | 131 ns | 1.86 ns | - | new |
-| lexical | `pr_str-readably/string` | 79.3 ns | 9.75 ns | - | new |
-| lexical | `pr_str-readably/symbol` | 3.24 ns | 0.24 ns | - | new |
+| std | `pr_str-raw/atom` | 12.1 ns | 0.03 ns | - | +2.2% |
+| std | `pr_str-raw/collections` | 154 ns | 0.79 ns | - | -7.1% |
+| std | `pr_str-raw/list` | 142 ns | 1.16 ns | - | -3.5% |
+| std | `pr_str-raw/nested` | 125 ns | 1.99 ns | - | -5.7% |
+| std | `pr_str-raw/program` | 1.56 µs | 8.25 ns | - | -3.9% |
+| std | `pr_str-raw/quoting` | 179 ns | 1.20 ns | - | -9.4% |
+| std | `pr_str-raw/string` | 3.29 ns | 0.03 ns | - | -5.5% |
+| std | `pr_str-raw/symbol` | 3.15 ns | 0.01 ns | - | -2.4% |
+| std | `pr_str-readably/atom` | 12.1 ns | 0.02 ns | - | +1.3% |
+| std | `pr_str-readably/collections` | 153 ns | 0.94 ns | - | +0.5% |
+| std | `pr_str-readably/list` | 142 ns | 1.17 ns | - | -3.6% |
+| std | `pr_str-readably/nested` | 125 ns | 2.19 ns | - | -1.3% |
+| std | `pr_str-readably/program` | 1.61 µs | 8.55 ns | - | -2.5% |
+| std | `pr_str-readably/quoting` | 178 ns | 0.89 ns | - | -1.1% |
+| std | `pr_str-readably/string` | 74.9 ns | 0.63 ns | - | -0.9% |
+| std | `pr_str-readably/symbol` | 3.15 ns | 0.02 ns | - | +2.4% |
+| itoa | `pr_str-raw/atom` | 4.38 ns | 0.03 ns | - | -1.8% |
+| itoa | `pr_str-raw/collections` | 113 ns | 0.82 ns | - | -1.1% |
+| itoa | `pr_str-raw/list` | 58.1 ns | 0.38 ns | - | -4.1% |
+| itoa | `pr_str-raw/nested` | 126 ns | 1.83 ns | - | -7.3% |
+| itoa | `pr_str-raw/program` | 1.38 µs | 4.34 ns | - | -0.4% |
+| itoa | `pr_str-raw/quoting` | 130 ns | 0.54 ns | - | +0.3% |
+| itoa | `pr_str-raw/string` | 8.62 ns | 0.01 ns | - | +145.8% |
+| itoa | `pr_str-raw/symbol` | 3.16 ns | 0.02 ns | - | -3.0% |
+| itoa | `pr_str-readably/atom` | 4.25 ns | 0.03 ns | - | -7.8% |
+| itoa | `pr_str-readably/collections` | 112 ns | 0.94 ns | - | -7.5% |
+| itoa | `pr_str-readably/list` | 57.4 ns | 0.31 ns | - | -11.9% |
+| itoa | `pr_str-readably/nested` | 125 ns | 1.85 ns | - | -6.6% |
+| itoa | `pr_str-readably/program` | 1.44 µs | 4.01 ns | - | +2.7% |
+| itoa | `pr_str-readably/quoting` | 134 ns | 0.75 ns | - | -1.3% |
+| itoa | `pr_str-readably/string` | 74.7 ns | 0.34 ns | - | -3.0% |
+| itoa | `pr_str-readably/symbol` | 3.15 ns | 0.01 ns | - | +2.9% |
+| memchr | `pr_str-raw/atom` | 12.1 ns | 0.02 ns | - | -4.5% |
+| memchr | `pr_str-raw/collections` | 153 ns | 0.56 ns | - | +1.0% |
+| memchr | `pr_str-raw/list` | 138 ns | 0.71 ns | - | -5.6% |
+| memchr | `pr_str-raw/nested` | 131 ns | 1.52 ns | - | +2.0% |
+| memchr | `pr_str-raw/program` | 1.59 µs | 7.72 ns | - | -26.7% |
+| memchr | `pr_str-raw/quoting` | 180 ns | 0.62 ns | - | -1.2% |
+| memchr | `pr_str-raw/string` | 3.13 ns | 0.04 ns | - | -17.9% |
+| memchr | `pr_str-raw/symbol` | 3.18 ns | 0.04 ns | - | -9.2% |
+| memchr | `pr_str-readably/atom` | 12.1 ns | 0.05 ns | - | -3.0% |
+| memchr | `pr_str-readably/collections` | 155 ns | 0.56 ns | - | -2.7% |
+| memchr | `pr_str-readably/list` | 139 ns | 0.69 ns | - | -1.0% |
+| memchr | `pr_str-readably/nested` | 131 ns | 1.41 ns | - | +2.8% |
+| memchr | `pr_str-readably/program` | 1.64 µs | 6.03 ns | - | -18.0% |
+| memchr | `pr_str-readably/quoting` | 185 ns | 0.96 ns | - | +2.1% |
+| memchr | `pr_str-readably/string` | 36.9 ns | 0.15 ns | - | -8.6% |
+| memchr | `pr_str-readably/symbol` | 3.15 ns | 0.02 ns | - | -3.8% |
+| ufmt | `pr_str-raw/atom` | 7.05 ns | 0.01 ns | - | -4.5% |
+| ufmt | `pr_str-raw/collections` | 107 ns | 0.87 ns | - | -10.1% |
+| ufmt | `pr_str-raw/list` | 50.9 ns | 0.18 ns | - | -4.0% |
+| ufmt | `pr_str-raw/nested` | 110 ns | 0.39 ns | - | -10.8% |
+| ufmt | `pr_str-raw/program` | 1.47 µs | 6.25 ns | - | -24.4% |
+| ufmt | `pr_str-raw/quoting` | 123 ns | 0.83 ns | - | -5.7% |
+| ufmt | `pr_str-raw/string` | 3.81 ns | 0.06 ns | - | -2.0% |
+| ufmt | `pr_str-raw/symbol` | 3.84 ns | 0.03 ns | - | +10.5% |
+| ufmt | `pr_str-readably/atom` | 7.06 ns | 0.01 ns | - | -6.0% |
+| ufmt | `pr_str-readably/collections` | 108 ns | 0.84 ns | - | -6.6% |
+| ufmt | `pr_str-readably/list` | 51.0 ns | 0.19 ns | - | -9.0% |
+| ufmt | `pr_str-readably/nested` | 110 ns | 0.66 ns | - | -8.4% |
+| ufmt | `pr_str-readably/program` | 1.48 µs | 4.66 ns | - | -28.8% |
+| ufmt | `pr_str-readably/quoting` | 124 ns | 0.58 ns | - | -7.7% |
+| ufmt | `pr_str-readably/string` | 71.1 ns | 0.61 ns | - | -8.1% |
+| ufmt | `pr_str-readably/symbol` | 3.68 ns | 0.02 ns | - | +4.1% |
+| pretty | `pr_str-raw/atom` | 51.6 ns | 0.08 ns | - | -2.9% |
+| pretty | `pr_str-raw/collections` | 3.09 µs | 8.16 ns | - | +0.3% |
+| pretty | `pr_str-raw/list` | 1.40 µs | 3.74 ns | - | +3.5% |
+| pretty | `pr_str-raw/nested` | 3.47 µs | 17.0 ns | - | +1.9% |
+| pretty | `pr_str-raw/program` | 42.8 µs | 142 ns | - | -3.3% |
+| pretty | `pr_str-raw/quoting` | 3.92 µs | 9.75 ns | - | +1.2% |
+| pretty | `pr_str-raw/string` | 35.1 ns | 0.09 ns | - | -0.7% |
+| pretty | `pr_str-raw/symbol` | 34.2 ns | 0.07 ns | - | -2.8% |
+| pretty | `pr_str-readably/atom` | 51.5 ns | 0.18 ns | - | -6.2% |
+| pretty | `pr_str-readably/collections` | 3.09 µs | 9.84 ns | - | -0.7% |
+| pretty | `pr_str-readably/list` | 1.41 µs | 8.01 ns | - | +3.3% |
+| pretty | `pr_str-readably/nested` | 3.46 µs | 24.9 ns | - | -2.9% |
+| pretty | `pr_str-readably/program` | 43.3 µs | 134 ns | - | -6.9% |
+| pretty | `pr_str-readably/quoting` | 3.94 µs | 19.2 ns | - | -3.1% |
+| pretty | `pr_str-readably/string` | 158 ns | 1.66 ns | - | -4.8% |
+| pretty | `pr_str-readably/symbol` | 34.5 ns | 0.08 ns | - | -3.3% |
+| lexical | `pr_str-raw/atom` | 6.32 ns | 0.04 ns | - | +2.0% |
+| lexical | `pr_str-raw/collections` | 117 ns | 0.31 ns | - | -1.6% |
+| lexical | `pr_str-raw/list` | 72.3 ns | 0.85 ns | - | +3.9% |
+| lexical | `pr_str-raw/nested` | 108 ns | 0.38 ns | - | -5.6% |
+| lexical | `pr_str-raw/program` | 1.26 µs | 7.11 ns | - | -0.8% |
+| lexical | `pr_str-raw/quoting` | 138 ns | 0.57 ns | - | +1.6% |
+| lexical | `pr_str-raw/string` | 3.22 ns | 0.03 ns | - | -6.2% |
+| lexical | `pr_str-raw/symbol` | 3.15 ns | 0.02 ns | - | -5.4% |
+| lexical | `pr_str-readably/atom` | 6.33 ns | 0.03 ns | - | +5.6% |
+| lexical | `pr_str-readably/collections` | 116 ns | 0.22 ns | - | -0.7% |
+| lexical | `pr_str-readably/list` | 72.3 ns | 0.87 ns | - | +4.1% |
+| lexical | `pr_str-readably/nested` | 109 ns | 0.32 ns | - | -0.8% |
+| lexical | `pr_str-readably/program` | 1.31 µs | 6.13 ns | - | -0.5% |
+| lexical | `pr_str-readably/quoting` | 140 ns | 0.73 ns | - | +7.1% |
+| lexical | `pr_str-readably/string` | 76.8 ns | 0.42 ns | - | -3.1% |
+| lexical | `pr_str-readably/symbol` | 3.14 ns | 0.01 ns | - | -2.9% |
+| parts | `pr_str-raw/atom` | 12.1 ns | 0.15 ns | - | new |
+| parts | `pr_str-raw/collections` | 161 ns | 0.72 ns | - | new |
+| parts | `pr_str-raw/list` | 143 ns | 0.84 ns | - | new |
+| parts | `pr_str-raw/nested` | 140 ns | 0.51 ns | - | new |
+| parts | `pr_str-raw/program` | 1.53 µs | 5.70 ns | - | new |
+| parts | `pr_str-raw/quoting` | 187 ns | 1.55 ns | - | new |
+| parts | `pr_str-raw/string` | 3.31 ns | 0.04 ns | - | new |
+| parts | `pr_str-raw/symbol` | 3.75 ns | 0.06 ns | - | new |
+| parts | `pr_str-readably/atom` | 12.1 ns | 0.03 ns | - | new |
+| parts | `pr_str-readably/collections` | 164 ns | 0.61 ns | - | new |
+| parts | `pr_str-readably/list` | 143 ns | 0.96 ns | - | new |
+| parts | `pr_str-readably/nested` | 140 ns | 0.50 ns | - | new |
+| parts | `pr_str-readably/program` | 1.61 µs | 7.33 ns | - | new |
+| parts | `pr_str-readably/quoting` | 202 ns | 0.86 ns | - | new |
+| parts | `pr_str-readably/string` | 101 ns | 0.72 ns | - | new |
+| parts | `pr_str-readably/symbol` | 3.84 ns | 0.13 ns | - | new |
 
 ## Environment
 
@@ -339,135 +367,153 @@ heatmap of that ratio per workload. The tables remain the reference.
 - **lasso**: reaches `stepA_mal`; [lasso 0.7.3](https://github.com/Kixiron/lasso). symbols interned in one shared Rodeo; scopes keyed by u32 Spur, but &str lookups still hash the text
 - **slotmap**: reaches `stepA_mal`; [slotmap 1.1.1](https://github.com/orlp/slotmap). all scopes in one SlotMap arena, handles are keys; Clone handles force hand-written refcounts
 - **rapidhash**: reaches `stepA_mal`; [rapidhash 4.5.1](https://github.com/hoxxep/rapidhash). std HashMap with rapidhash's GlobalState (one seed per process) per scope
+- **parts**: reaches `stepA_mal`; no third-party crates. a chain of scopes; keys, map and hasher are parts (--symbols, --scope-map, --hasher)
 
-<figure class="malc"><svg viewBox="0 0 680 348" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Environment: geometric mean time relative to std, one bar per implementation</title>
-<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="324.0"/><text class="m" x="166.0" y="340.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="324.0"/><text class="m" x="397.0" y="340.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="324.0"/><text class="m" x="628.0" y="340.0" text-anchor="middle">2×</text>
+<figure class="malc"><svg viewBox="0 0 680 400" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Environment: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="376.0"/><text class="m" x="166.0" y="392.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="376.0"/><text class="m" x="397.0" y="392.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="376.0"/><text class="m" x="628.0" y="392.0" text-anchor="middle">2×</text>
 <g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
-<g><title>foldhash: 0.74× the time of std (1.3× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">foldhash</text><path class="bf" d="M397.0,39.0H301.9Q297.9,39.0 297.9,43.0V51.0Q297.9,55.0 301.9,55.0H397.0Z"/><text class="t" x="291.9" y="51.0" text-anchor="end">0.74×</text></g>
-<g><title>rustc-hash: 0.75× the time of std (1.3× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">rustc-hash</text><path class="bf" d="M397.0,65.0H304.8Q300.8,65.0 300.8,69.0V77.0Q300.8,81.0 304.8,81.0H397.0Z"/><text class="t" x="294.8" y="77.0" text-anchor="end">0.75×</text></g>
-<g><title>hashbrown: 0.76× the time of std (1.3× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">hashbrown</text><path class="bf" d="M397.0,91.0H310.4Q306.4,91.0 306.4,95.0V103.0Q306.4,107.0 310.4,107.0H397.0Z"/><text class="t" x="300.4" y="103.0" text-anchor="end">0.76×</text></g>
-<g><title>fnv: 0.80× the time of std (1.2× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">fnv</text><path class="bf" d="M397.0,117.0H328.3Q324.3,117.0 324.3,121.0V129.0Q324.3,133.0 328.3,133.0H397.0Z"/><text class="t" x="318.3" y="129.0" text-anchor="end">0.80×</text></g>
-<g><title>ahash: 0.84× the time of std (1.2× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">ahash</text><path class="bf" d="M397.0,143.0H341.4Q337.4,143.0 337.4,147.0V155.0Q337.4,159.0 341.4,159.0H397.0Z"/><text class="t" x="331.4" y="155.0" text-anchor="end">0.84×</text></g>
-<g><title>indexmap: 0.99× the time of std (1.0× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="181.0" text-anchor="end">indexmap</text><path class="bf" d="M397.0,169.0H397.0Q394.3,169.0 394.3,171.7V182.3Q394.3,185.0 397.0,185.0H397.0Z"/><text class="t" x="388.3" y="181.0" text-anchor="end">0.99×</text></g>
-<g><title>imbl: 1.1× the time of std (1.1× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="207.0" text-anchor="end">imbl</text><path class="bs" d="M397.0,195.0H420.0Q424.0,195.0 424.0,199.0V207.0Q424.0,211.0 420.0,211.0H397.0Z"/><text class="t" x="430.0" y="207.0" text-anchor="start">1.1×</text></g>
-<g><title>lasso: 1.2× the time of std (1.2× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="233.0" text-anchor="end">lasso</text><path class="bs" d="M397.0,221.0H460.7Q464.7,221.0 464.7,225.0V233.0Q464.7,237.0 460.7,237.0H397.0Z"/><text class="t" x="470.7" y="233.0" text-anchor="start">1.2×</text></g>
-<g><title>slotmap: 1.3× the time of std (1.3× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="259.0" text-anchor="end">slotmap</text><path class="bs" d="M397.0,247.0H480.7Q484.7,247.0 484.7,251.0V259.0Q484.7,263.0 480.7,263.0H397.0Z"/><text class="t" x="490.7" y="259.0" text-anchor="start">1.3×</text></g>
-<g><title>smallvec: 1.5× the time of std (1.5× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="285.0" text-anchor="end">smallvec</text><path class="bs" d="M397.0,273.0H519.3Q523.3,273.0 523.3,277.0V285.0Q523.3,289.0 519.3,289.0H397.0Z"/><text class="t" x="529.3" y="285.0" text-anchor="start">1.5×</text></g>
-<g><title>rpds: 1.9× the time of std (1.9× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="311.0" text-anchor="end">rpds</text><path class="bs" d="M397.0,299.0H600.2Q604.2,299.0 604.2,303.0V311.0Q604.2,315.0 600.2,315.0H397.0Z"/><text class="t" x="610.2" y="311.0" text-anchor="start">1.9×</text></g>
+<g><title>hashbrown: 0.72× the time of std (1.4× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">hashbrown</text><path class="bf" d="M397.0,39.0H293.4Q289.4,39.0 289.4,43.0V51.0Q289.4,55.0 293.4,55.0H397.0Z"/><text class="t" x="283.4" y="51.0" text-anchor="end">0.72×</text></g>
+<g><title>rapidhash: 0.74× the time of std (1.4× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">rapidhash</text><path class="bf" d="M397.0,65.0H298.7Q294.7,65.0 294.7,69.0V77.0Q294.7,81.0 298.7,81.0H397.0Z"/><text class="t" x="288.7" y="77.0" text-anchor="end">0.74×</text></g>
+<g><title>foldhash: 0.74× the time of std (1.4× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">foldhash</text><path class="bf" d="M397.0,91.0H299.1Q295.1,91.0 295.1,95.0V103.0Q295.1,107.0 299.1,107.0H397.0Z"/><text class="t" x="289.1" y="103.0" text-anchor="end">0.74×</text></g>
+<g><title>rustc-hash: 0.74× the time of std (1.4× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">rustc-hash</text><path class="bf" d="M397.0,117.0H299.2Q295.2,117.0 295.2,121.0V129.0Q295.2,133.0 299.2,133.0H397.0Z"/><text class="t" x="289.2" y="129.0" text-anchor="end">0.74×</text></g>
+<g><title>fnv: 0.79× the time of std (1.3× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">fnv</text><path class="bf" d="M397.0,143.0H321.4Q317.4,143.0 317.4,147.0V155.0Q317.4,159.0 321.4,159.0H397.0Z"/><text class="t" x="311.4" y="155.0" text-anchor="end">0.79×</text></g>
+<g><title>ahash: 0.82× the time of std (1.2× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="181.0" text-anchor="end">ahash</text><path class="bf" d="M397.0,169.0H333.8Q329.8,169.0 329.8,173.0V181.0Q329.8,185.0 333.8,185.0H397.0Z"/><text class="t" x="323.8" y="181.0" text-anchor="end">0.82×</text></g>
+<g><title>indexmap: 1.0× the time of std (1.0× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="207.0" text-anchor="end">indexmap</text><path class="bs" d="M397.0,195.0H397.9Q401.9,195.0 401.9,199.0V207.0Q401.9,211.0 397.9,211.0H397.0Z"/><text class="t" x="407.9" y="207.0" text-anchor="start">1.0×</text></g>
+<g><title>imbl: 1.1× the time of std (1.1× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="233.0" text-anchor="end">imbl</text><path class="bs" d="M397.0,221.0H416.3Q420.3,221.0 420.3,225.0V233.0Q420.3,237.0 416.3,237.0H397.0Z"/><text class="t" x="426.3" y="233.0" text-anchor="start">1.1×</text></g>
+<g><title>parts: 1.1× the time of std (1.1× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="259.0" text-anchor="end">parts</text><path class="bs" d="M397.0,247.0H429.4Q433.4,247.0 433.4,251.0V259.0Q433.4,263.0 429.4,263.0H397.0Z"/><text class="t" x="439.4" y="259.0" text-anchor="start">1.1×</text></g>
+<g><title>lasso: 1.1× the time of std (1.1× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="285.0" text-anchor="end">lasso</text><path class="bs" d="M397.0,273.0H439.5Q443.5,273.0 443.5,277.0V285.0Q443.5,289.0 439.5,289.0H397.0Z"/><text class="t" x="449.5" y="285.0" text-anchor="start">1.1×</text></g>
+<g><title>slotmap: 1.3× the time of std (1.3× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="311.0" text-anchor="end">slotmap</text><path class="bs" d="M397.0,299.0H473.8Q477.8,299.0 477.8,303.0V311.0Q477.8,315.0 473.8,315.0H397.0Z"/><text class="t" x="483.8" y="311.0" text-anchor="start">1.3×</text></g>
+<g><title>smallvec: 1.5× the time of std (1.5× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="337.0" text-anchor="end">smallvec</text><path class="bs" d="M397.0,325.0H524.0Q528.0,325.0 528.0,329.0V337.0Q528.0,341.0 524.0,341.0H397.0Z"/><text class="t" x="534.0" y="337.0" text-anchor="start">1.5×</text></g>
+<g><title>rpds: 1.8× the time of std (1.8× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="363.0" text-anchor="end">rpds</text><path class="bs" d="M397.0,351.0H589.1Q593.1,351.0 593.1,355.0V363.0Q593.1,367.0 589.1,367.0H397.0Z"/><text class="t" x="599.1" y="363.0" text-anchor="start">1.8×</text></g>
 </svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
 
-<figure class="malc"><svg viewBox="0 0 1080 268" style="max-width:1080px;min-width:864px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Environment: time of each implementation relative to std, per workload</title>
-<text class="t" x="160.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="240.0" y="14.0" text-anchor="middle" font-weight="600">hashbrown</text><text class="t" x="320.0" y="14.0" text-anchor="middle" font-weight="600">indexmap</text><text class="t" x="400.0" y="14.0" text-anchor="middle" font-weight="600">rustc-hash</text><text class="t" x="480.0" y="14.0" text-anchor="middle" font-weight="600">ahash</text><text class="t" x="560.0" y="14.0" text-anchor="middle" font-weight="600">foldhash</text><text class="t" x="640.0" y="14.0" text-anchor="middle" font-weight="600">imbl</text><text class="t" x="720.0" y="14.0" text-anchor="middle" font-weight="600">rpds</text><text class="t" x="800.0" y="14.0" text-anchor="middle" font-weight="600">fnv</text><text class="t" x="880.0" y="14.0" text-anchor="middle" font-weight="600">smallvec</text><text class="t" x="960.0" y="14.0" text-anchor="middle" font-weight="600">lasso</text><text class="t" x="1040.0" y="14.0" text-anchor="middle" font-weight="600">slotmap</text>
-<text class="t" x="110.0" y="38.0" text-anchor="end" font-family="monospace">child</text><g><title>std · child: 13.7 ns ± 0.72 ns (the baseline)</title><rect class="c0" x="121.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="38.0" text-anchor="middle" font-style="italic">13.7 ns</text></g><g><title>hashbrown · child: 14.1 ns ± 2.35 ns, 1.0× the time of std</title><rect class="c0" x="201.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>indexmap · child: 13.4 ns ± 0.48 ns, 0.97× the time of std</title><rect class="c0" x="281.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="38.0" text-anchor="middle">0.97×</text></g><g><title>rustc-hash · child: 13.7 ns ± 1.13 ns, 1.0× the time of std</title><rect class="c0" x="361.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>ahash · child: 21.7 ns ± 0.06 ns, 1.6× the time of std</title><rect class="s1" x="441.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="38.0" text-anchor="middle">1.6×</text></g><g><title>foldhash · child: 13.5 ns ± 0.90 ns, 0.98× the time of std</title><rect class="c0" x="521.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="38.0" text-anchor="middle">0.98×</text></g><g><title>imbl · child: 12.1 ns ± 0.48 ns, 0.88× the time of std</title><rect class="c0" x="601.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="38.0" text-anchor="middle">0.88×</text></g><g><title>rpds · child: 25.3 ns ± 2.02 ns, 1.8× the time of std</title><rect class="s1" x="681.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="38.0" text-anchor="middle">1.8×</text></g><g><title>fnv · child: 13.8 ns ± 1.31 ns, 1.0× the time of std</title><rect class="c0" x="761.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>smallvec · child: 19.0 ns ± 1.66 ns, 1.4× the time of std</title><rect class="s1" x="841.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="38.0" text-anchor="middle">1.4×</text></g><g><title>lasso · child: 14.6 ns ± 0.46 ns, 1.1× the time of std</title><rect class="c0" x="921.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="38.0" text-anchor="middle">1.1×</text></g><g><title>slotmap · child: 33.0 ns ± 1.68 ns, 2.4× the time of std</title><rect class="s2" x="1001.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="38.0" text-anchor="middle">2.4×</text></g>
-<text class="t" x="110.0" y="62.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 18.4 µs ± 1.06 µs (the baseline)</title><rect class="c0" x="121.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="62.0" text-anchor="middle" font-style="italic">18.4 µs</text></g><g><title>hashbrown · eval/closures: 14.8 µs ± 1.04 µs, 0.81× the time of std</title><rect class="c0" x="201.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="62.0" text-anchor="middle">0.81×</text></g><g><title>indexmap · eval/closures: 17.0 µs ± 1.78 µs, 0.92× the time of std</title><rect class="c0" x="281.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="62.0" text-anchor="middle">0.92×</text></g><g><title>rustc-hash · eval/closures: 14.4 µs ± 387 ns, 0.79× the time of std</title><rect class="f1" x="361.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="62.0" text-anchor="middle">0.79×</text></g><g><title>ahash · eval/closures: 15.8 µs ± 1.34 µs, 0.86× the time of std</title><rect class="c0" x="441.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="62.0" text-anchor="middle">0.86×</text></g><g><title>foldhash · eval/closures: 14.3 µs ± 1.23 µs, 0.78× the time of std</title><rect class="f1" x="521.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="62.0" text-anchor="middle">0.78×</text></g><g><title>imbl · eval/closures: 19.9 µs ± 2.45 µs, 1.1× the time of std</title><rect class="c0" x="601.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="62.0" text-anchor="middle">1.1×</text></g><g><title>rpds · eval/closures: 21.4 µs ± 2.52 µs, 1.2× the time of std</title><rect class="c0" x="681.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>fnv · eval/closures: 14.6 µs ± 1.19 µs, 0.80× the time of std</title><rect class="f1" x="761.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="62.0" text-anchor="middle">0.80×</text></g><g><title>smallvec · eval/closures: 15.3 µs ± 1.51 µs, 0.83× the time of std</title><rect class="c0" x="841.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="62.0" text-anchor="middle">0.83×</text></g><g><title>lasso · eval/closures: 25.3 µs ± 5.68 µs, 1.4× the time of std</title><rect class="s1" x="921.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="62.0" text-anchor="middle">1.4×</text></g><g><title>slotmap · eval/closures: 21.7 µs ± 3.25 µs, 1.2× the time of std</title><rect class="c0" x="1001.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="62.0" text-anchor="middle">1.2×</text></g>
-<text class="t" x="110.0" y="86.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 180 µs ± 13.0 µs (the baseline)</title><rect class="c0" x="121.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="86.0" text-anchor="middle" font-style="italic">180 µs</text></g><g><title>hashbrown · eval/fib: 151 µs ± 8.97 µs, 0.84× the time of std</title><rect class="c0" x="201.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="86.0" text-anchor="middle">0.84×</text></g><g><title>indexmap · eval/fib: 171 µs ± 17.5 µs, 0.95× the time of std</title><rect class="c0" x="281.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="86.0" text-anchor="middle">0.95×</text></g><g><title>rustc-hash · eval/fib: 152 µs ± 13.6 µs, 0.85× the time of std</title><rect class="c0" x="361.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="86.0" text-anchor="middle">0.85×</text></g><g><title>ahash · eval/fib: 155 µs ± 15.5 µs, 0.86× the time of std</title><rect class="c0" x="441.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="86.0" text-anchor="middle">0.86×</text></g><g><title>foldhash · eval/fib: 151 µs ± 15.9 µs, 0.84× the time of std</title><rect class="c0" x="521.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="86.0" text-anchor="middle">0.84×</text></g><g><title>imbl · eval/fib: 206 µs ± 28.8 µs, 1.1× the time of std</title><rect class="c0" x="601.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>rpds · eval/fib: 208 µs ± 20.5 µs, 1.2× the time of std</title><rect class="c0" x="681.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>fnv · eval/fib: 150 µs ± 14.0 µs, 0.83× the time of std</title><rect class="c0" x="761.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="86.0" text-anchor="middle">0.83×</text></g><g><title>smallvec · eval/fib: 164 µs ± 7.14 µs, 0.91× the time of std</title><rect class="c0" x="841.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="86.0" text-anchor="middle">0.91×</text></g><g><title>lasso · eval/fib: 228 µs ± 33.8 µs, 1.3× the time of std</title><rect class="s1" x="921.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="86.0" text-anchor="middle">1.3×</text></g><g><title>slotmap · eval/fib: 197 µs ± 12.1 µs, 1.1× the time of std</title><rect class="c0" x="1001.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="86.0" text-anchor="middle">1.1×</text></g>
-<text class="t" x="110.0" y="110.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 490 µs ± 77.3 µs (the baseline)</title><rect class="c0" x="121.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="110.0" text-anchor="middle" font-style="italic">490 µs</text></g><g><title>hashbrown · eval/sum-to: 369 µs ± 24.3 µs, 0.75× the time of std</title><rect class="f1" x="201.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="110.0" text-anchor="middle">0.75×</text></g><g><title>indexmap · eval/sum-to: 490 µs ± 26.5 µs, 1.0× the time of std</title><rect class="c0" x="281.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>rustc-hash · eval/sum-to: 382 µs ± 54.8 µs, 0.78× the time of std</title><rect class="f1" x="361.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="110.0" text-anchor="middle">0.78×</text></g><g><title>ahash · eval/sum-to: 400 µs ± 42.8 µs, 0.82× the time of std</title><rect class="c0" x="441.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="110.0" text-anchor="middle">0.82×</text></g><g><title>foldhash · eval/sum-to: 374 µs ± 33.8 µs, 0.76× the time of std</title><rect class="f1" x="521.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="110.0" text-anchor="middle">0.76×</text></g><g><title>imbl · eval/sum-to: 489 µs ± 4.50 µs, 1.0× the time of std</title><rect class="c0" x="601.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>rpds · eval/sum-to: 557 µs ± 38.6 µs, 1.1× the time of std</title><rect class="c0" x="681.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>fnv · eval/sum-to: 387 µs ± 39.4 µs, 0.79× the time of std</title><rect class="f1" x="761.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="110.0" text-anchor="middle">0.79×</text></g><g><title>smallvec · eval/sum-to: 447 µs ± 43.0 µs, 0.91× the time of std</title><rect class="c0" x="841.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="110.0" text-anchor="middle">0.91×</text></g><g><title>lasso · eval/sum-to: 560 µs ± 50.7 µs, 1.1× the time of std</title><rect class="c0" x="921.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>slotmap · eval/sum-to: 616 µs ± 134 µs, 1.3× the time of std</title><rect class="s1" x="1001.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="110.0" text-anchor="middle">1.3×</text></g>
-<text class="t" x="110.0" y="134.0" text-anchor="end" font-family="monospace">get-local/64</text><g><title>std · get-local/64: 898 ns ± 107 ns (the baseline)</title><rect class="c0" x="121.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="134.0" text-anchor="middle" font-style="italic">898 ns</text></g><g><title>hashbrown · get-local/64: 529 ns ± 63.5 ns, 0.59× the time of std</title><rect class="f1" x="201.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="134.0" text-anchor="middle">0.59×</text></g><g><title>indexmap · get-local/64: 1.05 µs ± 88.9 ns, 1.2× the time of std</title><rect class="c0" x="281.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="134.0" text-anchor="middle">1.2×</text></g><g><title>rustc-hash · get-local/64: 535 ns ± 75.1 ns, 0.60× the time of std</title><rect class="f1" x="361.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="134.0" text-anchor="middle">0.60×</text></g><g><title>ahash · get-local/64: 569 ns ± 110 ns, 0.63× the time of std</title><rect class="f1" x="441.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="134.0" text-anchor="middle">0.63×</text></g><g><title>foldhash · get-local/64: 503 ns ± 38.6 ns, 0.56× the time of std</title><rect class="f1" x="521.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="134.0" text-anchor="middle">0.56×</text></g><g><title>imbl · get-local/64: 1.31 µs ± 239 ns, 1.5× the time of std</title><rect class="s1" x="601.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="134.0" text-anchor="middle">1.5×</text></g><g><title>rpds · get-local/64: 1.42 µs ± 179 ns, 1.6× the time of std</title><rect class="s1" x="681.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="134.0" text-anchor="middle">1.6×</text></g><g><title>fnv · get-local/64: 732 ns ± 114 ns, 0.81× the time of std</title><rect class="c0" x="761.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="134.0" text-anchor="middle">0.81×</text></g><g><title>smallvec · get-local/64: 3.16 µs ± 267 ns, 3.5× the time of std</title><rect class="s2" x="841.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="134.0" text-anchor="middle">3.5×</text></g><g><title>lasso · get-local/64: 1.83 µs ± 277 ns, 2.0× the time of std</title><rect class="s2" x="921.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="134.0" text-anchor="middle">2.0×</text></g><g><title>slotmap · get-local/64: 975 ns ± 118 ns, 1.1× the time of std</title><rect class="c0" x="1001.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="134.0" text-anchor="middle">1.1×</text></g>
-<text class="t" x="110.0" y="158.0" text-anchor="end" font-family="monospace">get-miss/8</text><g><title>std · get-miss/8: 20.4 ns ± 3.35 ns (the baseline)</title><rect class="c0" x="121.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="158.0" text-anchor="middle" font-style="italic">20.4 ns</text></g><g><title>hashbrown · get-miss/8: 12.4 ns ± 2.20 ns, 0.61× the time of std</title><rect class="f1" x="201.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="158.0" text-anchor="middle">0.61×</text></g><g><title>indexmap · get-miss/8: 19.1 ns ± 0.49 ns, 0.93× the time of std</title><rect class="c0" x="281.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="158.0" text-anchor="middle">0.93×</text></g><g><title>rustc-hash · get-miss/8: 12.5 ns ± 1.17 ns, 0.61× the time of std</title><rect class="f1" x="361.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="158.0" text-anchor="middle">0.61×</text></g><g><title>ahash · get-miss/8: 12.4 ns ± 0.09 ns, 0.60× the time of std</title><rect class="f1" x="441.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="158.0" text-anchor="middle">0.60×</text></g><g><title>foldhash · get-miss/8: 11.6 ns ± 0.45 ns, 0.57× the time of std</title><rect class="f1" x="521.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="158.0" text-anchor="middle">0.57×</text></g><g><title>imbl · get-miss/8: 23.7 ns ± 5.40 ns, 1.2× the time of std</title><rect class="c0" x="601.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="158.0" text-anchor="middle">1.2×</text></g><g><title>rpds · get-miss/8: 98.4 ns ± 9.41 ns, 4.8× the time of std</title><rect class="s3" x="681.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="w" x="720.0" y="158.0" text-anchor="middle">4.8×</text></g><g><title>fnv · get-miss/8: 14.2 ns ± 1.91 ns, 0.70× the time of std</title><rect class="f1" x="761.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="158.0" text-anchor="middle">0.70×</text></g><g><title>smallvec · get-miss/8: 46.8 ns ± 5.68 ns, 2.3× the time of std</title><rect class="s2" x="841.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="158.0" text-anchor="middle">2.3×</text></g><g><title>lasso · get-miss/8: 15.5 ns ± 1.66 ns, 0.76× the time of std</title><rect class="f1" x="921.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="158.0" text-anchor="middle">0.76×</text></g><g><title>slotmap · get-miss/8: 26.9 ns ± 1.96 ns, 1.3× the time of std</title><rect class="s1" x="1001.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="158.0" text-anchor="middle">1.3×</text></g>
-<text class="t" x="110.0" y="182.0" text-anchor="end" font-family="monospace">get-outer/8</text><g><title>std · get-outer/8: 1.31 µs ± 95.1 ns (the baseline)</title><rect class="c0" x="121.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="182.0" text-anchor="middle" font-style="italic">1.31 µs</text></g><g><title>hashbrown · get-outer/8: 1.17 µs ± 284 ns, 0.90× the time of std</title><rect class="c0" x="201.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="182.0" text-anchor="middle">0.90×</text></g><g><title>indexmap · get-outer/8: 1.48 µs ± 176 ns, 1.1× the time of std</title><rect class="c0" x="281.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="182.0" text-anchor="middle">1.1×</text></g><g><title>rustc-hash · get-outer/8: 945 ns ± 56.7 ns, 0.72× the time of std</title><rect class="f1" x="361.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="182.0" text-anchor="middle">0.72×</text></g><g><title>ahash · get-outer/8: 1.06 µs ± 84.0 ns, 0.81× the time of std</title><rect class="c0" x="441.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="182.0" text-anchor="middle">0.81×</text></g><g><title>foldhash · get-outer/8: 1.01 µs ± 77.7 ns, 0.78× the time of std</title><rect class="f1" x="521.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="182.0" text-anchor="middle">0.78×</text></g><g><title>imbl · get-outer/8: 1.79 µs ± 180 ns, 1.4× the time of std</title><rect class="s1" x="601.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="182.0" text-anchor="middle">1.4×</text></g><g><title>rpds · get-outer/8: 6.86 µs ± 754 ns, 5.3× the time of std</title><rect class="s3" x="681.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="w" x="720.0" y="182.0" text-anchor="middle">5.3×</text></g><g><title>fnv · get-outer/8: 1.08 µs ± 205 ns, 0.83× the time of std</title><rect class="c0" x="761.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="182.0" text-anchor="middle">0.83×</text></g><g><title>smallvec · get-outer/8: 3.66 µs ± 341 ns, 2.8× the time of std</title><rect class="s2" x="841.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="182.0" text-anchor="middle">2.8×</text></g><g><title>lasso · get-outer/8: 2.16 µs ± 304 ns, 1.7× the time of std</title><rect class="s1" x="921.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="182.0" text-anchor="middle">1.7×</text></g><g><title>slotmap · get-outer/8: 1.96 µs ± 605 ns, 1.5× the time of std</title><rect class="s1" x="1001.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="182.0" text-anchor="middle">1.5×</text></g>
-<text class="t" x="110.0" y="206.0" text-anchor="end" font-family="monospace">set/64</text><g><title>std · set/64: 4.79 µs ± 698 ns (the baseline)</title><rect class="c0" x="121.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="206.0" text-anchor="middle" font-style="italic">4.79 µs</text></g><g><title>hashbrown · set/64: 3.25 µs ± 755 ns, 0.68× the time of std</title><rect class="f1" x="201.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="206.0" text-anchor="middle">0.68×</text></g><g><title>indexmap · set/64: 4.27 µs ± 1.01 µs, 0.89× the time of std</title><rect class="c0" x="281.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="206.0" text-anchor="middle">0.89×</text></g><g><title>rustc-hash · set/64: 3.50 µs ± 868 ns, 0.73× the time of std</title><rect class="f1" x="361.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="206.0" text-anchor="middle">0.73×</text></g><g><title>ahash · set/64: 3.86 µs ± 763 ns, 0.80× the time of std</title><rect class="c0" x="441.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="206.0" text-anchor="middle">0.80×</text></g><g><title>foldhash · set/64: 3.68 µs ± 743 ns, 0.77× the time of std</title><rect class="f1" x="521.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="206.0" text-anchor="middle">0.77×</text></g><g><title>imbl · set/64: 3.59 µs ± 432 ns, 0.75× the time of std</title><rect class="f1" x="601.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="206.0" text-anchor="middle">0.75×</text></g><g><title>rpds · set/64: 6.13 µs ± 3.38 µs, 1.3× the time of std</title><rect class="s1" x="681.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="206.0" text-anchor="middle">1.3×</text></g><g><title>fnv · set/64: 3.38 µs ± 772 ns, 0.70× the time of std</title><rect class="f1" x="761.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="206.0" text-anchor="middle">0.70×</text></g><g><title>smallvec · set/64: 4.61 µs ± 517 ns, 0.96× the time of std</title><rect class="c0" x="841.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="206.0" text-anchor="middle">0.96×</text></g><g><title>lasso · set/64: 4.47 µs ± 453 ns, 0.93× the time of std</title><rect class="c0" x="921.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="206.0" text-anchor="middle">0.93×</text></g><g><title>slotmap · set/64: 4.70 µs ± 603 ns, 0.98× the time of std</title><rect class="c0" x="1001.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="206.0" text-anchor="middle">0.98×</text></g>
-<rect class="f4" x="5.0" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="63.6" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="124.1" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="182.7" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="243.2" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="301.8" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="362.3" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="420.9" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="481.4" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="540.0" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="600.6" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="659.1" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="719.7" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="778.2" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="838.8" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="897.3" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="957.9" y="228.0" width="117.1" height="10" rx="2"/><text class="m" x="1016.4" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
+<figure class="malc"><svg viewBox="0 0 1240 268" style="max-width:1240px;min-width:992px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Environment: time of each implementation relative to std, per workload</title>
+<text class="t" x="160.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="240.0" y="14.0" text-anchor="middle" font-weight="600">hashbrown</text><text class="t" x="320.0" y="14.0" text-anchor="middle" font-weight="600">indexmap</text><text class="t" x="400.0" y="14.0" text-anchor="middle" font-weight="600">rustc-hash</text><text class="t" x="480.0" y="14.0" text-anchor="middle" font-weight="600">ahash</text><text class="t" x="560.0" y="14.0" text-anchor="middle" font-weight="600">foldhash</text><text class="t" x="640.0" y="14.0" text-anchor="middle" font-weight="600">imbl</text><text class="t" x="720.0" y="14.0" text-anchor="middle" font-weight="600">rpds</text><text class="t" x="800.0" y="14.0" text-anchor="middle" font-weight="600">fnv</text><text class="t" x="880.0" y="14.0" text-anchor="middle" font-weight="600">smallvec</text><text class="t" x="960.0" y="14.0" text-anchor="middle" font-weight="600">lasso</text><text class="t" x="1040.0" y="14.0" text-anchor="middle" font-weight="600">slotmap</text><text class="t" x="1120.0" y="14.0" text-anchor="middle" font-weight="600">rapidhash</text><text class="t" x="1200.0" y="14.0" text-anchor="middle" font-weight="600">parts</text>
+<text class="t" x="110.0" y="38.0" text-anchor="end" font-family="monospace">child</text><g><title>std · child: 14.5 ns ± 0.06 ns (the baseline)</title><rect class="c0" x="121.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="38.0" text-anchor="middle" font-style="italic">14.5 ns</text></g><g><title>hashbrown · child: 12.3 ns ± 0.02 ns, 0.84× the time of std</title><rect class="c0" x="201.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="38.0" text-anchor="middle">0.84×</text></g><g><title>indexmap · child: 13.1 ns ± 0.03 ns, 0.90× the time of std</title><rect class="c0" x="281.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="38.0" text-anchor="middle">0.90×</text></g><g><title>rustc-hash · child: 13.3 ns ± 0.06 ns, 0.91× the time of std</title><rect class="c0" x="361.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="38.0" text-anchor="middle">0.91×</text></g><g><title>ahash · child: 21.2 ns ± 0.03 ns, 1.5× the time of std</title><rect class="s1" x="441.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="38.0" text-anchor="middle">1.5×</text></g><g><title>foldhash · child: 12.5 ns ± 0.03 ns, 0.86× the time of std</title><rect class="c0" x="521.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="38.0" text-anchor="middle">0.86×</text></g><g><title>imbl · child: 11.9 ns ± 0.02 ns, 0.82× the time of std</title><rect class="c0" x="601.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="38.0" text-anchor="middle">0.82×</text></g><g><title>rpds · child: 25.1 ns ± 0.06 ns, 1.7× the time of std</title><rect class="s1" x="681.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="38.0" text-anchor="middle">1.7×</text></g><g><title>fnv · child: 13.0 ns ± 0.03 ns, 0.90× the time of std</title><rect class="c0" x="761.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="38.0" text-anchor="middle">0.90×</text></g><g><title>smallvec · child: 18.7 ns ± 0.02 ns, 1.3× the time of std</title><rect class="s1" x="841.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="38.0" text-anchor="middle">1.3×</text></g><g><title>lasso · child: 14.8 ns ± 0.07 ns, 1.0× the time of std</title><rect class="c0" x="921.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>slotmap · child: 34.9 ns ± 0.07 ns, 2.4× the time of std</title><rect class="s2" x="1001.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="38.0" text-anchor="middle">2.4×</text></g><g><title>rapidhash · child: 13.5 ns ± 0.04 ns, 0.93× the time of std</title><rect class="c0" x="1081.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="38.0" text-anchor="middle">0.93×</text></g><g><title>parts · child: 14.6 ns ± 0.05 ns, 1.0× the time of std</title><rect class="c0" x="1161.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="38.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="110.0" y="62.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 18.2 µs ± 132 ns (the baseline)</title><rect class="c0" x="121.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="62.0" text-anchor="middle" font-style="italic">18.2 µs</text></g><g><title>hashbrown · eval/closures: 14.3 µs ± 94.6 ns, 0.78× the time of std</title><rect class="f1" x="201.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="62.0" text-anchor="middle">0.78×</text></g><g><title>indexmap · eval/closures: 17.3 µs ± 118 ns, 0.95× the time of std</title><rect class="c0" x="281.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="62.0" text-anchor="middle">0.95×</text></g><g><title>rustc-hash · eval/closures: 13.9 µs ± 89.9 ns, 0.76× the time of std</title><rect class="f1" x="361.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="62.0" text-anchor="middle">0.76×</text></g><g><title>ahash · eval/closures: 15.1 µs ± 109 ns, 0.83× the time of std</title><rect class="c0" x="441.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="62.0" text-anchor="middle">0.83×</text></g><g><title>foldhash · eval/closures: 14.0 µs ± 184 ns, 0.77× the time of std</title><rect class="f1" x="521.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="62.0" text-anchor="middle">0.77×</text></g><g><title>imbl · eval/closures: 19.9 µs ± 329 ns, 1.1× the time of std</title><rect class="c0" x="601.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="62.0" text-anchor="middle">1.1×</text></g><g><title>rpds · eval/closures: 20.8 µs ± 751 ns, 1.1× the time of std</title><rect class="c0" x="681.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="62.0" text-anchor="middle">1.1×</text></g><g><title>fnv · eval/closures: 13.8 µs ± 114 ns, 0.76× the time of std</title><rect class="f1" x="761.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="62.0" text-anchor="middle">0.76×</text></g><g><title>smallvec · eval/closures: 14.3 µs ± 198 ns, 0.79× the time of std</title><rect class="f1" x="841.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="62.0" text-anchor="middle">0.79×</text></g><g><title>lasso · eval/closures: 20.6 µs ± 208 ns, 1.1× the time of std</title><rect class="c0" x="921.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="62.0" text-anchor="middle">1.1×</text></g><g><title>slotmap · eval/closures: 20.7 µs ± 155 ns, 1.1× the time of std</title><rect class="c0" x="1001.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="62.0" text-anchor="middle">1.1×</text></g><g><title>rapidhash · eval/closures: 13.9 µs ± 120 ns, 0.77× the time of std</title><rect class="f1" x="1081.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="62.0" text-anchor="middle">0.77×</text></g><g><title>parts · eval/closures: 21.2 µs ± 254 ns, 1.2× the time of std</title><rect class="c0" x="1161.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="62.0" text-anchor="middle">1.2×</text></g>
+<text class="t" x="110.0" y="86.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 179 µs ± 1.34 µs (the baseline)</title><rect class="c0" x="121.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="86.0" text-anchor="middle" font-style="italic">179 µs</text></g><g><title>hashbrown · eval/fib: 155 µs ± 1.46 µs, 0.87× the time of std</title><rect class="c0" x="201.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="86.0" text-anchor="middle">0.87×</text></g><g><title>indexmap · eval/fib: 171 µs ± 1.67 µs, 0.95× the time of std</title><rect class="c0" x="281.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="86.0" text-anchor="middle">0.95×</text></g><g><title>rustc-hash · eval/fib: 153 µs ± 1.22 µs, 0.85× the time of std</title><rect class="c0" x="361.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="86.0" text-anchor="middle">0.85×</text></g><g><title>ahash · eval/fib: 161 µs ± 2.03 µs, 0.90× the time of std</title><rect class="c0" x="441.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="86.0" text-anchor="middle">0.90×</text></g><g><title>foldhash · eval/fib: 152 µs ± 1.02 µs, 0.85× the time of std</title><rect class="c0" x="521.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="86.0" text-anchor="middle">0.85×</text></g><g><title>imbl · eval/fib: 198 µs ± 3.14 µs, 1.1× the time of std</title><rect class="c0" x="601.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>rpds · eval/fib: 210 µs ± 3.54 µs, 1.2× the time of std</title><rect class="c0" x="681.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>fnv · eval/fib: 152 µs ± 746 ns, 0.85× the time of std</title><rect class="c0" x="761.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="86.0" text-anchor="middle">0.85×</text></g><g><title>smallvec · eval/fib: 173 µs ± 728 ns, 0.96× the time of std</title><rect class="c0" x="841.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="86.0" text-anchor="middle">0.96×</text></g><g><title>lasso · eval/fib: 211 µs ± 1.49 µs, 1.2× the time of std</title><rect class="c0" x="921.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>slotmap · eval/fib: 209 µs ± 2.18 µs, 1.2× the time of std</title><rect class="c0" x="1001.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>rapidhash · eval/fib: 153 µs ± 1.33 µs, 0.85× the time of std</title><rect class="c0" x="1081.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="86.0" text-anchor="middle">0.85×</text></g><g><title>parts · eval/fib: 218 µs ± 1.03 µs, 1.2× the time of std</title><rect class="c0" x="1161.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="86.0" text-anchor="middle">1.2×</text></g>
+<text class="t" x="110.0" y="110.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 470 µs ± 2.86 µs (the baseline)</title><rect class="c0" x="121.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="110.0" text-anchor="middle" font-style="italic">470 µs</text></g><g><title>hashbrown · eval/sum-to: 388 µs ± 1.58 µs, 0.82× the time of std</title><rect class="c0" x="201.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="110.0" text-anchor="middle">0.82×</text></g><g><title>indexmap · eval/sum-to: 508 µs ± 4.13 µs, 1.1× the time of std</title><rect class="c0" x="281.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>rustc-hash · eval/sum-to: 383 µs ± 2.02 µs, 0.81× the time of std</title><rect class="c0" x="361.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="110.0" text-anchor="middle">0.81×</text></g><g><title>ahash · eval/sum-to: 406 µs ± 2.04 µs, 0.86× the time of std</title><rect class="c0" x="441.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="110.0" text-anchor="middle">0.86×</text></g><g><title>foldhash · eval/sum-to: 382 µs ± 3.14 µs, 0.81× the time of std</title><rect class="c0" x="521.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="110.0" text-anchor="middle">0.81×</text></g><g><title>imbl · eval/sum-to: 516 µs ± 4.80 µs, 1.1× the time of std</title><rect class="c0" x="601.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>rpds · eval/sum-to: 572 µs ± 16.6 µs, 1.2× the time of std</title><rect class="c0" x="681.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="110.0" text-anchor="middle">1.2×</text></g><g><title>fnv · eval/sum-to: 387 µs ± 3.88 µs, 0.82× the time of std</title><rect class="c0" x="761.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="110.0" text-anchor="middle">0.82×</text></g><g><title>smallvec · eval/sum-to: 441 µs ± 3.10 µs, 0.94× the time of std</title><rect class="c0" x="841.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="110.0" text-anchor="middle">0.94×</text></g><g><title>lasso · eval/sum-to: 553 µs ± 12.2 µs, 1.2× the time of std</title><rect class="c0" x="921.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="110.0" text-anchor="middle">1.2×</text></g><g><title>slotmap · eval/sum-to: 533 µs ± 4.42 µs, 1.1× the time of std</title><rect class="c0" x="1001.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>rapidhash · eval/sum-to: 381 µs ± 3.27 µs, 0.81× the time of std</title><rect class="c0" x="1081.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="110.0" text-anchor="middle">0.81×</text></g><g><title>parts · eval/sum-to: 582 µs ± 3.39 µs, 1.2× the time of std</title><rect class="c0" x="1161.0" y="95.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="110.0" text-anchor="middle">1.2×</text></g>
+<text class="t" x="110.0" y="134.0" text-anchor="end" font-family="monospace">get-local/64</text><g><title>std · get-local/64: 883 ns ± 2.43 ns (the baseline)</title><rect class="c0" x="121.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="134.0" text-anchor="middle" font-style="italic">883 ns</text></g><g><title>hashbrown · get-local/64: 469 ns ± 1.02 ns, 0.53× the time of std</title><rect class="f1" x="201.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="134.0" text-anchor="middle">0.53×</text></g><g><title>indexmap · get-local/64: 1.04 µs ± 2.48 ns, 1.2× the time of std</title><rect class="c0" x="281.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="134.0" text-anchor="middle">1.2×</text></g><g><title>rustc-hash · get-local/64: 511 ns ± 1.11 ns, 0.58× the time of std</title><rect class="f1" x="361.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="134.0" text-anchor="middle">0.58×</text></g><g><title>ahash · get-local/64: 507 ns ± 1.43 ns, 0.57× the time of std</title><rect class="f1" x="441.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="134.0" text-anchor="middle">0.57×</text></g><g><title>foldhash · get-local/64: 502 ns ± 2.32 ns, 0.57× the time of std</title><rect class="f1" x="521.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="134.0" text-anchor="middle">0.57×</text></g><g><title>imbl · get-local/64: 1.18 µs ± 4.44 ns, 1.3× the time of std</title><rect class="s1" x="601.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="134.0" text-anchor="middle">1.3×</text></g><g><title>rpds · get-local/64: 1.37 µs ± 6.25 ns, 1.5× the time of std</title><rect class="s1" x="681.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="134.0" text-anchor="middle">1.5×</text></g><g><title>fnv · get-local/64: 657 ns ± 1.37 ns, 0.74× the time of std</title><rect class="f1" x="761.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="134.0" text-anchor="middle">0.74×</text></g><g><title>smallvec · get-local/64: 3.46 µs ± 7.64 ns, 3.9× the time of std</title><rect class="s2" x="841.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="134.0" text-anchor="middle">3.9×</text></g><g><title>lasso · get-local/64: 1.68 µs ± 4.49 ns, 1.9× the time of std</title><rect class="s1" x="921.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="134.0" text-anchor="middle">1.9×</text></g><g><title>slotmap · get-local/64: 922 ns ± 3.49 ns, 1.0× the time of std</title><rect class="c0" x="1001.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="134.0" text-anchor="middle">1.0×</text></g><g><title>rapidhash · get-local/64: 496 ns ± 1.55 ns, 0.56× the time of std</title><rect class="f1" x="1081.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="134.0" text-anchor="middle">0.56×</text></g><g><title>parts · get-local/64: 1.04 µs ± 2.89 ns, 1.2× the time of std</title><rect class="c0" x="1161.0" y="119.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="134.0" text-anchor="middle">1.2×</text></g>
+<text class="t" x="110.0" y="158.0" text-anchor="end" font-family="monospace">get-miss/8</text><g><title>std · get-miss/8: 18.9 ns ± 0.04 ns (the baseline)</title><rect class="c0" x="121.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="158.0" text-anchor="middle" font-style="italic">18.9 ns</text></g><g><title>hashbrown · get-miss/8: 11.5 ns ± 0.02 ns, 0.61× the time of std</title><rect class="f1" x="201.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="158.0" text-anchor="middle">0.61×</text></g><g><title>indexmap · get-miss/8: 19.3 ns ± 0.05 ns, 1.0× the time of std</title><rect class="c0" x="281.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="158.0" text-anchor="middle">1.0×</text></g><g><title>rustc-hash · get-miss/8: 11.8 ns ± 0.02 ns, 0.62× the time of std</title><rect class="f1" x="361.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="158.0" text-anchor="middle">0.62×</text></g><g><title>ahash · get-miss/8: 12.1 ns ± 0.03 ns, 0.64× the time of std</title><rect class="f1" x="441.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="158.0" text-anchor="middle">0.64×</text></g><g><title>foldhash · get-miss/8: 11.5 ns ± 0.02 ns, 0.61× the time of std</title><rect class="f1" x="521.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="158.0" text-anchor="middle">0.61×</text></g><g><title>imbl · get-miss/8: 21.9 ns ± 0.08 ns, 1.2× the time of std</title><rect class="c0" x="601.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="158.0" text-anchor="middle">1.2×</text></g><g><title>rpds · get-miss/8: 102 ns ± 0.34 ns, 5.4× the time of std</title><rect class="s3" x="681.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="w" x="720.0" y="158.0" text-anchor="middle">5.4×</text></g><g><title>fnv · get-miss/8: 15.6 ns ± 0.11 ns, 0.82× the time of std</title><rect class="c0" x="761.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="158.0" text-anchor="middle">0.82×</text></g><g><title>smallvec · get-miss/8: 43.3 ns ± 0.15 ns, 2.3× the time of std</title><rect class="s2" x="841.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="158.0" text-anchor="middle">2.3×</text></g><g><title>lasso · get-miss/8: 14.7 ns ± 0.02 ns, 0.77× the time of std</title><rect class="f1" x="921.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="158.0" text-anchor="middle">0.77×</text></g><g><title>slotmap · get-miss/8: 26.6 ns ± 0.07 ns, 1.4× the time of std</title><rect class="s1" x="1001.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="158.0" text-anchor="middle">1.4×</text></g><g><title>rapidhash · get-miss/8: 11.5 ns ± 0.02 ns, 0.61× the time of std</title><rect class="f1" x="1081.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="158.0" text-anchor="middle">0.61×</text></g><g><title>parts · get-miss/8: 21.6 ns ± 0.03 ns, 1.1× the time of std</title><rect class="c0" x="1161.0" y="143.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="158.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="110.0" y="182.0" text-anchor="end" font-family="monospace">get-outer/8</text><g><title>std · get-outer/8: 1.31 µs ± 5.77 ns (the baseline)</title><rect class="c0" x="121.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="182.0" text-anchor="middle" font-style="italic">1.31 µs</text></g><g><title>hashbrown · get-outer/8: 978 ns ± 2.23 ns, 0.74× the time of std</title><rect class="f1" x="201.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="182.0" text-anchor="middle">0.74×</text></g><g><title>indexmap · get-outer/8: 1.48 µs ± 3.16 ns, 1.1× the time of std</title><rect class="c0" x="281.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="182.0" text-anchor="middle">1.1×</text></g><g><title>rustc-hash · get-outer/8: 924 ns ± 4.36 ns, 0.70× the time of std</title><rect class="f1" x="361.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="182.0" text-anchor="middle">0.70×</text></g><g><title>ahash · get-outer/8: 1.02 µs ± 1.71 ns, 0.78× the time of std</title><rect class="f1" x="441.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="182.0" text-anchor="middle">0.78×</text></g><g><title>foldhash · get-outer/8: 1.02 µs ± 3.19 ns, 0.78× the time of std</title><rect class="f1" x="521.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="182.0" text-anchor="middle">0.78×</text></g><g><title>imbl · get-outer/8: 1.75 µs ± 7.34 ns, 1.3× the time of std</title><rect class="s1" x="601.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="182.0" text-anchor="middle">1.3×</text></g><g><title>rpds · get-outer/8: 6.64 µs ± 13.1 ns, 5.1× the time of std</title><rect class="s3" x="681.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="w" x="720.0" y="182.0" text-anchor="middle">5.1×</text></g><g><title>fnv · get-outer/8: 989 ns ± 2.03 ns, 0.75× the time of std</title><rect class="f1" x="761.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="182.0" text-anchor="middle">0.75×</text></g><g><title>smallvec · get-outer/8: 4.20 µs ± 25.8 ns, 3.2× the time of std</title><rect class="s2" x="841.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="182.0" text-anchor="middle">3.2×</text></g><g><title>lasso · get-outer/8: 2.00 µs ± 7.35 ns, 1.5× the time of std</title><rect class="s1" x="921.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="182.0" text-anchor="middle">1.5×</text></g><g><title>slotmap · get-outer/8: 1.75 µs ± 4.32 ns, 1.3× the time of std</title><rect class="s1" x="1001.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="182.0" text-anchor="middle">1.3×</text></g><g><title>rapidhash · get-outer/8: 974 ns ± 1.83 ns, 0.74× the time of std</title><rect class="f1" x="1081.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="182.0" text-anchor="middle">0.74×</text></g><g><title>parts · get-outer/8: 1.35 µs ± 4.91 ns, 1.0× the time of std</title><rect class="c0" x="1161.0" y="167.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="182.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="110.0" y="206.0" text-anchor="end" font-family="monospace">set/64</text><g><title>std · set/64: 5.07 µs ± 700 ns (the baseline)</title><rect class="c0" x="121.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="206.0" text-anchor="middle" font-style="italic">5.07 µs</text></g><g><title>hashbrown · set/64: 3.38 µs ± 605 ns, 0.67× the time of std</title><rect class="f1" x="201.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="206.0" text-anchor="middle">0.67×</text></g><g><title>indexmap · set/64: 4.74 µs ± 559 ns, 0.94× the time of std</title><rect class="c0" x="281.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="320.0" y="206.0" text-anchor="middle">0.94×</text></g><g><title>rustc-hash · set/64: 3.59 µs ± 586 ns, 0.71× the time of std</title><rect class="f1" x="361.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="400.0" y="206.0" text-anchor="middle">0.71×</text></g><g><title>ahash · set/64: 3.75 µs ± 562 ns, 0.74× the time of std</title><rect class="f1" x="441.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="480.0" y="206.0" text-anchor="middle">0.74×</text></g><g><title>foldhash · set/64: 3.59 µs ± 622 ns, 0.71× the time of std</title><rect class="f1" x="521.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="560.0" y="206.0" text-anchor="middle">0.71×</text></g><g><title>imbl · set/64: 3.92 µs ± 318 ns, 0.77× the time of std</title><rect class="f1" x="601.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="640.0" y="206.0" text-anchor="middle">0.77×</text></g><g><title>rpds · set/64: 4.78 µs ± 181 ns, 0.94× the time of std</title><rect class="c0" x="681.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="720.0" y="206.0" text-anchor="middle">0.94×</text></g><g><title>fnv · set/64: 3.43 µs ± 598 ns, 0.68× the time of std</title><rect class="f1" x="761.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="800.0" y="206.0" text-anchor="middle">0.68×</text></g><g><title>smallvec · set/64: 4.48 µs ± 279 ns, 0.88× the time of std</title><rect class="c0" x="841.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="880.0" y="206.0" text-anchor="middle">0.88×</text></g><g><title>lasso · set/64: 4.34 µs ± 376 ns, 0.86× the time of std</title><rect class="c0" x="921.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="960.0" y="206.0" text-anchor="middle">0.86×</text></g><g><title>slotmap · set/64: 5.02 µs ± 714 ns, 0.99× the time of std</title><rect class="c0" x="1001.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1040.0" y="206.0" text-anchor="middle">0.99×</text></g><g><title>rapidhash · set/64: 3.49 µs ± 572 ns, 0.69× the time of std</title><rect class="f1" x="1081.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1120.0" y="206.0" text-anchor="middle">0.69×</text></g><g><title>parts · set/64: 4.96 µs ± 688 ns, 0.98× the time of std</title><rect class="c0" x="1161.0" y="191.0" width="78.0" height="22.0" rx="3"/><text class="t" x="1200.0" y="206.0" text-anchor="middle">0.98×</text></g>
+<rect class="f4" x="5.0" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="72.4" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="141.9" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="209.3" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="278.8" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="346.2" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="415.7" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="483.1" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="552.6" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="620.0" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="689.4" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="756.9" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="826.3" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="893.8" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="963.2" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="1030.7" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="1100.1" y="228.0" width="134.9" height="10" rx="2"/><text class="m" x="1167.6" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
 </svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
 
 | implementation | workload | mean | std dev | throughput | vs previous |
 |---|---|---:|---:|---:|---:|
-| std | `child` | 13.7 ns | 0.72 ns | - | -45.0% |
-| std | `eval/closures` | 18.4 µs | 1.06 µs | - | -36.8% |
-| std | `eval/fib` | 180 µs | 13.0 µs | - | -34.1% |
-| std | `eval/sum-to` | 490 µs | 77.3 µs | - | -41.5% |
-| std | `get-local/64` | 898 ns | 107 ns | - | -35.6% |
-| std | `get-miss/8` | 20.4 ns | 3.35 ns | - | -46.3% |
-| std | `get-outer/8` | 1.31 µs | 95.1 ns | - | -29.8% |
-| std | `set/64` | 4.79 µs | 698 ns | - | -19.1% |
-| hashbrown | `child` | 14.1 ns | 2.35 ns | - | -16.9% |
-| hashbrown | `eval/closures` | 14.8 µs | 1.04 µs | - | -36.7% |
-| hashbrown | `eval/fib` | 151 µs | 8.97 µs | - | -37.1% |
-| hashbrown | `eval/sum-to` | 369 µs | 24.3 µs | - | -43.3% |
-| hashbrown | `get-local/64` | 529 ns | 63.5 ns | - | -45.5% |
-| hashbrown | `get-miss/8` | 12.4 ns | 2.20 ns | - | -41.3% |
-| hashbrown | `get-outer/8` | 1.17 µs | 284 ns | - | -34.8% |
-| hashbrown | `set/64` | 3.25 µs | 755 ns | - | -37.5% |
-| indexmap | `child` | 13.4 ns | 0.48 ns | - | -41.3% |
-| indexmap | `eval/closures` | 17.0 µs | 1.78 µs | - | -51.2% |
-| indexmap | `eval/fib` | 171 µs | 17.5 µs | - | -34.6% |
-| indexmap | `eval/sum-to` | 490 µs | 26.5 µs | - | -52.4% |
-| indexmap | `get-local/64` | 1.05 µs | 88.9 ns | - | -36.0% |
-| indexmap | `get-miss/8` | 19.1 ns | 0.49 ns | - | -37.9% |
-| indexmap | `get-outer/8` | 1.48 µs | 176 ns | - | -48.3% |
-| indexmap | `set/64` | 4.27 µs | 1.01 µs | - | -38.3% |
-| rustc-hash | `child` | 13.7 ns | 1.13 ns | - | -29.3% |
-| rustc-hash | `eval/closures` | 14.4 µs | 387 ns | - | -38.0% |
-| rustc-hash | `eval/fib` | 152 µs | 13.6 µs | - | -31.0% |
-| rustc-hash | `eval/sum-to` | 382 µs | 54.8 µs | - | -40.7% |
-| rustc-hash | `get-local/64` | 535 ns | 75.1 ns | - | -51.9% |
-| rustc-hash | `get-miss/8` | 12.5 ns | 1.17 ns | - | -39.8% |
-| rustc-hash | `get-outer/8` | 945 ns | 56.7 ns | - | -53.4% |
-| rustc-hash | `set/64` | 3.50 µs | 868 ns | - | -24.8% |
-| ahash | `child` | 21.7 ns | 0.06 ns | - | -48.9% |
-| ahash | `eval/closures` | 15.8 µs | 1.34 µs | - | -30.3% |
-| ahash | `eval/fib` | 155 µs | 15.5 µs | - | -39.0% |
-| ahash | `eval/sum-to` | 400 µs | 42.8 µs | - | -32.4% |
-| ahash | `get-local/64` | 569 ns | 110 ns | - | -41.1% |
-| ahash | `get-miss/8` | 12.4 ns | 0.09 ns | - | -40.4% |
-| ahash | `get-outer/8` | 1.06 µs | 84.0 ns | - | -46.5% |
-| ahash | `set/64` | 3.86 µs | 763 ns | - | -39.1% |
-| foldhash | `child` | 13.5 ns | 0.90 ns | - | -25.2% |
-| foldhash | `eval/closures` | 14.3 µs | 1.23 µs | - | -30.0% |
-| foldhash | `eval/fib` | 151 µs | 15.9 µs | - | -34.9% |
-| foldhash | `eval/sum-to` | 374 µs | 33.8 µs | - | -48.3% |
-| foldhash | `get-local/64` | 503 ns | 38.6 ns | - | -32.7% |
-| foldhash | `get-miss/8` | 11.6 ns | 0.45 ns | - | -47.2% |
-| foldhash | `get-outer/8` | 1.01 µs | 77.7 ns | - | -29.4% |
-| foldhash | `set/64` | 3.68 µs | 743 ns | - | -40.0% |
-| imbl | `child` | 12.1 ns | 0.48 ns | - | -31.2% |
-| imbl | `eval/closures` | 19.9 µs | 2.45 µs | - | -36.3% |
-| imbl | `eval/fib` | 206 µs | 28.8 µs | - | -30.9% |
-| imbl | `eval/sum-to` | 489 µs | 4.50 µs | - | -31.9% |
-| imbl | `get-local/64` | 1.31 µs | 239 ns | - | -26.1% |
-| imbl | `get-miss/8` | 23.7 ns | 5.40 ns | - | -29.9% |
-| imbl | `get-outer/8` | 1.79 µs | 180 ns | - | -25.3% |
-| imbl | `set/64` | 3.59 µs | 432 ns | - | -67.7% |
-| rpds | `child` | 25.3 ns | 2.02 ns | - | -25.6% |
-| rpds | `eval/closures` | 21.4 µs | 2.52 µs | - | -34.1% |
-| rpds | `eval/fib` | 208 µs | 20.5 µs | - | -24.1% |
-| rpds | `eval/sum-to` | 557 µs | 38.6 µs | - | -33.4% |
-| rpds | `get-local/64` | 1.42 µs | 179 ns | - | -26.6% |
-| rpds | `get-miss/8` | 98.4 ns | 9.41 ns | - | -42.0% |
-| rpds | `get-outer/8` | 6.86 µs | 754 ns | - | -34.4% |
-| rpds | `set/64` | 6.13 µs | 3.38 µs | - | -26.6% |
-| fnv | `child` | 13.8 ns | 1.31 ns | - | new |
-| fnv | `eval/closures` | 14.6 µs | 1.19 µs | - | new |
-| fnv | `eval/fib` | 150 µs | 14.0 µs | - | new |
-| fnv | `eval/sum-to` | 387 µs | 39.4 µs | - | new |
-| fnv | `get-local/64` | 732 ns | 114 ns | - | new |
-| fnv | `get-miss/8` | 14.2 ns | 1.91 ns | - | new |
-| fnv | `get-outer/8` | 1.08 µs | 205 ns | - | new |
-| fnv | `set/64` | 3.38 µs | 772 ns | - | new |
-| smallvec | `child` | 19.0 ns | 1.66 ns | - | new |
-| smallvec | `eval/closures` | 15.3 µs | 1.51 µs | - | new |
-| smallvec | `eval/fib` | 164 µs | 7.14 µs | - | new |
-| smallvec | `eval/sum-to` | 447 µs | 43.0 µs | - | new |
-| smallvec | `get-local/64` | 3.16 µs | 267 ns | - | new |
-| smallvec | `get-miss/8` | 46.8 ns | 5.68 ns | - | new |
-| smallvec | `get-outer/8` | 3.66 µs | 341 ns | - | new |
-| smallvec | `set/64` | 4.61 µs | 517 ns | - | new |
-| lasso | `child` | 14.6 ns | 0.46 ns | - | new |
-| lasso | `eval/closures` | 25.3 µs | 5.68 µs | - | new |
-| lasso | `eval/fib` | 228 µs | 33.8 µs | - | new |
-| lasso | `eval/sum-to` | 560 µs | 50.7 µs | - | new |
-| lasso | `get-local/64` | 1.83 µs | 277 ns | - | new |
-| lasso | `get-miss/8` | 15.5 ns | 1.66 ns | - | new |
-| lasso | `get-outer/8` | 2.16 µs | 304 ns | - | new |
-| lasso | `set/64` | 4.47 µs | 453 ns | - | new |
-| slotmap | `child` | 33.0 ns | 1.68 ns | - | new |
-| slotmap | `eval/closures` | 21.7 µs | 3.25 µs | - | new |
-| slotmap | `eval/fib` | 197 µs | 12.1 µs | - | new |
-| slotmap | `eval/sum-to` | 616 µs | 134 µs | - | new |
-| slotmap | `get-local/64` | 975 ns | 118 ns | - | new |
-| slotmap | `get-miss/8` | 26.9 ns | 1.96 ns | - | new |
-| slotmap | `get-outer/8` | 1.96 µs | 605 ns | - | new |
-| slotmap | `set/64` | 4.70 µs | 603 ns | - | new |
-| rapidhash | *not measured in this run* | | | | |
+| std | `child` | 14.5 ns | 0.06 ns | - | +5.7% |
+| std | `eval/closures` | 18.2 µs | 132 ns | - | -1.0% |
+| std | `eval/fib` | 179 µs | 1.34 µs | - | -0.1% |
+| std | `eval/sum-to` | 470 µs | 2.86 µs | - | -4.1% |
+| std | `get-local/64` | 883 ns | 2.43 ns | - | -1.7% |
+| std | `get-miss/8` | 18.9 ns | 0.04 ns | - | -7.3% |
+| std | `get-outer/8` | 1.31 µs | 5.77 ns | - | +0.7% |
+| std | `set/64` | 5.07 µs | 700 ns | - | +5.7% |
+| hashbrown | `child` | 12.3 ns | 0.02 ns | - | -12.8% |
+| hashbrown | `eval/closures` | 14.3 µs | 94.6 ns | - | -4.0% |
+| hashbrown | `eval/fib` | 155 µs | 1.46 µs | - | +2.8% |
+| hashbrown | `eval/sum-to` | 388 µs | 1.58 µs | - | +5.2% |
+| hashbrown | `get-local/64` | 469 ns | 1.02 ns | - | -11.3% |
+| hashbrown | `get-miss/8` | 11.5 ns | 0.02 ns | - | -7.0% |
+| hashbrown | `get-outer/8` | 978 ns | 2.23 ns | - | -16.6% |
+| hashbrown | `set/64` | 3.38 µs | 605 ns | - | +3.9% |
+| indexmap | `child` | 13.1 ns | 0.03 ns | - | -1.6% |
+| indexmap | `eval/closures` | 17.3 µs | 118 ns | - | +2.0% |
+| indexmap | `eval/fib` | 171 µs | 1.67 µs | - | -0.2% |
+| indexmap | `eval/sum-to` | 508 µs | 4.13 µs | - | +3.6% |
+| indexmap | `get-local/64` | 1.04 µs | 2.48 ns | - | -0.1% |
+| indexmap | `get-miss/8` | 19.3 ns | 0.05 ns | - | +1.2% |
+| indexmap | `get-outer/8` | 1.48 µs | 3.16 ns | - | +0.3% |
+| indexmap | `set/64` | 4.74 µs | 559 ns | - | +10.9% |
+| rustc-hash | `child` | 13.3 ns | 0.06 ns | - | -3.1% |
+| rustc-hash | `eval/closures` | 13.9 µs | 89.9 ns | - | -3.9% |
+| rustc-hash | `eval/fib` | 153 µs | 1.22 µs | - | +0.4% |
+| rustc-hash | `eval/sum-to` | 383 µs | 2.02 µs | - | +0.4% |
+| rustc-hash | `get-local/64` | 511 ns | 1.11 ns | - | -4.5% |
+| rustc-hash | `get-miss/8` | 11.8 ns | 0.02 ns | - | -5.4% |
+| rustc-hash | `get-outer/8` | 924 ns | 4.36 ns | - | -2.2% |
+| rustc-hash | `set/64` | 3.59 µs | 586 ns | - | +2.7% |
+| ahash | `child` | 21.2 ns | 0.03 ns | - | -2.1% |
+| ahash | `eval/closures` | 15.1 µs | 109 ns | - | -4.4% |
+| ahash | `eval/fib` | 161 µs | 2.03 µs | - | +4.0% |
+| ahash | `eval/sum-to` | 406 µs | 2.04 µs | - | +1.5% |
+| ahash | `get-local/64` | 507 ns | 1.43 ns | - | -10.8% |
+| ahash | `get-miss/8` | 12.1 ns | 0.03 ns | - | -1.8% |
+| ahash | `get-outer/8` | 1.02 µs | 1.71 ns | - | -3.9% |
+| ahash | `set/64` | 3.75 µs | 562 ns | - | -2.6% |
+| foldhash | `child` | 12.5 ns | 0.03 ns | - | -7.3% |
+| foldhash | `eval/closures` | 14.0 µs | 184 ns | - | -1.9% |
+| foldhash | `eval/fib` | 152 µs | 1.02 µs | - | +1.0% |
+| foldhash | `eval/sum-to` | 382 µs | 3.14 µs | - | +2.2% |
+| foldhash | `get-local/64` | 502 ns | 2.32 ns | - | -0.2% |
+| foldhash | `get-miss/8` | 11.5 ns | 0.02 ns | - | -0.9% |
+| foldhash | `get-outer/8` | 1.02 µs | 3.19 ns | - | +0.7% |
+| foldhash | `set/64` | 3.59 µs | 622 ns | - | -2.6% |
+| imbl | `child` | 11.9 ns | 0.02 ns | - | -1.7% |
+| imbl | `eval/closures` | 19.9 µs | 329 ns | - | -0.2% |
+| imbl | `eval/fib` | 198 µs | 3.14 µs | - | -3.7% |
+| imbl | `eval/sum-to` | 516 µs | 4.80 µs | - | +5.4% |
+| imbl | `get-local/64` | 1.18 µs | 4.44 ns | - | -9.9% |
+| imbl | `get-miss/8` | 21.9 ns | 0.08 ns | - | -7.7% |
+| imbl | `get-outer/8` | 1.75 µs | 7.34 ns | - | -2.0% |
+| imbl | `set/64` | 3.92 µs | 318 ns | - | +9.4% |
+| rpds | `child` | 25.1 ns | 0.06 ns | - | -0.9% |
+| rpds | `eval/closures` | 20.8 µs | 751 ns | - | -3.0% |
+| rpds | `eval/fib` | 210 µs | 3.54 µs | - | +0.7% |
+| rpds | `eval/sum-to` | 572 µs | 16.6 µs | - | +2.8% |
+| rpds | `get-local/64` | 1.37 µs | 6.25 ns | - | -3.9% |
+| rpds | `get-miss/8` | 102 ns | 0.34 ns | - | +3.2% |
+| rpds | `get-outer/8` | 6.64 µs | 13.1 ns | - | -3.3% |
+| rpds | `set/64` | 4.78 µs | 181 ns | - | -22.1% |
+| fnv | `child` | 13.0 ns | 0.03 ns | - | -5.7% |
+| fnv | `eval/closures` | 13.8 µs | 114 ns | - | -6.0% |
+| fnv | `eval/fib` | 152 µs | 746 ns | - | +1.5% |
+| fnv | `eval/sum-to` | 387 µs | 3.88 µs | - | +0.1% |
+| fnv | `get-local/64` | 657 ns | 1.37 ns | - | -10.2% |
+| fnv | `get-miss/8` | 15.6 ns | 0.11 ns | - | +9.7% |
+| fnv | `get-outer/8` | 989 ns | 2.03 ns | - | -8.6% |
+| fnv | `set/64` | 3.43 µs | 598 ns | - | +1.7% |
+| smallvec | `child` | 18.7 ns | 0.02 ns | - | -1.3% |
+| smallvec | `eval/closures` | 14.3 µs | 198 ns | - | -6.2% |
+| smallvec | `eval/fib` | 173 µs | 728 ns | - | +5.5% |
+| smallvec | `eval/sum-to` | 441 µs | 3.10 µs | - | -1.2% |
+| smallvec | `get-local/64` | 3.46 µs | 7.64 ns | - | +9.5% |
+| smallvec | `get-miss/8` | 43.3 ns | 0.15 ns | - | -7.6% |
+| smallvec | `get-outer/8` | 4.20 µs | 25.8 ns | - | +14.7% |
+| smallvec | `set/64` | 4.48 µs | 279 ns | - | -2.9% |
+| lasso | `child` | 14.8 ns | 0.07 ns | - | +0.9% |
+| lasso | `eval/closures` | 20.6 µs | 208 ns | - | -18.8% |
+| lasso | `eval/fib` | 211 µs | 1.49 µs | - | -7.4% |
+| lasso | `eval/sum-to` | 553 µs | 12.2 µs | - | -1.4% |
+| lasso | `get-local/64` | 1.68 µs | 4.49 ns | - | -8.0% |
+| lasso | `get-miss/8` | 14.7 ns | 0.02 ns | - | -5.3% |
+| lasso | `get-outer/8` | 2.00 µs | 7.35 ns | - | -7.5% |
+| lasso | `set/64` | 4.34 µs | 376 ns | - | -3.0% |
+| slotmap | `child` | 34.9 ns | 0.07 ns | - | +5.7% |
+| slotmap | `eval/closures` | 20.7 µs | 155 ns | - | -4.9% |
+| slotmap | `eval/fib` | 209 µs | 2.18 µs | - | +6.0% |
+| slotmap | `eval/sum-to` | 533 µs | 4.42 µs | - | -13.4% |
+| slotmap | `get-local/64` | 922 ns | 3.49 ns | - | -5.5% |
+| slotmap | `get-miss/8` | 26.6 ns | 0.07 ns | - | -1.2% |
+| slotmap | `get-outer/8` | 1.75 µs | 4.32 ns | - | -10.6% |
+| slotmap | `set/64` | 5.02 µs | 714 ns | - | +6.9% |
+| rapidhash | `child` | 13.5 ns | 0.04 ns | - | new |
+| rapidhash | `eval/closures` | 13.9 µs | 120 ns | - | new |
+| rapidhash | `eval/fib` | 153 µs | 1.33 µs | - | new |
+| rapidhash | `eval/sum-to` | 381 µs | 3.27 µs | - | new |
+| rapidhash | `get-local/64` | 496 ns | 1.55 ns | - | new |
+| rapidhash | `get-miss/8` | 11.5 ns | 0.02 ns | - | new |
+| rapidhash | `get-outer/8` | 974 ns | 1.83 ns | - | new |
+| rapidhash | `set/64` | 3.49 µs | 572 ns | - | new |
+| parts | `child` | 14.6 ns | 0.05 ns | - | new |
+| parts | `eval/closures` | 21.2 µs | 254 ns | - | new |
+| parts | `eval/fib` | 218 µs | 1.03 µs | - | new |
+| parts | `eval/sum-to` | 582 µs | 3.39 µs | - | new |
+| parts | `get-local/64` | 1.04 µs | 2.89 ns | - | new |
+| parts | `get-miss/8` | 21.6 ns | 0.03 ns | - | new |
+| parts | `get-outer/8` | 1.35 µs | 4.91 ns | - | new |
+| parts | `set/64` | 4.96 µs | 688 ns | - | new |
 
 ## Evaluator
 
@@ -477,57 +523,57 @@ heatmap of that ratio per workload. The tables remain the reference.
 <figure class="malc"><svg viewBox="0 0 680 88" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Evaluator: geometric mean time relative to std, one bar per implementation</title>
 <line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="64.0"/><text class="m" x="166.0" y="80.0" text-anchor="middle">1/128×</text><line class="grid" x1="223.8" y1="8.0" x2="223.8" y2="64.0"/><text class="m" x="223.8" y="80.0" text-anchor="middle">1/64×</text><line class="grid" x1="281.5" y1="8.0" x2="281.5" y2="64.0"/><text class="m" x="281.5" y="80.0" text-anchor="middle">1/32×</text><line class="grid" x1="339.2" y1="8.0" x2="339.2" y2="64.0"/><text class="m" x="339.2" y="80.0" text-anchor="middle">1/16×</text><line class="grid" x1="397.0" y1="8.0" x2="397.0" y2="64.0"/><text class="m" x="397.0" y="80.0" text-anchor="middle">1/8×</text><line class="grid" x1="454.8" y1="8.0" x2="454.8" y2="64.0"/><text class="m" x="454.8" y="80.0" text-anchor="middle">1/4×</text><line class="grid" x1="512.5" y1="8.0" x2="512.5" y2="64.0"/><text class="m" x="512.5" y="80.0" text-anchor="middle">1/2×</text><line class="axis" x1="570.2" y1="8.0" x2="570.2" y2="64.0"/><text class="m" x="570.2" y="80.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="64.0"/><text class="m" x="628.0" y="80.0" text-anchor="middle">2×</text>
 <g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="570.2" cy="21.0" r="5"/></g>
-<g><title>echo: 0.011× the time of std (93× faster), geometric mean over 9 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">echo</text><path class="bf" d="M570.2,39.0H196.7Q192.7,39.0 192.7,43.0V51.0Q192.7,55.0 196.7,55.0H570.2Z"/><text class="t" x="186.7" y="51.0" text-anchor="end">0.011×</text></g>
+<g><title>echo: 0.010× the time of std (97× faster), geometric mean over 9 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">echo</text><path class="bf" d="M570.2,39.0H193.4Q189.4,39.0 189.4,43.0V51.0Q189.4,55.0 193.4,55.0H570.2Z"/><text class="t" x="183.4" y="51.0" text-anchor="end">0.010×</text></g>
 </svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
 
 <figure class="malc"><svg viewBox="0 0 602 364" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Evaluator: time of each implementation relative to std, per workload</title>
 <text class="t" x="167.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="230.5" y="14.0" text-anchor="middle" font-weight="600">echo</text>
-<text class="t" x="126.0" y="38.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 19.1 µs ± 3.11 µs (the baseline)</title><rect class="c0" x="137.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="38.0" text-anchor="middle" font-style="italic">19.1 µs</text></g><g><title>echo: eval/closures not measured</title><rect class="none" x="200.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="m" x="230.5" y="38.0" text-anchor="middle">–</text></g>
-<text class="t" x="126.0" y="62.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 208 µs ± 43.9 µs (the baseline)</title><rect class="c0" x="137.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="62.0" text-anchor="middle" font-style="italic">208 µs</text></g><g><title>echo: eval/fib not measured</title><rect class="none" x="200.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="m" x="230.5" y="62.0" text-anchor="middle">–</text></g>
-<text class="t" x="126.0" y="86.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 462 µs ± 21.4 µs (the baseline)</title><rect class="c0" x="137.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="86.0" text-anchor="middle" font-style="italic">462 µs</text></g><g><title>echo: eval/sum-to not measured</title><rect class="none" x="200.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="m" x="230.5" y="86.0" text-anchor="middle">–</text></g>
-<text class="t" x="126.0" y="110.0" text-anchor="end" font-family="monospace">rep/atom</text><g><title>std · rep/atom: 63.6 ns ± 9.08 ns (the baseline)</title><rect class="c0" x="137.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="110.0" text-anchor="middle" font-style="italic">63.6 ns</text></g><g><title>echo · rep/atom: 8.48 ns ± 0.85 ns, 0.13× the time of std</title><rect class="f3" x="200.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="110.0" text-anchor="middle">0.13×</text></g>
-<text class="t" x="126.0" y="134.0" text-anchor="end" font-family="monospace">rep/collections</text><g><title>std · rep/collections: 1.59 µs ± 156 ns (the baseline)</title><rect class="c0" x="137.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="134.0" text-anchor="middle" font-style="italic">1.59 µs</text></g><g><title>echo · rep/collections: 9.39 ns ± 1.35 ns, 0.006× the time of std</title><rect class="f4" x="200.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="134.0" text-anchor="middle">0.006×</text></g>
-<text class="t" x="126.0" y="158.0" text-anchor="end" font-family="monospace">rep/list</text><g><title>std · rep/list: 718 ns ± 126 ns (the baseline)</title><rect class="c0" x="137.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="158.0" text-anchor="middle" font-style="italic">718 ns</text></g><g><title>echo · rep/list: 9.21 ns ± 1.67 ns, 0.013× the time of std</title><rect class="f4" x="200.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="158.0" text-anchor="middle">0.013×</text></g>
-<text class="t" x="126.0" y="182.0" text-anchor="end" font-family="monospace">rep/nested</text><g><title>std · rep/nested: 1.14 µs ± 144 ns (the baseline)</title><rect class="c0" x="137.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="182.0" text-anchor="middle" font-style="italic">1.14 µs</text></g><g><title>echo · rep/nested: 9.91 ns ± 1.44 ns, 0.009× the time of std</title><rect class="f4" x="200.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="182.0" text-anchor="middle">0.009×</text></g>
-<text class="t" x="126.0" y="206.0" text-anchor="end" font-family="monospace">rep/program</text><g><title>std · rep/program: 25.0 µs ± 5.04 µs (the baseline)</title><rect class="c0" x="137.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="206.0" text-anchor="middle" font-style="italic">25.0 µs</text></g><g><title>echo · rep/program: 31.0 ns ± 4.48 ns, 0.001× the time of std</title><rect class="f4" x="200.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="206.0" text-anchor="middle">0.001×</text></g>
-<text class="t" x="126.0" y="230.0" text-anchor="end" font-family="monospace">rep/quoting</text><g><title>std · rep/quoting: 4.62 µs ± 546 ns (the baseline)</title><rect class="c0" x="137.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="230.0" text-anchor="middle" font-style="italic">4.62 µs</text></g><g><title>echo · rep/quoting: 8.50 ns ± 0.51 ns, 0.002× the time of std</title><rect class="f4" x="200.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="230.0" text-anchor="middle">0.002×</text></g>
-<text class="t" x="126.0" y="254.0" text-anchor="end" font-family="monospace">rep/string</text><g><title>std · rep/string: 456 ns ± 67.9 ns (the baseline)</title><rect class="c0" x="137.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="254.0" text-anchor="middle" font-style="italic">456 ns</text></g><g><title>echo · rep/string: 8.91 ns ± 0.35 ns, 0.020× the time of std</title><rect class="f4" x="200.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="254.0" text-anchor="middle">0.020×</text></g>
-<text class="t" x="126.0" y="278.0" text-anchor="end" font-family="monospace">rep/symbol</text><g><title>std · rep/symbol: 139 ns ± 22.8 ns (the baseline)</title><rect class="c0" x="137.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="278.0" text-anchor="middle" font-style="italic">139 ns</text></g><g><title>echo · rep/symbol: 9.48 ns ± 1.46 ns, 0.068× the time of std</title><rect class="f4" x="200.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="278.0" text-anchor="middle">0.068×</text></g>
-<text class="t" x="126.0" y="302.0" text-anchor="end" font-family="monospace">repl-session</text><g><title>std · repl-session: 47.7 µs ± 6.97 µs (the baseline)</title><rect class="c0" x="137.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="302.0" text-anchor="middle" font-style="italic">47.7 µs</text></g><g><title>echo · repl-session: 348 ns ± 19.1 ns, 0.007× the time of std</title><rect class="f4" x="200.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="302.0" text-anchor="middle">0.007×</text></g>
+<text class="t" x="126.0" y="38.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 17.9 µs ± 149 ns (the baseline)</title><rect class="c0" x="137.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="38.0" text-anchor="middle" font-style="italic">17.9 µs</text></g><g><title>echo: eval/closures not measured</title><rect class="none" x="200.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="m" x="230.5" y="38.0" text-anchor="middle">–</text></g>
+<text class="t" x="126.0" y="62.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 180 µs ± 1.50 µs (the baseline)</title><rect class="c0" x="137.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="62.0" text-anchor="middle" font-style="italic">180 µs</text></g><g><title>echo: eval/fib not measured</title><rect class="none" x="200.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="m" x="230.5" y="62.0" text-anchor="middle">–</text></g>
+<text class="t" x="126.0" y="86.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 471 µs ± 2.87 µs (the baseline)</title><rect class="c0" x="137.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="86.0" text-anchor="middle" font-style="italic">471 µs</text></g><g><title>echo: eval/sum-to not measured</title><rect class="none" x="200.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="m" x="230.5" y="86.0" text-anchor="middle">–</text></g>
+<text class="t" x="126.0" y="110.0" text-anchor="end" font-family="monospace">rep/atom</text><g><title>std · rep/atom: 58.5 ns ± 0.19 ns (the baseline)</title><rect class="c0" x="137.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="110.0" text-anchor="middle" font-style="italic">58.5 ns</text></g><g><title>echo · rep/atom: 8.04 ns ± 0.02 ns, 0.14× the time of std</title><rect class="f3" x="200.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="110.0" text-anchor="middle">0.14×</text></g>
+<text class="t" x="126.0" y="134.0" text-anchor="end" font-family="monospace">rep/collections</text><g><title>std · rep/collections: 1.64 µs ± 34.7 ns (the baseline)</title><rect class="c0" x="137.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="134.0" text-anchor="middle" font-style="italic">1.64 µs</text></g><g><title>echo · rep/collections: 8.10 ns ± 0.02 ns, 0.005× the time of std</title><rect class="f4" x="200.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="134.0" text-anchor="middle">0.005×</text></g>
+<text class="t" x="126.0" y="158.0" text-anchor="end" font-family="monospace">rep/list</text><g><title>std · rep/list: 716 ns ± 28.9 ns (the baseline)</title><rect class="c0" x="137.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="158.0" text-anchor="middle" font-style="italic">716 ns</text></g><g><title>echo · rep/list: 8.06 ns ± 0.03 ns, 0.011× the time of std</title><rect class="f4" x="200.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="158.0" text-anchor="middle">0.011×</text></g>
+<text class="t" x="126.0" y="182.0" text-anchor="end" font-family="monospace">rep/nested</text><g><title>std · rep/nested: 1.17 µs ± 9.48 ns (the baseline)</title><rect class="c0" x="137.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="182.0" text-anchor="middle" font-style="italic">1.17 µs</text></g><g><title>echo · rep/nested: 9.14 ns ± 0.01 ns, 0.008× the time of std</title><rect class="f4" x="200.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="182.0" text-anchor="middle">0.008×</text></g>
+<text class="t" x="126.0" y="206.0" text-anchor="end" font-family="monospace">rep/program</text><g><title>std · rep/program: 22.7 µs ± 149 ns (the baseline)</title><rect class="c0" x="137.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="206.0" text-anchor="middle" font-style="italic">22.7 µs</text></g><g><title>echo · rep/program: 29.1 ns ± 0.03 ns, 0.001× the time of std</title><rect class="f4" x="200.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="206.0" text-anchor="middle">0.001×</text></g>
+<text class="t" x="126.0" y="230.0" text-anchor="end" font-family="monospace">rep/quoting</text><g><title>std · rep/quoting: 4.76 µs ± 416 ns (the baseline)</title><rect class="c0" x="137.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="230.0" text-anchor="middle" font-style="italic">4.76 µs</text></g><g><title>echo · rep/quoting: 8.06 ns ± 0.02 ns, 0.002× the time of std</title><rect class="f4" x="200.0" y="215.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="230.0" text-anchor="middle">0.002×</text></g>
+<text class="t" x="126.0" y="254.0" text-anchor="end" font-family="monospace">rep/string</text><g><title>std · rep/string: 407 ns ± 21.3 ns (the baseline)</title><rect class="c0" x="137.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="254.0" text-anchor="middle" font-style="italic">407 ns</text></g><g><title>echo · rep/string: 8.10 ns ± 0.03 ns, 0.020× the time of std</title><rect class="f4" x="200.0" y="239.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="254.0" text-anchor="middle">0.020×</text></g>
+<text class="t" x="126.0" y="278.0" text-anchor="end" font-family="monospace">rep/symbol</text><g><title>std · rep/symbol: 120 ns ± 1.21 ns (the baseline)</title><rect class="c0" x="137.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="278.0" text-anchor="middle" font-style="italic">120 ns</text></g><g><title>echo · rep/symbol: 8.42 ns ± 0.01 ns, 0.070× the time of std</title><rect class="f4" x="200.0" y="263.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="278.0" text-anchor="middle">0.070×</text></g>
+<text class="t" x="126.0" y="302.0" text-anchor="end" font-family="monospace">repl-session</text><g><title>std · repl-session: 46.1 µs ± 282 ns (the baseline)</title><rect class="c0" x="137.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="302.0" text-anchor="middle" font-style="italic">46.1 µs</text></g><g><title>echo · repl-session: 348 ns ± 1.05 ns, 0.008× the time of std</title><rect class="f4" x="200.0" y="287.0" width="61.0" height="22.0" rx="3"/><text class="w" x="230.5" y="302.0" text-anchor="middle">0.008×</text></g>
 <rect class="f4" x="5.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="349.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="349.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="349.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="349.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="349.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="349.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="349.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="349.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="324.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="349.0" text-anchor="middle" font-size="11">&gt;8×</text>
 </svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
 
 | implementation | workload | mean | std dev | throughput | vs previous |
 |---|---|---:|---:|---:|---:|
-| echo | `rep/atom` | 8.48 ns | 0.85 ns | 225 MiB/s | -42.4% |
-| echo | `rep/collections` | 9.39 ns | 1.35 ns | 5.75 GiB/s | -41.3% |
-| echo | `rep/list` | 9.21 ns | 1.67 ns | 2.43 GiB/s | -30.8% |
-| echo | `rep/nested` | 9.91 ns | 1.44 ns | 6.29 GiB/s | -27.1% |
-| echo | `rep/program` | 31.0 ns | 4.48 ns | 37.4 GiB/s | -39.1% |
-| echo | `rep/quoting` | 8.50 ns | 0.51 ns | 5.92 GiB/s | -34.7% |
-| echo | `rep/string` | 8.91 ns | 0.35 ns | 6.17 GiB/s | -22.3% |
-| echo | `rep/symbol` | 9.48 ns | 1.46 ns | 1.47 GiB/s | -34.2% |
-| echo | `repl-session` | 348 ns | 19.1 ns | 4.21 GiB/s | -36.5% |
-| std | `eval/closures` | 19.1 µs | 3.11 µs | - | -32.3% |
-| std | `eval/fib` | 208 µs | 43.9 µs | - | -28.8% |
-| std | `eval/sum-to` | 462 µs | 21.4 µs | - | -40.8% |
-| std | `rep/atom` | 63.6 ns | 9.08 ns | 30.0 MiB/s | -33.1% |
-| std | `rep/collections` | 1.59 µs | 156 ns | 34.7 MiB/s | -46.5% |
-| std | `rep/list` | 718 ns | 126 ns | 31.9 MiB/s | -32.2% |
-| std | `rep/nested` | 1.14 µs | 144 ns | 55.8 MiB/s | -43.3% |
-| std | `rep/program` | 25.0 µs | 5.04 µs | 47.5 MiB/s | -27.9% |
-| std | `rep/quoting` | 4.62 µs | 546 ns | 11.1 MiB/s | -47.1% |
-| std | `rep/string` | 456 ns | 67.9 ns | 123 MiB/s | -28.2% |
-| std | `rep/symbol` | 139 ns | 22.8 ns | 103 MiB/s | -17.8% |
-| std | `repl-session` | 47.7 µs | 6.97 µs | 31.4 MiB/s | -38.7% |
+| echo | `rep/atom` | 8.04 ns | 0.02 ns | 237 MiB/s | -5.2% |
+| echo | `rep/collections` | 8.10 ns | 0.02 ns | 6.66 GiB/s | -13.7% |
+| echo | `rep/list` | 8.06 ns | 0.03 ns | 2.77 GiB/s | -12.5% |
+| echo | `rep/nested` | 9.14 ns | 0.01 ns | 6.82 GiB/s | -7.8% |
+| echo | `rep/program` | 29.1 ns | 0.03 ns | 39.9 GiB/s | -6.1% |
+| echo | `rep/quoting` | 8.06 ns | 0.02 ns | 6.24 GiB/s | -5.2% |
+| echo | `rep/string` | 8.10 ns | 0.03 ns | 6.78 GiB/s | -9.0% |
+| echo | `rep/symbol` | 8.42 ns | 0.01 ns | 1.66 GiB/s | -11.2% |
+| echo | `repl-session` | 348 ns | 1.05 ns | 4.20 GiB/s | +0.1% |
+| std | `eval/closures` | 17.9 µs | 149 ns | - | -6.6% |
+| std | `eval/fib` | 180 µs | 1.50 µs | - | -13.8% |
+| std | `eval/sum-to` | 471 µs | 2.87 µs | - | +2.1% |
+| std | `rep/atom` | 58.5 ns | 0.19 ns | 32.6 MiB/s | -8.1% |
+| std | `rep/collections` | 1.64 µs | 34.7 ns | 33.7 MiB/s | +3.0% |
+| std | `rep/list` | 716 ns | 28.9 ns | 31.9 MiB/s | -0.2% |
+| std | `rep/nested` | 1.17 µs | 9.48 ns | 54.5 MiB/s | +2.5% |
+| std | `rep/program` | 22.7 µs | 149 ns | 52.2 MiB/s | -9.1% |
+| std | `rep/quoting` | 4.76 µs | 416 ns | 10.8 MiB/s | +2.9% |
+| std | `rep/string` | 407 ns | 21.3 ns | 138 MiB/s | -10.8% |
+| std | `rep/symbol` | 120 ns | 1.21 ns | 119 MiB/s | -13.3% |
+| std | `repl-session` | 46.1 µs | 282 ns | 32.5 MiB/s | -3.5% |
 
 ## Core namespace
 
-- **std**: reaches `stepA_mal`; no third-party crates. checked i64 arithmetic; Vec-backed sequences; static fn table plus printer/reader closures
+- **std**: reaches `stepA_mal`; no third-party crates. checked i64 arithmetic; Vec-backed sequences; static fn table plus closures over the printer, reader and host parts
 
 | implementation | workload | mean | std dev | throughput | vs previous |
 |---|---|---:|---:|---:|---:|
-| std | `install` | 6.86 µs | 1.10 µs | 8.89 Melem/s | -64.5% |
+| std | `install` | 6.87 µs | 1.12 µs | 8.88 Melem/s | +0.2% |
 
 ## Line editor
 
@@ -543,6 +589,712 @@ heatmap of that ratio per workload. The tables remain the reference.
 | reedline | *not measured in this run* | | | | |
 | dialoguer | *not measured in this run* | | | | |
 
+## Parts
+
+A [part](parts.md) is one job inside a component. Each implementation is
+timed inside its component's `parts` row, with every other part at `std`,
+so within a table only the part differs. *Ratio* is the geometric mean of
+its time over the `std` part's. Lexers run the reader's workloads;
+symbols, scope maps and hashers the environment's; stack guards and
+observers the evaluation programs; the rest are called directly.
+
+From run [`20261224-043459-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-043459-vm/results.json) on `vm`: `cargo bench --package mal --bench parts -- --noplot --warm-up-time 1 --measurement-time 3`.
+
+### lexer
+
+Split source text into tokens.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | hand-written, one character at a time |
+| logos | 0.69× | #[derive(Logos)] state machine, restarted at each token's offset |
+| regex | 4.65× | the guide's tokenizer regex, anchored, once per token |
+
+<figure class="malc"><svg viewBox="0 0 680 114" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>lexer: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="90.0"/><text class="m" x="166.0" y="106.0" text-anchor="middle">1/2×</text><line class="axis" x1="281.5" y1="8.0" x2="281.5" y2="90.0"/><text class="m" x="281.5" y="106.0" text-anchor="middle">1×</text><line class="grid" x1="397.0" y1="8.0" x2="397.0" y2="90.0"/><text class="m" x="397.0" y="106.0" text-anchor="middle">2×</text><line class="grid" x1="512.5" y1="8.0" x2="512.5" y2="90.0"/><text class="m" x="512.5" y="106.0" text-anchor="middle">4×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="90.0"/><text class="m" x="628.0" y="106.0" text-anchor="middle">8×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="281.5" cy="21.0" r="5"/></g>
+<g><title>logos: 0.69× the time of std (1.5× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">logos</text><path class="bf" d="M281.5,39.0H222.9Q218.9,39.0 218.9,43.0V51.0Q218.9,55.0 222.9,55.0H281.5Z"/><text class="t" x="212.9" y="51.0" text-anchor="end">0.69×</text></g>
+<g><title>regex: 4.6× the time of std (4.6× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">regex</text><path class="bs" d="M281.5,65.0H533.5Q537.5,65.0 537.5,69.0V77.0Q537.5,81.0 533.5,81.0H281.5Z"/><text class="t" x="543.5" y="77.0" text-anchor="start">4.6×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 268" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>lexer: time of each implementation relative to std, per workload</title>
+<text class="t" x="207.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="270.5" y="14.0" text-anchor="middle" font-weight="600">logos</text><text class="t" x="333.5" y="14.0" text-anchor="middle" font-weight="600">regex</text>
+<text class="t" x="166.0" y="38.0" text-anchor="end" font-family="monospace">read_str/atom</text><g><title>std · read_str/atom: 23.4 ns ± 0.13 ns (the baseline)</title><rect class="c0" x="177.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="38.0" text-anchor="middle" font-style="italic">23.4 ns</text></g><g><title>logos · read_str/atom: 14.0 ns ± 0.11 ns, 0.60× the time of std</title><rect class="f1" x="240.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="38.0" text-anchor="middle">0.60×</text></g><g><title>regex · read_str/atom: 115 ns ± 0.89 ns, 4.9× the time of std</title><rect class="s3" x="303.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="w" x="333.5" y="38.0" text-anchor="middle">4.9×</text></g>
+<text class="t" x="166.0" y="62.0" text-anchor="end" font-family="monospace">read_str/collections</text><g><title>std · read_str/collections: 889 ns ± 5.81 ns (the baseline)</title><rect class="c0" x="177.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="62.0" text-anchor="middle" font-style="italic">889 ns</text></g><g><title>logos · read_str/collections: 698 ns ± 4.59 ns, 0.79× the time of std</title><rect class="f1" x="240.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="62.0" text-anchor="middle">0.79×</text></g><g><title>regex · read_str/collections: 3.35 µs ± 18.6 ns, 3.8× the time of std</title><rect class="s2" x="303.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="62.0" text-anchor="middle">3.8×</text></g>
+<text class="t" x="166.0" y="86.0" text-anchor="end" font-family="monospace">read_str/list</text><g><title>std · read_str/list: 351 ns ± 1.45 ns (the baseline)</title><rect class="c0" x="177.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="86.0" text-anchor="middle" font-style="italic">351 ns</text></g><g><title>logos · read_str/list: 274 ns ± 1.09 ns, 0.78× the time of std</title><rect class="f1" x="240.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="86.0" text-anchor="middle">0.78×</text></g><g><title>regex · read_str/list: 1.67 µs ± 10.1 ns, 4.8× the time of std</title><rect class="s3" x="303.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="w" x="333.5" y="86.0" text-anchor="middle">4.8×</text></g>
+<text class="t" x="166.0" y="110.0" text-anchor="end" font-family="monospace">read_str/nested</text><g><title>std · read_str/nested: 1.09 µs ± 3.66 ns (the baseline)</title><rect class="c0" x="177.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="110.0" text-anchor="middle" font-style="italic">1.09 µs</text></g><g><title>logos · read_str/nested: 802 ns ± 5.54 ns, 0.73× the time of std</title><rect class="f1" x="240.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="110.0" text-anchor="middle">0.73×</text></g><g><title>regex · read_str/nested: 4.96 µs ± 36.3 ns, 4.5× the time of std</title><rect class="s3" x="303.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="w" x="333.5" y="110.0" text-anchor="middle">4.5×</text></g>
+<text class="t" x="166.0" y="134.0" text-anchor="end" font-family="monospace">read_str/program</text><g><title>std · read_str/program: 13.6 µs ± 72.8 ns (the baseline)</title><rect class="c0" x="177.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="134.0" text-anchor="middle" font-style="italic">13.6 µs</text></g><g><title>logos · read_str/program: 10.1 µs ± 58.5 ns, 0.74× the time of std</title><rect class="f1" x="240.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="134.0" text-anchor="middle">0.74×</text></g><g><title>regex · read_str/program: 63.4 µs ± 307 ns, 4.7× the time of std</title><rect class="s3" x="303.0" y="119.0" width="61.0" height="22.0" rx="3"/><text class="w" x="333.5" y="134.0" text-anchor="middle">4.7×</text></g>
+<text class="t" x="166.0" y="158.0" text-anchor="end" font-family="monospace">read_str/quoting</text><g><title>std · read_str/quoting: 1.10 µs ± 5.76 ns (the baseline)</title><rect class="c0" x="177.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="158.0" text-anchor="middle" font-style="italic">1.10 µs</text></g><g><title>logos · read_str/quoting: 798 ns ± 3.56 ns, 0.73× the time of std</title><rect class="f1" x="240.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="158.0" text-anchor="middle">0.73×</text></g><g><title>regex · read_str/quoting: 3.83 µs ± 18.8 ns, 3.5× the time of std</title><rect class="s2" x="303.0" y="143.0" width="61.0" height="22.0" rx="3"/><text class="t" x="333.5" y="158.0" text-anchor="middle">3.5×</text></g>
+<text class="t" x="166.0" y="182.0" text-anchor="end" font-family="monospace">read_str/string</text><g><title>std · read_str/string: 152 ns ± 1.49 ns (the baseline)</title><rect class="c0" x="177.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="182.0" text-anchor="middle" font-style="italic">152 ns</text></g><g><title>logos · read_str/string: 95.4 ns ± 0.91 ns, 0.63× the time of std</title><rect class="f1" x="240.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="182.0" text-anchor="middle">0.63×</text></g><g><title>regex · read_str/string: 909 ns ± 5.48 ns, 6.0× the time of std</title><rect class="s3" x="303.0" y="167.0" width="61.0" height="22.0" rx="3"/><text class="w" x="333.5" y="182.0" text-anchor="middle">6.0×</text></g>
+<text class="t" x="166.0" y="206.0" text-anchor="end" font-family="monospace">read_str/symbol</text><g><title>std · read_str/symbol: 46.2 ns ± 0.29 ns (the baseline)</title><rect class="c0" x="177.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="207.5" y="206.0" text-anchor="middle" font-style="italic">46.2 ns</text></g><g><title>logos · read_str/symbol: 25.3 ns ± 0.21 ns, 0.55× the time of std</title><rect class="f1" x="240.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="t" x="270.5" y="206.0" text-anchor="middle">0.55×</text></g><g><title>regex · read_str/symbol: 259 ns ± 3.89 ns, 5.6× the time of std</title><rect class="s3" x="303.0" y="191.0" width="61.0" height="22.0" rx="3"/><text class="w" x="333.5" y="206.0" text-anchor="middle">5.6×</text></g>
+<rect class="f4" x="5.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every lexer benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `read_str/atom` | 23.4 ns | 0.13 ns | 81.7 MiB/s |
+| std | `read_str/collections` | 889 ns | 5.81 ns | 62.2 MiB/s |
+| std | `read_str/list` | 351 ns | 1.45 ns | 65.2 MiB/s |
+| std | `read_str/nested` | 1.09 µs | 3.66 ns | 58.4 MiB/s |
+| std | `read_str/program` | 13.6 µs | 72.8 ns | 87.2 MiB/s |
+| std | `read_str/quoting` | 1.10 µs | 5.76 ns | 46.9 MiB/s |
+| std | `read_str/string` | 152 ns | 1.49 ns | 369 MiB/s |
+| std | `read_str/symbol` | 46.2 ns | 0.29 ns | 310 MiB/s |
+| logos | `read_str/atom` | 14.0 ns | 0.11 ns | 137 MiB/s |
+| logos | `read_str/collections` | 698 ns | 4.59 ns | 79.2 MiB/s |
+| logos | `read_str/list` | 274 ns | 1.09 ns | 83.5 MiB/s |
+| logos | `read_str/nested` | 802 ns | 5.54 ns | 79.7 MiB/s |
+| logos | `read_str/program` | 10.1 µs | 58.5 ns | 118 MiB/s |
+| logos | `read_str/quoting` | 798 ns | 3.56 ns | 64.5 MiB/s |
+| logos | `read_str/string` | 95.4 ns | 0.91 ns | 590 MiB/s |
+| logos | `read_str/symbol` | 25.3 ns | 0.21 ns | 566 MiB/s |
+| regex | `read_str/atom` | 115 ns | 0.89 ns | 16.6 MiB/s |
+| regex | `read_str/collections` | 3.35 µs | 18.6 ns | 16.5 MiB/s |
+| regex | `read_str/list` | 1.67 µs | 10.1 ns | 13.7 MiB/s |
+| regex | `read_str/nested` | 4.96 µs | 36.3 ns | 12.9 MiB/s |
+| regex | `read_str/program` | 63.4 µs | 307 ns | 18.7 MiB/s |
+| regex | `read_str/quoting` | 3.83 µs | 18.8 ns | 13.5 MiB/s |
+| regex | `read_str/string` | 909 ns | 5.48 ns | 61.9 MiB/s |
+| regex | `read_str/symbol` | 259 ns | 3.89 ns | 55.1 MiB/s |
+
+</details>
+
+### diagnostics
+
+Show a syntax error in its source.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | the error's message on its own |
+| caret | 5.62× | hand-written: line, column and a caret under the source line |
+| ariadne | 58.97× | framed report with a label under the position; can take byte offsets |
+| codespan-reporting | 36.07× | rustc-style report over a named file |
+| annotate-snippets | 56.73× | the rustc and cargo renderer; borrows everything it shows |
+
+<figure class="malc"><svg viewBox="0 0 680 166" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>diagnostics: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="194.0" y1="8.0" x2="194.0" y2="142.0"/><text class="m" x="194.0" y="158.0" text-anchor="middle">1/2×</text><line class="axis" x1="256.0" y1="8.0" x2="256.0" y2="142.0"/><text class="m" x="256.0" y="158.0" text-anchor="middle">1×</text><line class="grid" x1="318.0" y1="8.0" x2="318.0" y2="142.0"/><text class="m" x="318.0" y="158.0" text-anchor="middle">2×</text><line class="grid" x1="380.0" y1="8.0" x2="380.0" y2="142.0"/><text class="m" x="380.0" y="158.0" text-anchor="middle">4×</text><line class="grid" x1="442.0" y1="8.0" x2="442.0" y2="142.0"/><text class="m" x="442.0" y="158.0" text-anchor="middle">8×</text><line class="grid" x1="504.0" y1="8.0" x2="504.0" y2="142.0"/><text class="m" x="504.0" y="158.0" text-anchor="middle">16×</text><line class="grid" x1="566.0" y1="8.0" x2="566.0" y2="142.0"/><text class="m" x="566.0" y="158.0" text-anchor="middle">32×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="142.0"/><text class="m" x="628.0" y="158.0" text-anchor="middle">64×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="132.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="256.0" cy="21.0" r="5"/></g>
+<g><title>caret: 5.6× the time of std (5.6× slower), geometric mean over 1 workload</title><text class="t" x="132.0" y="51.0" text-anchor="end">caret</text><path class="bs" d="M256.0,39.0H406.4Q410.4,39.0 410.4,43.0V51.0Q410.4,55.0 406.4,55.0H256.0Z"/><text class="t" x="416.4" y="51.0" text-anchor="start">5.6×</text></g>
+<g><title>codespan-reporting: 36× the time of std (36× slower), geometric mean over 1 workload</title><text class="t" x="132.0" y="77.0" text-anchor="end">codespan-reporting</text><path class="bs" d="M256.0,65.0H572.7Q576.7,65.0 576.7,69.0V77.0Q576.7,81.0 572.7,81.0H256.0Z"/><text class="t" x="582.7" y="77.0" text-anchor="start">36×</text></g>
+<g><title>annotate-snippets: 57× the time of std (57× slower), geometric mean over 1 workload</title><text class="t" x="132.0" y="103.0" text-anchor="end">annotate-snippets</text><path class="bs" d="M256.0,91.0H613.2Q617.2,91.0 617.2,95.0V103.0Q617.2,107.0 613.2,107.0H256.0Z"/><text class="t" x="623.2" y="103.0" text-anchor="start">57×</text></g>
+<g><title>ariadne: 59× the time of std (59× slower), geometric mean over 1 workload</title><text class="t" x="132.0" y="129.0" text-anchor="end">ariadne</text><path class="bs" d="M256.0,117.0H616.7Q620.7,117.0 620.7,121.0V129.0Q620.7,133.0 616.7,133.0H256.0Z"/><text class="t" x="626.7" y="129.0" text-anchor="start">59×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 744 100" style="max-width:744px;min-width:595px" role="img" xmlns="http://www.w3.org/2000/svg"><title>diagnostics: time of each implementation relative to std, per workload</title>
+<text class="t" x="132.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="268.0" y="14.0" text-anchor="middle" font-weight="600">caret</text><text class="t" x="404.0" y="14.0" text-anchor="middle" font-weight="600">ariadne</text><text class="t" x="540.0" y="14.0" text-anchor="middle" font-weight="600">codespan-reporting</text><text class="t" x="676.0" y="14.0" text-anchor="middle" font-weight="600">annotate-snippets</text>
+<text class="t" x="54.0" y="38.0" text-anchor="end" font-family="monospace">render</text><g><title>std · render: 31.2 ns ± 0.14 ns (the baseline)</title><rect class="c0" x="65.0" y="23.0" width="134.0" height="22.0" rx="3"/><text class="t" x="132.0" y="38.0" text-anchor="middle" font-style="italic">31.2 ns</text></g><g><title>caret · render: 175 ns ± 1.91 ns, 5.6× the time of std</title><rect class="s3" x="201.0" y="23.0" width="134.0" height="22.0" rx="3"/><text class="w" x="268.0" y="38.0" text-anchor="middle">5.6×</text></g><g><title>ariadne · render: 1.84 µs ± 12.6 ns, 59× the time of std</title><rect class="s4" x="337.0" y="23.0" width="134.0" height="22.0" rx="3"/><text class="w" x="404.0" y="38.0" text-anchor="middle">59×</text></g><g><title>codespan-reporting · render: 1.13 µs ± 10.5 ns, 36× the time of std</title><rect class="s4" x="473.0" y="23.0" width="134.0" height="22.0" rx="3"/><text class="w" x="540.0" y="38.0" text-anchor="middle">36×</text></g><g><title>annotate-snippets · render: 1.77 µs ± 69.0 ns, 57× the time of std</title><rect class="s4" x="609.0" y="23.0" width="134.0" height="22.0" rx="3"/><text class="w" x="676.0" y="38.0" text-anchor="middle">57×</text></g>
+<rect class="f4" x="5.0" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="44.9" y="85.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="86.8" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="126.7" y="85.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="168.6" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="208.4" y="85.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="250.3" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="290.2" y="85.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="332.1" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="372.0" y="85.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="413.9" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="453.8" y="85.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="495.7" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="535.6" y="85.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="577.4" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="617.3" y="85.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="659.2" y="60.0" width="79.8" height="10" rx="2"/><text class="m" x="699.1" y="85.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every diagnostics benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `render` | 31.2 ns | 0.14 ns | - |
+| caret | `render` | 175 ns | 1.91 ns | - |
+| ariadne | `render` | 1.84 µs | 12.6 ns | - |
+| codespan-reporting | `render` | 1.13 µs | 10.5 ns | - |
+| annotate-snippets | `render` | 1.77 µs | 69.0 ns | - |
+
+</details>
+
+### int-format
+
+Integers to decimal digits.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | write! through Display |
+| itoa | 0.37× | itoa::Buffer on the stack |
+| lexical | 0.54× | lexical-write-integer into bytes, UTF-8 checked |
+| ufmt | 0.84× | ufmt::uwrite!, without core::fmt |
+| numtoa | 0.60× | digits into the end of a stack buffer |
+
+<figure class="malc"><svg viewBox="0 0 680 166" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>int-format: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="142.0"/><text class="m" x="166.0" y="158.0" text-anchor="middle">1/4×</text><line class="grid" x1="320.0" y1="8.0" x2="320.0" y2="142.0"/><text class="m" x="320.0" y="158.0" text-anchor="middle">1/2×</text><line class="axis" x1="474.0" y1="8.0" x2="474.0" y2="142.0"/><text class="m" x="474.0" y="158.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="142.0"/><text class="m" x="628.0" y="158.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="474.0" cy="21.0" r="5"/></g>
+<g><title>itoa: 0.37× the time of std (2.7× faster), geometric mean over 2 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">itoa</text><path class="bf" d="M474.0,39.0H259.6Q255.6,39.0 255.6,43.0V51.0Q255.6,55.0 259.6,55.0H474.0Z"/><text class="t" x="249.6" y="51.0" text-anchor="end">0.37×</text></g>
+<g><title>lexical: 0.54× the time of std (1.9× faster), geometric mean over 2 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">lexical</text><path class="bf" d="M474.0,65.0H340.4Q336.4,65.0 336.4,69.0V77.0Q336.4,81.0 340.4,81.0H474.0Z"/><text class="t" x="330.4" y="77.0" text-anchor="end">0.54×</text></g>
+<g><title>numtoa: 0.60× the time of std (1.7× faster), geometric mean over 2 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">numtoa</text><path class="bf" d="M474.0,91.0H364.9Q360.9,91.0 360.9,95.0V103.0Q360.9,107.0 364.9,107.0H474.0Z"/><text class="t" x="354.9" y="103.0" text-anchor="end">0.60×</text></g>
+<g><title>ufmt: 0.84× the time of std (1.2× faster), geometric mean over 2 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">ufmt</text><path class="bf" d="M474.0,117.0H439.2Q435.2,117.0 435.2,121.0V129.0Q435.2,133.0 439.2,133.0H474.0Z"/><text class="t" x="429.2" y="129.0" text-anchor="end">0.84×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 124" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>int-format: time of each implementation relative to std, per workload</title>
+<text class="t" x="167.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="230.5" y="14.0" text-anchor="middle" font-weight="600">itoa</text><text class="t" x="293.5" y="14.0" text-anchor="middle" font-weight="600">lexical</text><text class="t" x="356.5" y="14.0" text-anchor="middle" font-weight="600">ufmt</text><text class="t" x="419.5" y="14.0" text-anchor="middle" font-weight="600">numtoa</text>
+<text class="t" x="126.0" y="38.0" text-anchor="end" font-family="monospace">write_int/large</text><g><title>std · write_int/large: 19.4 ns ± 0.10 ns (the baseline)</title><rect class="c0" x="137.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="38.0" text-anchor="middle" font-style="italic">19.4 ns</text></g><g><title>itoa · write_int/large: 9.42 ns ± 0.04 ns, 0.49× the time of std</title><rect class="f2" x="200.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="230.5" y="38.0" text-anchor="middle">0.49×</text></g><g><title>lexical · write_int/large: 11.0 ns ± 0.05 ns, 0.57× the time of std</title><rect class="f1" x="263.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="293.5" y="38.0" text-anchor="middle">0.57×</text></g><g><title>ufmt · write_int/large: 24.2 ns ± 0.05 ns, 1.2× the time of std</title><rect class="c0" x="326.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="356.5" y="38.0" text-anchor="middle">1.2×</text></g><g><title>numtoa · write_int/large: 11.0 ns ± 0.11 ns, 0.57× the time of std</title><rect class="f1" x="389.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="419.5" y="38.0" text-anchor="middle">0.57×</text></g>
+<text class="t" x="126.0" y="62.0" text-anchor="end" font-family="monospace">write_int/small</text><g><title>std · write_int/small: 11.1 ns ± 0.07 ns (the baseline)</title><rect class="c0" x="137.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="167.5" y="62.0" text-anchor="middle" font-style="italic">11.1 ns</text></g><g><title>itoa · write_int/small: 3.20 ns ± 0.03 ns, 0.29× the time of std</title><rect class="f2" x="200.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="230.5" y="62.0" text-anchor="middle">0.29×</text></g><g><title>lexical · write_int/small: 5.67 ns ± 0.05 ns, 0.51× the time of std</title><rect class="f1" x="263.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="293.5" y="62.0" text-anchor="middle">0.51×</text></g><g><title>ufmt · write_int/small: 6.28 ns ± 0.03 ns, 0.57× the time of std</title><rect class="f1" x="326.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="356.5" y="62.0" text-anchor="middle">0.57×</text></g><g><title>numtoa · write_int/small: 7.06 ns ± 0.02 ns, 0.64× the time of std</title><rect class="f1" x="389.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="419.5" y="62.0" text-anchor="middle">0.64×</text></g>
+<rect class="f4" x="5.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="109.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="109.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="109.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="109.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="109.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="109.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="109.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="109.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="84.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="109.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every int-format benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `write_int/large` | 19.4 ns | 0.10 ns | - |
+| std | `write_int/small` | 11.1 ns | 0.07 ns | - |
+| itoa | `write_int/large` | 9.42 ns | 0.04 ns | - |
+| itoa | `write_int/small` | 3.20 ns | 0.03 ns | - |
+| lexical | `write_int/large` | 11.0 ns | 0.05 ns | - |
+| lexical | `write_int/small` | 5.67 ns | 0.05 ns | - |
+| ufmt | `write_int/large` | 24.2 ns | 0.05 ns | - |
+| ufmt | `write_int/small` | 6.28 ns | 0.03 ns | - |
+| numtoa | `write_int/large` | 11.0 ns | 0.11 ns | - |
+| numtoa | `write_int/small` | 7.06 ns | 0.02 ns | - |
+
+</details>
+
+### escape
+
+Escape a string for readable printing.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | one character at a time |
+| memchr | 0.29× | copies the runs between memchr3 hits |
+| aho-corasick | 0.60× | replace_all_with over one automaton for all three characters |
+
+<figure class="malc"><svg viewBox="0 0 680 114" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>escape: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="90.0"/><text class="m" x="166.0" y="106.0" text-anchor="middle">1/4×</text><line class="grid" x1="320.0" y1="8.0" x2="320.0" y2="90.0"/><text class="m" x="320.0" y="106.0" text-anchor="middle">1/2×</text><line class="axis" x1="474.0" y1="8.0" x2="474.0" y2="90.0"/><text class="m" x="474.0" y="106.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="90.0"/><text class="m" x="628.0" y="106.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="474.0" cy="21.0" r="5"/></g>
+<g><title>memchr: 0.29× the time of std (3.4× faster), geometric mean over 3 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">memchr</text><path class="bf" d="M474.0,39.0H206.7Q202.7,39.0 202.7,43.0V51.0Q202.7,55.0 206.7,55.0H474.0Z"/><text class="t" x="196.7" y="51.0" text-anchor="end">0.29×</text></g>
+<g><title>aho-corasick: 0.60× the time of std (1.7× faster), geometric mean over 3 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">aho-corasick</text><path class="bf" d="M474.0,65.0H364.3Q360.3,65.0 360.3,69.0V77.0Q360.3,81.0 364.3,81.0H474.0Z"/><text class="t" x="354.3" y="77.0" text-anchor="end">0.60×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 148" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>escape: time of each implementation relative to std, per workload</title>
+<text class="t" x="159.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="253.0" y="14.0" text-anchor="middle" font-weight="600">memchr</text><text class="t" x="347.0" y="14.0" text-anchor="middle" font-weight="600">aho-corasick</text>
+<text class="t" x="102.0" y="38.0" text-anchor="end" font-family="monospace">escape/dense</text><g><title>std · escape/dense: 1.13 µs ± 11.5 ns (the baseline)</title><rect class="c0" x="113.0" y="23.0" width="92.0" height="22.0" rx="3"/><text class="t" x="159.0" y="38.0" text-anchor="middle" font-style="italic">1.13 µs</text></g><g><title>memchr · escape/dense: 1.08 µs ± 3.55 ns, 0.95× the time of std</title><rect class="c0" x="207.0" y="23.0" width="92.0" height="22.0" rx="3"/><text class="t" x="253.0" y="38.0" text-anchor="middle">0.95×</text></g><g><title>aho-corasick · escape/dense: 4.40 µs ± 30.4 ns, 3.9× the time of std</title><rect class="s2" x="301.0" y="23.0" width="92.0" height="22.0" rx="3"/><text class="t" x="347.0" y="38.0" text-anchor="middle">3.9×</text></g>
+<text class="t" x="102.0" y="62.0" text-anchor="end" font-family="monospace">escape/plain</text><g><title>std · escape/plain: 968 ns ± 2.29 ns (the baseline)</title><rect class="c0" x="113.0" y="47.0" width="92.0" height="22.0" rx="3"/><text class="t" x="159.0" y="62.0" text-anchor="middle" font-style="italic">968 ns</text></g><g><title>memchr · escape/plain: 28.8 ns ± 0.13 ns, 0.030× the time of std</title><rect class="f4" x="207.0" y="47.0" width="92.0" height="22.0" rx="3"/><text class="w" x="253.0" y="62.0" text-anchor="middle">0.030×</text></g><g><title>aho-corasick · escape/plain: 35.3 ns ± 0.31 ns, 0.036× the time of std</title><rect class="f4" x="301.0" y="47.0" width="92.0" height="22.0" rx="3"/><text class="w" x="347.0" y="62.0" text-anchor="middle">0.036×</text></g>
+<text class="t" x="102.0" y="86.0" text-anchor="end" font-family="monospace">escape/short</text><g><title>std · escape/short: 9.06 ns ± 0.21 ns (the baseline)</title><rect class="c0" x="113.0" y="71.0" width="92.0" height="22.0" rx="3"/><text class="t" x="159.0" y="86.0" text-anchor="middle" font-style="italic">9.06 ns</text></g><g><title>memchr · escape/short: 8.18 ns ± 0.09 ns, 0.90× the time of std</title><rect class="c0" x="207.0" y="71.0" width="92.0" height="22.0" rx="3"/><text class="t" x="253.0" y="86.0" text-anchor="middle">0.90×</text></g><g><title>aho-corasick · escape/short: 13.8 ns ± 0.12 ns, 1.5× the time of std</title><rect class="s1" x="301.0" y="71.0" width="92.0" height="22.0" rx="3"/><text class="t" x="347.0" y="86.0" text-anchor="middle">1.5×</text></g>
+<rect class="f4" x="5.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="133.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="133.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="133.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="133.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="133.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="133.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="133.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="133.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="133.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every escape benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `escape/dense` | 1.13 µs | 11.5 ns | 641 MiB/s |
+| std | `escape/plain` | 968 ns | 2.29 ns | 887 MiB/s |
+| std | `escape/short` | 9.06 ns | 0.21 ns | 526 MiB/s |
+| memchr | `escape/dense` | 1.08 µs | 3.55 ns | 672 MiB/s |
+| memchr | `escape/plain` | 28.8 ns | 0.13 ns | 29.1 GiB/s |
+| memchr | `escape/short` | 8.18 ns | 0.09 ns | 583 MiB/s |
+| aho-corasick | `escape/dense` | 4.40 µs | 30.4 ns | 165 MiB/s |
+| aho-corasick | `escape/plain` | 35.3 ns | 0.31 ns | 23.8 GiB/s |
+| aho-corasick | `escape/short` | 13.8 ns | 0.12 ns | 347 MiB/s |
+
+</details>
+
+### symbols
+
+Turn a symbol into a map key.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | an owned String per binding |
+| rc-str | 0.98× | Rc<str> shared with the value; binding a parameter does not allocate |
+| lasso | 1.19× | u32 keys into a shared Rodeo; a lookup hashes the text once |
+| string-interner | 1.00× | u32 keys into one contiguous buffer; a lookup hashes the text once |
+
+<figure class="malc"><svg viewBox="0 0 680 140" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>symbols: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="173.0" y1="8.0" x2="173.0" y2="116.0"/><text class="m" x="173.0" y="132.0" text-anchor="middle">1/2×</text><line class="axis" x1="400.5" y1="8.0" x2="400.5" y2="116.0"/><text class="m" x="400.5" y="132.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="116.0"/><text class="m" x="628.0" y="132.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="111.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="400.5" cy="21.0" r="5"/></g>
+<g><title>rc-str: 0.98× the time of std (1.0× faster), geometric mean over 8 workloads</title><text class="t" x="111.0" y="51.0" text-anchor="end">rc-str</text><path class="bf" d="M400.5,39.0H398.1Q394.1,39.0 394.1,43.0V51.0Q394.1,55.0 398.1,55.0H400.5Z"/><text class="t" x="388.1" y="51.0" text-anchor="end">0.98×</text></g>
+<g><title>string-interner: 1.0× the time of std (1.0× faster), geometric mean over 8 workloads</title><text class="t" x="111.0" y="77.0" text-anchor="end">string-interner</text><path class="bf" d="M400.5,65.0H400.5Q399.6,65.0 399.6,65.9V80.1Q399.6,81.0 400.5,81.0H400.5Z"/><text class="t" x="393.6" y="77.0" text-anchor="end">1.0×</text></g>
+<g><title>lasso: 1.2× the time of std (1.2× slower), geometric mean over 8 workloads</title><text class="t" x="111.0" y="103.0" text-anchor="end">lasso</text><path class="bs" d="M400.5,91.0H454.7Q458.7,91.0 458.7,95.0V103.0Q458.7,107.0 454.7,107.0H400.5Z"/><text class="t" x="464.7" y="103.0" text-anchor="start">1.2×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 268" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>symbols: time of each implementation relative to std, per workload</title>
+<text class="t" x="177.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="292.5" y="14.0" text-anchor="middle" font-weight="600">rc-str</text><text class="t" x="407.5" y="14.0" text-anchor="middle" font-weight="600">lasso</text><text class="t" x="522.5" y="14.0" text-anchor="middle" font-weight="600">string-interner</text>
+<text class="t" x="110.0" y="38.0" text-anchor="end" font-family="monospace">child</text><g><title>std · child: 15.2 ns ± 0.22 ns (the baseline)</title><rect class="c0" x="121.0" y="23.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="38.0" text-anchor="middle" font-style="italic">15.2 ns</text></g><g><title>rc-str · child: 15.5 ns ± 0.18 ns, 1.0× the time of std</title><rect class="c0" x="236.0" y="23.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="38.0" text-anchor="middle">1.0×</text></g><g><title>lasso · child: 15.1 ns ± 0.04 ns, 0.99× the time of std</title><rect class="c0" x="351.0" y="23.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="38.0" text-anchor="middle">0.99×</text></g><g><title>string-interner · child: 15.1 ns ± 0.05 ns, 0.99× the time of std</title><rect class="c0" x="466.0" y="23.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="38.0" text-anchor="middle">0.99×</text></g>
+<text class="t" x="110.0" y="62.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 21.4 µs ± 143 ns (the baseline)</title><rect class="c0" x="121.0" y="47.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="62.0" text-anchor="middle" font-style="italic">21.4 µs</text></g><g><title>rc-str · eval/closures: 20.9 µs ± 158 ns, 0.98× the time of std</title><rect class="c0" x="236.0" y="47.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="62.0" text-anchor="middle">0.98×</text></g><g><title>lasso · eval/closures: 24.2 µs ± 514 ns, 1.1× the time of std</title><rect class="c0" x="351.0" y="47.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="62.0" text-anchor="middle">1.1×</text></g><g><title>string-interner · eval/closures: 21.4 µs ± 164 ns, 1.0× the time of std</title><rect class="c0" x="466.0" y="47.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="62.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="110.0" y="86.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 216 µs ± 2.25 µs (the baseline)</title><rect class="c0" x="121.0" y="71.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="86.0" text-anchor="middle" font-style="italic">216 µs</text></g><g><title>rc-str · eval/fib: 218 µs ± 1.47 µs, 1.0× the time of std</title><rect class="c0" x="236.0" y="71.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="86.0" text-anchor="middle">1.0×</text></g><g><title>lasso · eval/fib: 250 µs ± 2.50 µs, 1.2× the time of std</title><rect class="c0" x="351.0" y="71.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="86.0" text-anchor="middle">1.2×</text></g><g><title>string-interner · eval/fib: 222 µs ± 1.55 µs, 1.0× the time of std</title><rect class="c0" x="466.0" y="71.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="86.0" text-anchor="middle">1.0×</text></g>
+<text class="t" x="110.0" y="110.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 595 µs ± 4.70 µs (the baseline)</title><rect class="c0" x="121.0" y="95.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="110.0" text-anchor="middle" font-style="italic">595 µs</text></g><g><title>rc-str · eval/sum-to: 558 µs ± 5.13 µs, 0.94× the time of std</title><rect class="c0" x="236.0" y="95.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="110.0" text-anchor="middle">0.94×</text></g><g><title>lasso · eval/sum-to: 664 µs ± 13.1 µs, 1.1× the time of std</title><rect class="c0" x="351.0" y="95.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="110.0" text-anchor="middle">1.1×</text></g><g><title>string-interner · eval/sum-to: 565 µs ± 7.44 µs, 0.95× the time of std</title><rect class="c0" x="466.0" y="95.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="110.0" text-anchor="middle">0.95×</text></g>
+<text class="t" x="110.0" y="134.0" text-anchor="end" font-family="monospace">get-local/64</text><g><title>std · get-local/64: 1.08 µs ± 8.39 ns (the baseline)</title><rect class="c0" x="121.0" y="119.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="134.0" text-anchor="middle" font-style="italic">1.08 µs</text></g><g><title>rc-str · get-local/64: 1.06 µs ± 10.3 ns, 0.98× the time of std</title><rect class="c0" x="236.0" y="119.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="134.0" text-anchor="middle">0.98×</text></g><g><title>lasso · get-local/64: 2.20 µs ± 14.0 ns, 2.0× the time of std</title><rect class="s2" x="351.0" y="119.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="134.0" text-anchor="middle">2.0×</text></g><g><title>string-interner · get-local/64: 1.79 µs ± 9.48 ns, 1.7× the time of std</title><rect class="s1" x="466.0" y="119.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="134.0" text-anchor="middle">1.7×</text></g>
+<text class="t" x="110.0" y="158.0" text-anchor="end" font-family="monospace">get-miss/8</text><g><title>std · get-miss/8: 19.5 ns ± 0.17 ns (the baseline)</title><rect class="c0" x="121.0" y="143.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="158.0" text-anchor="middle" font-style="italic">19.5 ns</text></g><g><title>rc-str · get-miss/8: 19.2 ns ± 0.11 ns, 0.99× the time of std</title><rect class="c0" x="236.0" y="143.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="158.0" text-anchor="middle">0.99×</text></g><g><title>lasso · get-miss/8: 15.2 ns ± 0.04 ns, 0.78× the time of std</title><rect class="f1" x="351.0" y="143.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="158.0" text-anchor="middle">0.78×</text></g><g><title>string-interner · get-miss/8: 8.62 ns ± 0.02 ns, 0.44× the time of std</title><rect class="f2" x="466.0" y="143.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="158.0" text-anchor="middle">0.44×</text></g>
+<text class="t" x="110.0" y="182.0" text-anchor="end" font-family="monospace">get-outer/8</text><g><title>std · get-outer/8: 1.41 µs ± 7.76 ns (the baseline)</title><rect class="c0" x="121.0" y="167.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="182.0" text-anchor="middle" font-style="italic">1.41 µs</text></g><g><title>rc-str · get-outer/8: 1.39 µs ± 6.72 ns, 0.99× the time of std</title><rect class="c0" x="236.0" y="167.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="182.0" text-anchor="middle">0.99×</text></g><g><title>lasso · get-outer/8: 2.52 µs ± 12.4 ns, 1.8× the time of std</title><rect class="s1" x="351.0" y="167.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="182.0" text-anchor="middle">1.8×</text></g><g><title>string-interner · get-outer/8: 1.99 µs ± 6.89 ns, 1.4× the time of std</title><rect class="s1" x="466.0" y="167.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="182.0" text-anchor="middle">1.4×</text></g>
+<text class="t" x="110.0" y="206.0" text-anchor="end" font-family="monospace">set/64</text><g><title>std · set/64: 4.89 µs ± 679 ns (the baseline)</title><rect class="c0" x="121.0" y="191.0" width="113.0" height="22.0" rx="3"/><text class="t" x="177.5" y="206.0" text-anchor="middle" font-style="italic">4.89 µs</text></g><g><title>rc-str · set/64: 4.62 µs ± 580 ns, 0.94× the time of std</title><rect class="c0" x="236.0" y="191.0" width="113.0" height="22.0" rx="3"/><text class="t" x="292.5" y="206.0" text-anchor="middle">0.94×</text></g><g><title>lasso · set/64: 4.88 µs ± 524 ns, 1.0× the time of std</title><rect class="c0" x="351.0" y="191.0" width="113.0" height="22.0" rx="3"/><text class="t" x="407.5" y="206.0" text-anchor="middle">1.0×</text></g><g><title>string-interner · set/64: 4.77 µs ± 541 ns, 0.98× the time of std</title><rect class="c0" x="466.0" y="191.0" width="113.0" height="22.0" rx="3"/><text class="t" x="522.5" y="206.0" text-anchor="middle">0.98×</text></g>
+<rect class="f4" x="5.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="228.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every symbols benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `child` | 15.2 ns | 0.22 ns | - |
+| std | `eval/closures` | 21.4 µs | 143 ns | - |
+| std | `eval/fib` | 216 µs | 2.25 µs | - |
+| std | `eval/sum-to` | 595 µs | 4.70 µs | - |
+| std | `get-local/64` | 1.08 µs | 8.39 ns | - |
+| std | `get-miss/8` | 19.5 ns | 0.17 ns | - |
+| std | `get-outer/8` | 1.41 µs | 7.76 ns | - |
+| std | `set/64` | 4.89 µs | 679 ns | - |
+| rc-str | `child` | 15.5 ns | 0.18 ns | - |
+| rc-str | `eval/closures` | 20.9 µs | 158 ns | - |
+| rc-str | `eval/fib` | 218 µs | 1.47 µs | - |
+| rc-str | `eval/sum-to` | 558 µs | 5.13 µs | - |
+| rc-str | `get-local/64` | 1.06 µs | 10.3 ns | - |
+| rc-str | `get-miss/8` | 19.2 ns | 0.11 ns | - |
+| rc-str | `get-outer/8` | 1.39 µs | 6.72 ns | - |
+| rc-str | `set/64` | 4.62 µs | 580 ns | - |
+| lasso | `child` | 15.1 ns | 0.04 ns | - |
+| lasso | `eval/closures` | 24.2 µs | 514 ns | - |
+| lasso | `eval/fib` | 250 µs | 2.50 µs | - |
+| lasso | `eval/sum-to` | 664 µs | 13.1 µs | - |
+| lasso | `get-local/64` | 2.20 µs | 14.0 ns | - |
+| lasso | `get-miss/8` | 15.2 ns | 0.04 ns | - |
+| lasso | `get-outer/8` | 2.52 µs | 12.4 ns | - |
+| lasso | `set/64` | 4.88 µs | 524 ns | - |
+| string-interner | `child` | 15.1 ns | 0.05 ns | - |
+| string-interner | `eval/closures` | 21.4 µs | 164 ns | - |
+| string-interner | `eval/fib` | 222 µs | 1.55 µs | - |
+| string-interner | `eval/sum-to` | 565 µs | 7.44 µs | - |
+| string-interner | `get-local/64` | 1.79 µs | 9.48 ns | - |
+| string-interner | `get-miss/8` | 8.62 ns | 0.02 ns | - |
+| string-interner | `get-outer/8` | 1.99 µs | 6.89 ns | - |
+| string-interner | `set/64` | 4.77 µs | 541 ns | - |
+
+</details>
+
+### scope-map
+
+The map behind one scope.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | std::collections::HashMap |
+| btree | 1.03× | std::collections::BTreeMap; does not hash |
+| hashbrown | 0.99× | SwissTable without the std wrapper |
+| indexmap | 1.07× | entries in a Vec, indices in a hash table |
+| imbl | 1.19× | persistent hash trie (HAMT) |
+| rpds | 1.83× | persistent hash trie (HashTrieMap), updated in place |
+| smallvec | 1.39× | linear scan over 8 inline pairs; does not hash |
+| litemap | 1.41× | sorted Vec, binary search; does not hash |
+
+<figure class="malc"><svg viewBox="0 0 680 244" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>scope-map: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="220.0"/><text class="m" x="166.0" y="236.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="220.0"/><text class="m" x="397.0" y="236.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="220.0"/><text class="m" x="628.0" y="236.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
+<g><title>hashbrown: 0.99× the time of std (1.0× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">hashbrown</text><path class="bf" d="M397.0,39.0H397.0Q395.1,39.0 395.1,40.9V53.1Q395.1,55.0 397.0,55.0H397.0Z"/><text class="t" x="389.1" y="51.0" text-anchor="end">0.99×</text></g>
+<g><title>btree: 1.0× the time of std (1.0× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">btree</text><path class="bs" d="M397.0,65.0H402.3Q406.3,65.0 406.3,69.0V77.0Q406.3,81.0 402.3,81.0H397.0Z"/><text class="t" x="412.3" y="77.0" text-anchor="start">1.0×</text></g>
+<g><title>indexmap: 1.1× the time of std (1.1× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">indexmap</text><path class="bs" d="M397.0,91.0H416.8Q420.8,91.0 420.8,95.0V103.0Q420.8,107.0 416.8,107.0H397.0Z"/><text class="t" x="426.8" y="103.0" text-anchor="start">1.1×</text></g>
+<g><title>imbl: 1.2× the time of std (1.2× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">imbl</text><path class="bs" d="M397.0,117.0H450.3Q454.3,117.0 454.3,121.0V129.0Q454.3,133.0 450.3,133.0H397.0Z"/><text class="t" x="460.3" y="129.0" text-anchor="start">1.2×</text></g>
+<g><title>smallvec: 1.4× the time of std (1.4× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">smallvec</text><path class="bs" d="M397.0,143.0H503.4Q507.4,143.0 507.4,147.0V155.0Q507.4,159.0 503.4,159.0H397.0Z"/><text class="t" x="513.4" y="155.0" text-anchor="start">1.4×</text></g>
+<g><title>litemap: 1.4× the time of std (1.4× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="181.0" text-anchor="end">litemap</text><path class="bs" d="M397.0,169.0H507.1Q511.1,169.0 511.1,173.0V181.0Q511.1,185.0 507.1,185.0H397.0Z"/><text class="t" x="517.1" y="181.0" text-anchor="start">1.4×</text></g>
+<g><title>rpds: 1.8× the time of std (1.8× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="207.0" text-anchor="end">rpds</text><path class="bs" d="M397.0,195.0H593.6Q597.6,195.0 597.6,199.0V207.0Q597.6,211.0 593.6,211.0H397.0Z"/><text class="t" x="603.6" y="207.0" text-anchor="start">1.8×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 704 268" style="max-width:704px;min-width:563px" role="img" xmlns="http://www.w3.org/2000/svg"><title>scope-map: time of each implementation relative to std, per workload</title>
+<text class="t" x="156.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="229.5" y="14.0" text-anchor="middle" font-weight="600">btree</text><text class="t" x="302.5" y="14.0" text-anchor="middle" font-weight="600">hashbrown</text><text class="t" x="375.5" y="14.0" text-anchor="middle" font-weight="600">indexmap</text><text class="t" x="448.5" y="14.0" text-anchor="middle" font-weight="600">imbl</text><text class="t" x="521.5" y="14.0" text-anchor="middle" font-weight="600">rpds</text><text class="t" x="594.5" y="14.0" text-anchor="middle" font-weight="600">smallvec</text><text class="t" x="667.5" y="14.0" text-anchor="middle" font-weight="600">litemap</text>
+<text class="t" x="110.0" y="38.0" text-anchor="end" font-family="monospace">child</text><g><title>std · child: 14.8 ns ± 0.07 ns (the baseline)</title><rect class="c0" x="121.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="38.0" text-anchor="middle" font-style="italic">14.8 ns</text></g><g><title>btree · child: 13.5 ns ± 0.09 ns, 0.91× the time of std</title><rect class="c0" x="194.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="38.0" text-anchor="middle">0.91×</text></g><g><title>hashbrown · child: 15.1 ns ± 0.06 ns, 1.0× the time of std</title><rect class="c0" x="267.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="38.0" text-anchor="middle">1.0×</text></g><g><title>indexmap · child: 13.6 ns ± 0.06 ns, 0.91× the time of std</title><rect class="c0" x="340.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="38.0" text-anchor="middle">0.91×</text></g><g><title>imbl · child: 12.0 ns ± 0.30 ns, 0.81× the time of std</title><rect class="c0" x="413.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="38.0" text-anchor="middle">0.81×</text></g><g><title>rpds · child: 25.2 ns ± 0.10 ns, 1.7× the time of std</title><rect class="s1" x="486.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="521.5" y="38.0" text-anchor="middle">1.7×</text></g><g><title>smallvec · child: 19.0 ns ± 0.08 ns, 1.3× the time of std</title><rect class="s1" x="559.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="38.0" text-anchor="middle">1.3×</text></g><g><title>litemap · child: 12.1 ns ± 0.17 ns, 0.81× the time of std</title><rect class="c0" x="632.0" y="23.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="38.0" text-anchor="middle">0.81×</text></g>
+<text class="t" x="110.0" y="62.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 22.5 µs ± 294 ns (the baseline)</title><rect class="c0" x="121.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="62.0" text-anchor="middle" font-style="italic">22.5 µs</text></g><g><title>btree · eval/closures: 17.5 µs ± 327 ns, 0.78× the time of std</title><rect class="f1" x="194.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="62.0" text-anchor="middle">0.78×</text></g><g><title>hashbrown · eval/closures: 21.9 µs ± 173 ns, 0.97× the time of std</title><rect class="c0" x="267.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="62.0" text-anchor="middle">0.97×</text></g><g><title>indexmap · eval/closures: 21.0 µs ± 139 ns, 0.93× the time of std</title><rect class="c0" x="340.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="62.0" text-anchor="middle">0.93×</text></g><g><title>imbl · eval/closures: 23.8 µs ± 320 ns, 1.1× the time of std</title><rect class="c0" x="413.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="62.0" text-anchor="middle">1.1×</text></g><g><title>rpds · eval/closures: 24.9 µs ± 309 ns, 1.1× the time of std</title><rect class="c0" x="486.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="521.5" y="62.0" text-anchor="middle">1.1×</text></g><g><title>smallvec · eval/closures: 17.9 µs ± 393 ns, 0.80× the time of std</title><rect class="f1" x="559.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="62.0" text-anchor="middle">0.80×</text></g><g><title>litemap · eval/closures: 21.6 µs ± 192 ns, 0.96× the time of std</title><rect class="c0" x="632.0" y="47.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="62.0" text-anchor="middle">0.96×</text></g>
+<text class="t" x="110.0" y="86.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 216 µs ± 2.44 µs (the baseline)</title><rect class="c0" x="121.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="86.0" text-anchor="middle" font-style="italic">216 µs</text></g><g><title>btree · eval/fib: 185 µs ± 3.15 µs, 0.86× the time of std</title><rect class="c0" x="194.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="86.0" text-anchor="middle">0.86×</text></g><g><title>hashbrown · eval/fib: 219 µs ± 1.41 µs, 1.0× the time of std</title><rect class="c0" x="267.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="86.0" text-anchor="middle">1.0×</text></g><g><title>indexmap · eval/fib: 204 µs ± 1.62 µs, 0.94× the time of std</title><rect class="c0" x="340.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="86.0" text-anchor="middle">0.94×</text></g><g><title>imbl · eval/fib: 230 µs ± 3.15 µs, 1.1× the time of std</title><rect class="c0" x="413.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="86.0" text-anchor="middle">1.1×</text></g><g><title>rpds · eval/fib: 238 µs ± 4.42 µs, 1.1× the time of std</title><rect class="c0" x="486.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="521.5" y="86.0" text-anchor="middle">1.1×</text></g><g><title>smallvec · eval/fib: 180 µs ± 1.17 µs, 0.83× the time of std</title><rect class="c0" x="559.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="86.0" text-anchor="middle">0.83×</text></g><g><title>litemap · eval/fib: 240 µs ± 3.10 µs, 1.1× the time of std</title><rect class="c0" x="632.0" y="71.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="86.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="110.0" y="110.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 592 µs ± 3.11 µs (the baseline)</title><rect class="c0" x="121.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="110.0" text-anchor="middle" font-style="italic">592 µs</text></g><g><title>btree · eval/sum-to: 489 µs ± 1.86 µs, 0.83× the time of std</title><rect class="c0" x="194.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="110.0" text-anchor="middle">0.83×</text></g><g><title>hashbrown · eval/sum-to: 594 µs ± 7.83 µs, 1.0× the time of std</title><rect class="c0" x="267.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="110.0" text-anchor="middle">1.0×</text></g><g><title>indexmap · eval/sum-to: 621 µs ± 10.5 µs, 1.0× the time of std</title><rect class="c0" x="340.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="110.0" text-anchor="middle">1.0×</text></g><g><title>imbl · eval/sum-to: 620 µs ± 5.84 µs, 1.0× the time of std</title><rect class="c0" x="413.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="110.0" text-anchor="middle">1.0×</text></g><g><title>rpds · eval/sum-to: 677 µs ± 7.88 µs, 1.1× the time of std</title><rect class="c0" x="486.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="521.5" y="110.0" text-anchor="middle">1.1×</text></g><g><title>smallvec · eval/sum-to: 479 µs ± 2.65 µs, 0.81× the time of std</title><rect class="c0" x="559.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="110.0" text-anchor="middle">0.81×</text></g><g><title>litemap · eval/sum-to: 656 µs ± 10.3 µs, 1.1× the time of std</title><rect class="c0" x="632.0" y="95.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="110.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="110.0" y="134.0" text-anchor="end" font-family="monospace">get-local/64</text><g><title>std · get-local/64: 1.04 µs ± 3.73 ns (the baseline)</title><rect class="c0" x="121.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="134.0" text-anchor="middle" font-style="italic">1.04 µs</text></g><g><title>btree · get-local/64: 1.46 µs ± 5.83 ns, 1.4× the time of std</title><rect class="s1" x="194.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="134.0" text-anchor="middle">1.4×</text></g><g><title>hashbrown · get-local/64: 1.04 µs ± 3.28 ns, 1.0× the time of std</title><rect class="c0" x="267.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="134.0" text-anchor="middle">1.0×</text></g><g><title>indexmap · get-local/64: 1.78 µs ± 6.18 ns, 1.7× the time of std</title><rect class="s1" x="340.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="134.0" text-anchor="middle">1.7×</text></g><g><title>imbl · get-local/64: 1.86 µs ± 6.55 ns, 1.8× the time of std</title><rect class="s1" x="413.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="134.0" text-anchor="middle">1.8×</text></g><g><title>rpds · get-local/64: 1.89 µs ± 5.80 ns, 1.8× the time of std</title><rect class="s1" x="486.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="521.5" y="134.0" text-anchor="middle">1.8×</text></g><g><title>smallvec · get-local/64: 3.46 µs ± 12.8 ns, 3.3× the time of std</title><rect class="s2" x="559.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="134.0" text-anchor="middle">3.3×</text></g><g><title>litemap · get-local/64: 2.34 µs ± 9.70 ns, 2.2× the time of std</title><rect class="s2" x="632.0" y="119.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="134.0" text-anchor="middle">2.2×</text></g>
+<text class="t" x="110.0" y="158.0" text-anchor="end" font-family="monospace">get-miss/8</text><g><title>std · get-miss/8: 21.5 ns ± 0.07 ns (the baseline)</title><rect class="c0" x="121.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="158.0" text-anchor="middle" font-style="italic">21.5 ns</text></g><g><title>btree · get-miss/8: 46.5 ns ± 0.12 ns, 2.2× the time of std</title><rect class="s2" x="194.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="158.0" text-anchor="middle">2.2×</text></g><g><title>hashbrown · get-miss/8: 19.2 ns ± 0.06 ns, 0.89× the time of std</title><rect class="c0" x="267.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="158.0" text-anchor="middle">0.89×</text></g><g><title>indexmap · get-miss/8: 19.7 ns ± 0.05 ns, 0.92× the time of std</title><rect class="c0" x="340.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="158.0" text-anchor="middle">0.92×</text></g><g><title>imbl · get-miss/8: 22.4 ns ± 0.21 ns, 1.0× the time of std</title><rect class="c0" x="413.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="158.0" text-anchor="middle">1.0×</text></g><g><title>rpds · get-miss/8: 103 ns ± 0.33 ns, 4.8× the time of std</title><rect class="s3" x="486.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="w" x="521.5" y="158.0" text-anchor="middle">4.8×</text></g><g><title>smallvec · get-miss/8: 46.4 ns ± 0.14 ns, 2.2× the time of std</title><rect class="s2" x="559.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="158.0" text-anchor="middle">2.2×</text></g><g><title>litemap · get-miss/8: 52.3 ns ± 0.24 ns, 2.4× the time of std</title><rect class="s2" x="632.0" y="143.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="158.0" text-anchor="middle">2.4×</text></g>
+<text class="t" x="110.0" y="182.0" text-anchor="end" font-family="monospace">get-outer/8</text><g><title>std · get-outer/8: 1.36 µs ± 11.8 ns (the baseline)</title><rect class="c0" x="121.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="182.0" text-anchor="middle" font-style="italic">1.36 µs</text></g><g><title>btree · get-outer/8: 2.13 µs ± 13.0 ns, 1.6× the time of std</title><rect class="s1" x="194.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="182.0" text-anchor="middle">1.6×</text></g><g><title>hashbrown · get-outer/8: 1.36 µs ± 5.05 ns, 1.0× the time of std</title><rect class="c0" x="267.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="182.0" text-anchor="middle">1.0×</text></g><g><title>indexmap · get-outer/8: 1.97 µs ± 18.1 ns, 1.5× the time of std</title><rect class="s1" x="340.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="182.0" text-anchor="middle">1.5×</text></g><g><title>imbl · get-outer/8: 2.15 µs ± 13.5 ns, 1.6× the time of std</title><rect class="s1" x="413.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="182.0" text-anchor="middle">1.6×</text></g><g><title>rpds · get-outer/8: 7.53 µs ± 29.5 ns, 5.5× the time of std</title><rect class="s3" x="486.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="w" x="521.5" y="182.0" text-anchor="middle">5.5×</text></g><g><title>smallvec · get-outer/8: 4.25 µs ± 41.6 ns, 3.1× the time of std</title><rect class="s2" x="559.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="182.0" text-anchor="middle">3.1×</text></g><g><title>litemap · get-outer/8: 3.36 µs ± 48.4 ns, 2.5× the time of std</title><rect class="s2" x="632.0" y="167.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="182.0" text-anchor="middle">2.5×</text></g>
+<text class="t" x="110.0" y="206.0" text-anchor="end" font-family="monospace">set/64</text><g><title>std · set/64: 4.61 µs ± 547 ns (the baseline)</title><rect class="c0" x="121.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="156.5" y="206.0" text-anchor="middle" font-style="italic">4.61 µs</text></g><g><title>btree · set/64: 2.42 µs ± 63.7 ns, 0.53× the time of std</title><rect class="f1" x="194.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="229.5" y="206.0" text-anchor="middle">0.53×</text></g><g><title>hashbrown · set/64: 4.92 µs ± 692 ns, 1.1× the time of std</title><rect class="c0" x="267.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="302.5" y="206.0" text-anchor="middle">1.1×</text></g><g><title>indexmap · set/64: 4.27 µs ± 683 ns, 0.93× the time of std</title><rect class="c0" x="340.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="375.5" y="206.0" text-anchor="middle">0.93×</text></g><g><title>imbl · set/64: 6.53 µs ± 28.3 µs, 1.4× the time of std</title><rect class="s1" x="413.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="448.5" y="206.0" text-anchor="middle">1.4×</text></g><g><title>rpds · set/64: 4.97 µs ± 1.60 µs, 1.1× the time of std</title><rect class="c0" x="486.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="521.5" y="206.0" text-anchor="middle">1.1×</text></g><g><title>smallvec · set/64: 4.25 µs ± 373 ns, 0.92× the time of std</title><rect class="c0" x="559.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="594.5" y="206.0" text-anchor="middle">0.92×</text></g><g><title>litemap · set/64: 5.51 µs ± 363 ns, 1.2× the time of std</title><rect class="c0" x="632.0" y="191.0" width="71.0" height="22.0" rx="3"/><text class="t" x="667.5" y="206.0" text-anchor="middle">1.2×</text></g>
+<rect class="f4" x="5.0" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="42.7" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="82.3" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="120.0" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="159.7" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="197.3" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="237.0" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="274.7" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="314.3" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="352.0" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="391.7" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="429.3" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="469.0" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="506.7" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="546.3" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="584.0" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="623.7" y="228.0" width="75.3" height="10" rx="2"/><text class="m" x="661.3" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every scope-map benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `child` | 14.8 ns | 0.07 ns | - |
+| std | `eval/closures` | 22.5 µs | 294 ns | - |
+| std | `eval/fib` | 216 µs | 2.44 µs | - |
+| std | `eval/sum-to` | 592 µs | 3.11 µs | - |
+| std | `get-local/64` | 1.04 µs | 3.73 ns | - |
+| std | `get-miss/8` | 21.5 ns | 0.07 ns | - |
+| std | `get-outer/8` | 1.36 µs | 11.8 ns | - |
+| std | `set/64` | 4.61 µs | 547 ns | - |
+| btree | `child` | 13.5 ns | 0.09 ns | - |
+| btree | `eval/closures` | 17.5 µs | 327 ns | - |
+| btree | `eval/fib` | 185 µs | 3.15 µs | - |
+| btree | `eval/sum-to` | 489 µs | 1.86 µs | - |
+| btree | `get-local/64` | 1.46 µs | 5.83 ns | - |
+| btree | `get-miss/8` | 46.5 ns | 0.12 ns | - |
+| btree | `get-outer/8` | 2.13 µs | 13.0 ns | - |
+| btree | `set/64` | 2.42 µs | 63.7 ns | - |
+| hashbrown | `child` | 15.1 ns | 0.06 ns | - |
+| hashbrown | `eval/closures` | 21.9 µs | 173 ns | - |
+| hashbrown | `eval/fib` | 219 µs | 1.41 µs | - |
+| hashbrown | `eval/sum-to` | 594 µs | 7.83 µs | - |
+| hashbrown | `get-local/64` | 1.04 µs | 3.28 ns | - |
+| hashbrown | `get-miss/8` | 19.2 ns | 0.06 ns | - |
+| hashbrown | `get-outer/8` | 1.36 µs | 5.05 ns | - |
+| hashbrown | `set/64` | 4.92 µs | 692 ns | - |
+| indexmap | `child` | 13.6 ns | 0.06 ns | - |
+| indexmap | `eval/closures` | 21.0 µs | 139 ns | - |
+| indexmap | `eval/fib` | 204 µs | 1.62 µs | - |
+| indexmap | `eval/sum-to` | 621 µs | 10.5 µs | - |
+| indexmap | `get-local/64` | 1.78 µs | 6.18 ns | - |
+| indexmap | `get-miss/8` | 19.7 ns | 0.05 ns | - |
+| indexmap | `get-outer/8` | 1.97 µs | 18.1 ns | - |
+| indexmap | `set/64` | 4.27 µs | 683 ns | - |
+| imbl | `child` | 12.0 ns | 0.30 ns | - |
+| imbl | `eval/closures` | 23.8 µs | 320 ns | - |
+| imbl | `eval/fib` | 230 µs | 3.15 µs | - |
+| imbl | `eval/sum-to` | 620 µs | 5.84 µs | - |
+| imbl | `get-local/64` | 1.86 µs | 6.55 ns | - |
+| imbl | `get-miss/8` | 22.4 ns | 0.21 ns | - |
+| imbl | `get-outer/8` | 2.15 µs | 13.5 ns | - |
+| imbl | `set/64` | 6.53 µs | 28.3 µs | - |
+| rpds | `child` | 25.2 ns | 0.10 ns | - |
+| rpds | `eval/closures` | 24.9 µs | 309 ns | - |
+| rpds | `eval/fib` | 238 µs | 4.42 µs | - |
+| rpds | `eval/sum-to` | 677 µs | 7.88 µs | - |
+| rpds | `get-local/64` | 1.89 µs | 5.80 ns | - |
+| rpds | `get-miss/8` | 103 ns | 0.33 ns | - |
+| rpds | `get-outer/8` | 7.53 µs | 29.5 ns | - |
+| rpds | `set/64` | 4.97 µs | 1.60 µs | - |
+| smallvec | `child` | 19.0 ns | 0.08 ns | - |
+| smallvec | `eval/closures` | 17.9 µs | 393 ns | - |
+| smallvec | `eval/fib` | 180 µs | 1.17 µs | - |
+| smallvec | `eval/sum-to` | 479 µs | 2.65 µs | - |
+| smallvec | `get-local/64` | 3.46 µs | 12.8 ns | - |
+| smallvec | `get-miss/8` | 46.4 ns | 0.14 ns | - |
+| smallvec | `get-outer/8` | 4.25 µs | 41.6 ns | - |
+| smallvec | `set/64` | 4.25 µs | 373 ns | - |
+| litemap | `child` | 12.1 ns | 0.17 ns | - |
+| litemap | `eval/closures` | 21.6 µs | 192 ns | - |
+| litemap | `eval/fib` | 240 µs | 3.10 µs | - |
+| litemap | `eval/sum-to` | 656 µs | 10.3 µs | - |
+| litemap | `get-local/64` | 2.34 µs | 9.70 ns | - |
+| litemap | `get-miss/8` | 52.3 ns | 0.24 ns | - |
+| litemap | `get-outer/8` | 3.36 µs | 48.4 ns | - |
+| litemap | `set/64` | 5.51 µs | 363 ns | - |
+
+</details>
+
+### hasher
+
+The hash function of a hashing scope map.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | SipHash 1-3, randomly seeded |
+| rustc-hash | 0.91× | FxHash: unseeded, a multiply per word |
+| ahash | 0.99× | AES rounds where the CPU has them, randomly seeded |
+| foldhash | 0.91× | folded multiply, randomly seeded |
+| fnv | 0.84× | FNV-1a: unseeded, one byte at a time |
+| rapidhash | 0.91× | rapidhash with one seed per process |
+| xxhash-rust | 1.32× | XXH3: built for long inputs, streamed through a large state |
+
+<figure class="malc"><svg viewBox="0 0 680 218" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>hasher: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="194.0"/><text class="m" x="166.0" y="210.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="194.0"/><text class="m" x="397.0" y="210.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="194.0"/><text class="m" x="628.0" y="210.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
+<g><title>fnv: 0.84× the time of std (1.2× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">fnv</text><path class="bf" d="M397.0,39.0H341.2Q337.2,39.0 337.2,43.0V51.0Q337.2,55.0 341.2,55.0H397.0Z"/><text class="t" x="331.2" y="51.0" text-anchor="end">0.84×</text></g>
+<g><title>foldhash: 0.91× the time of std (1.1× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">foldhash</text><path class="bf" d="M397.0,65.0H368.0Q364.0,65.0 364.0,69.0V77.0Q364.0,81.0 368.0,81.0H397.0Z"/><text class="t" x="358.0" y="77.0" text-anchor="end">0.91×</text></g>
+<g><title>rapidhash: 0.91× the time of std (1.1× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="103.0" text-anchor="end">rapidhash</text><path class="bf" d="M397.0,91.0H369.1Q365.1,91.0 365.1,95.0V103.0Q365.1,107.0 369.1,107.0H397.0Z"/><text class="t" x="359.1" y="103.0" text-anchor="end">0.91×</text></g>
+<g><title>rustc-hash: 0.91× the time of std (1.1× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="129.0" text-anchor="end">rustc-hash</text><path class="bf" d="M397.0,117.0H369.1Q365.1,117.0 365.1,121.0V129.0Q365.1,133.0 369.1,133.0H397.0Z"/><text class="t" x="359.1" y="129.0" text-anchor="end">0.91×</text></g>
+<g><title>ahash: 0.99× the time of std (1.0× faster), geometric mean over 8 workloads</title><text class="t" x="104.0" y="155.0" text-anchor="end">ahash</text><path class="bf" d="M397.0,143.0H396.8Q392.8,143.0 392.8,147.0V155.0Q392.8,159.0 396.8,159.0H397.0Z"/><text class="t" x="386.8" y="155.0" text-anchor="end">0.99×</text></g>
+<g><title>xxhash-rust: 1.3× the time of std (1.3× slower), geometric mean over 8 workloads</title><text class="t" x="104.0" y="181.0" text-anchor="end">xxhash-rust</text><path class="bs" d="M397.0,169.0H484.6Q488.6,169.0 488.6,173.0V181.0Q488.6,185.0 484.6,185.0H397.0Z"/><text class="t" x="494.6" y="181.0" text-anchor="start">1.3×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 729 268" style="max-width:729px;min-width:583px" role="img" xmlns="http://www.w3.org/2000/svg"><title>hasher: time of each implementation relative to std, per workload</title>
+<text class="t" x="163.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="250.5" y="14.0" text-anchor="middle" font-weight="600">rustc-hash</text><text class="t" x="337.5" y="14.0" text-anchor="middle" font-weight="600">ahash</text><text class="t" x="424.5" y="14.0" text-anchor="middle" font-weight="600">foldhash</text><text class="t" x="511.5" y="14.0" text-anchor="middle" font-weight="600">fnv</text><text class="t" x="598.5" y="14.0" text-anchor="middle" font-weight="600">rapidhash</text><text class="t" x="685.5" y="14.0" text-anchor="middle" font-weight="600">xxhash-rust</text>
+<text class="t" x="110.0" y="38.0" text-anchor="end" font-family="monospace">child</text><g><title>std · child: 14.8 ns ± 0.07 ns (the baseline)</title><rect class="c0" x="121.0" y="23.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="38.0" text-anchor="middle" font-style="italic">14.8 ns</text></g><g><title>rustc-hash · child: 12.9 ns ± 0.08 ns, 0.87× the time of std</title><rect class="c0" x="208.0" y="23.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="38.0" text-anchor="middle">0.87×</text></g><g><title>ahash · child: 21.3 ns ± 0.14 ns, 1.4× the time of std</title><rect class="s1" x="295.0" y="23.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="38.0" text-anchor="middle">1.4×</text></g><g><title>foldhash · child: 12.5 ns ± 0.07 ns, 0.85× the time of std</title><rect class="c0" x="382.0" y="23.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="38.0" text-anchor="middle">0.85×</text></g><g><title>fnv · child: 12.9 ns ± 0.05 ns, 0.87× the time of std</title><rect class="c0" x="469.0" y="23.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="38.0" text-anchor="middle">0.87×</text></g><g><title>rapidhash · child: 13.4 ns ± 0.07 ns, 0.90× the time of std</title><rect class="c0" x="556.0" y="23.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="38.0" text-anchor="middle">0.90×</text></g><g><title>xxhash-rust · child: 12.9 ns ± 0.08 ns, 0.87× the time of std</title><rect class="c0" x="643.0" y="23.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="38.0" text-anchor="middle">0.87×</text></g>
+<text class="t" x="110.0" y="62.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 21.8 µs ± 416 ns (the baseline)</title><rect class="c0" x="121.0" y="47.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="62.0" text-anchor="middle" font-style="italic">21.8 µs</text></g><g><title>rustc-hash · eval/closures: 17.9 µs ± 104 ns, 0.82× the time of std</title><rect class="c0" x="208.0" y="47.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="62.0" text-anchor="middle">0.82×</text></g><g><title>ahash · eval/closures: 18.7 µs ± 158 ns, 0.86× the time of std</title><rect class="c0" x="295.0" y="47.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="62.0" text-anchor="middle">0.86×</text></g><g><title>foldhash · eval/closures: 17.7 µs ± 221 ns, 0.81× the time of std</title><rect class="c0" x="382.0" y="47.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="62.0" text-anchor="middle">0.81×</text></g><g><title>fnv · eval/closures: 17.7 µs ± 231 ns, 0.81× the time of std</title><rect class="c0" x="469.0" y="47.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="62.0" text-anchor="middle">0.81×</text></g><g><title>rapidhash · eval/closures: 17.7 µs ± 107 ns, 0.81× the time of std</title><rect class="c0" x="556.0" y="47.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="62.0" text-anchor="middle">0.81×</text></g><g><title>xxhash-rust · eval/closures: 19.7 µs ± 277 ns, 0.90× the time of std</title><rect class="c0" x="643.0" y="47.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="62.0" text-anchor="middle">0.90×</text></g>
+<text class="t" x="110.0" y="86.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 215 µs ± 1.40 µs (the baseline)</title><rect class="c0" x="121.0" y="71.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="86.0" text-anchor="middle" font-style="italic">215 µs</text></g><g><title>rustc-hash · eval/fib: 188 µs ± 1.22 µs, 0.87× the time of std</title><rect class="c0" x="208.0" y="71.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="86.0" text-anchor="middle">0.87×</text></g><g><title>ahash · eval/fib: 192 µs ± 1.25 µs, 0.89× the time of std</title><rect class="c0" x="295.0" y="71.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="86.0" text-anchor="middle">0.89×</text></g><g><title>foldhash · eval/fib: 189 µs ± 2.37 µs, 0.88× the time of std</title><rect class="c0" x="382.0" y="71.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="86.0" text-anchor="middle">0.88×</text></g><g><title>fnv · eval/fib: 188 µs ± 953 ns, 0.87× the time of std</title><rect class="c0" x="469.0" y="71.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="86.0" text-anchor="middle">0.87×</text></g><g><title>rapidhash · eval/fib: 187 µs ± 1.64 µs, 0.87× the time of std</title><rect class="c0" x="556.0" y="71.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="86.0" text-anchor="middle">0.87×</text></g><g><title>xxhash-rust · eval/fib: 213 µs ± 1.62 µs, 0.99× the time of std</title><rect class="c0" x="643.0" y="71.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="86.0" text-anchor="middle">0.99×</text></g>
+<text class="t" x="110.0" y="110.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 601 µs ± 4.46 µs (the baseline)</title><rect class="c0" x="121.0" y="95.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="110.0" text-anchor="middle" font-style="italic">601 µs</text></g><g><title>rustc-hash · eval/sum-to: 483 µs ± 5.48 µs, 0.80× the time of std</title><rect class="c0" x="208.0" y="95.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="110.0" text-anchor="middle">0.80×</text></g><g><title>ahash · eval/sum-to: 508 µs ± 6.75 µs, 0.84× the time of std</title><rect class="c0" x="295.0" y="95.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="110.0" text-anchor="middle">0.84×</text></g><g><title>foldhash · eval/sum-to: 488 µs ± 3.56 µs, 0.81× the time of std</title><rect class="c0" x="382.0" y="95.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="110.0" text-anchor="middle">0.81×</text></g><g><title>fnv · eval/sum-to: 490 µs ± 4.99 µs, 0.82× the time of std</title><rect class="c0" x="469.0" y="95.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="110.0" text-anchor="middle">0.82×</text></g><g><title>rapidhash · eval/sum-to: 487 µs ± 2.87 µs, 0.81× the time of std</title><rect class="c0" x="556.0" y="95.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="110.0" text-anchor="middle">0.81×</text></g><g><title>xxhash-rust · eval/sum-to: 597 µs ± 3.72 µs, 0.99× the time of std</title><rect class="c0" x="643.0" y="95.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="110.0" text-anchor="middle">0.99×</text></g>
+<text class="t" x="110.0" y="134.0" text-anchor="end" font-family="monospace">get-local/64</text><g><title>std · get-local/64: 1.04 µs ± 10.9 ns (the baseline)</title><rect class="c0" x="121.0" y="119.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="134.0" text-anchor="middle" font-style="italic">1.04 µs</text></g><g><title>rustc-hash · get-local/64: 1.46 µs ± 4.72 ns, 1.4× the time of std</title><rect class="s1" x="208.0" y="119.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="134.0" text-anchor="middle">1.4×</text></g><g><title>ahash · get-local/64: 1.46 µs ± 4.19 ns, 1.4× the time of std</title><rect class="s1" x="295.0" y="119.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="134.0" text-anchor="middle">1.4×</text></g><g><title>foldhash · get-local/64: 1.45 µs ± 5.28 ns, 1.4× the time of std</title><rect class="s1" x="382.0" y="119.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="134.0" text-anchor="middle">1.4×</text></g><g><title>fnv · get-local/64: 956 ns ± 2.87 ns, 0.92× the time of std</title><rect class="c0" x="469.0" y="119.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="134.0" text-anchor="middle">0.92×</text></g><g><title>rapidhash · get-local/64: 1.46 µs ± 12.6 ns, 1.4× the time of std</title><rect class="s1" x="556.0" y="119.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="134.0" text-anchor="middle">1.4×</text></g><g><title>xxhash-rust · get-local/64: 2.80 µs ± 14.0 ns, 2.7× the time of std</title><rect class="s2" x="643.0" y="119.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="134.0" text-anchor="middle">2.7×</text></g>
+<text class="t" x="110.0" y="158.0" text-anchor="end" font-family="monospace">get-miss/8</text><g><title>std · get-miss/8: 19.2 ns ± 0.06 ns (the baseline)</title><rect class="c0" x="121.0" y="143.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="158.0" text-anchor="middle" font-style="italic">19.2 ns</text></g><g><title>rustc-hash · get-miss/8: 12.7 ns ± 0.04 ns, 0.66× the time of std</title><rect class="f1" x="208.0" y="143.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="158.0" text-anchor="middle">0.66×</text></g><g><title>ahash · get-miss/8: 12.9 ns ± 0.10 ns, 0.67× the time of std</title><rect class="f1" x="295.0" y="143.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="158.0" text-anchor="middle">0.67×</text></g><g><title>foldhash · get-miss/8: 12.3 ns ± 0.03 ns, 0.64× the time of std</title><rect class="f1" x="382.0" y="143.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="158.0" text-anchor="middle">0.64×</text></g><g><title>fnv · get-miss/8: 14.4 ns ± 0.06 ns, 0.75× the time of std</title><rect class="f1" x="469.0" y="143.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="158.0" text-anchor="middle">0.75×</text></g><g><title>rapidhash · get-miss/8: 12.3 ns ± 0.06 ns, 0.64× the time of std</title><rect class="f1" x="556.0" y="143.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="158.0" text-anchor="middle">0.64×</text></g><g><title>xxhash-rust · get-miss/8: 29.1 ns ± 0.09 ns, 1.5× the time of std</title><rect class="s1" x="643.0" y="143.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="158.0" text-anchor="middle">1.5×</text></g>
+<text class="t" x="110.0" y="182.0" text-anchor="end" font-family="monospace">get-outer/8</text><g><title>std · get-outer/8: 1.35 µs ± 7.18 ns (the baseline)</title><rect class="c0" x="121.0" y="167.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="182.0" text-anchor="middle" font-style="italic">1.35 µs</text></g><g><title>rustc-hash · get-outer/8: 1.65 µs ± 7.52 ns, 1.2× the time of std</title><rect class="c0" x="208.0" y="167.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="182.0" text-anchor="middle">1.2×</text></g><g><title>ahash · get-outer/8: 1.66 µs ± 10.3 ns, 1.2× the time of std</title><rect class="c0" x="295.0" y="167.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="182.0" text-anchor="middle">1.2×</text></g><g><title>foldhash · get-outer/8: 1.68 µs ± 7.47 ns, 1.2× the time of std</title><rect class="c0" x="382.0" y="167.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="182.0" text-anchor="middle">1.2×</text></g><g><title>fnv · get-outer/8: 1.19 µs ± 5.69 ns, 0.88× the time of std</title><rect class="c0" x="469.0" y="167.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="182.0" text-anchor="middle">0.88×</text></g><g><title>rapidhash · get-outer/8: 1.65 µs ± 7.34 ns, 1.2× the time of std</title><rect class="c0" x="556.0" y="167.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="182.0" text-anchor="middle">1.2×</text></g><g><title>xxhash-rust · get-outer/8: 3.08 µs ± 9.76 ns, 2.3× the time of std</title><rect class="s2" x="643.0" y="167.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="182.0" text-anchor="middle">2.3×</text></g>
+<text class="t" x="110.0" y="206.0" text-anchor="end" font-family="monospace">set/64</text><g><title>std · set/64: 4.56 µs ± 511 ns (the baseline)</title><rect class="c0" x="121.0" y="191.0" width="85.0" height="22.0" rx="3"/><text class="t" x="163.5" y="206.0" text-anchor="middle" font-style="italic">4.56 µs</text></g><g><title>rustc-hash · set/64: 3.75 µs ± 692 ns, 0.82× the time of std</title><rect class="c0" x="208.0" y="191.0" width="85.0" height="22.0" rx="3"/><text class="t" x="250.5" y="206.0" text-anchor="middle">0.82×</text></g><g><title>ahash · set/64: 3.83 µs ± 561 ns, 0.84× the time of std</title><rect class="c0" x="295.0" y="191.0" width="85.0" height="22.0" rx="3"/><text class="t" x="337.5" y="206.0" text-anchor="middle">0.84×</text></g><g><title>foldhash · set/64: 3.81 µs ± 657 ns, 0.84× the time of std</title><rect class="c0" x="382.0" y="191.0" width="85.0" height="22.0" rx="3"/><text class="t" x="424.5" y="206.0" text-anchor="middle">0.84×</text></g><g><title>fnv · set/64: 3.53 µs ± 632 ns, 0.77× the time of std</title><rect class="f1" x="469.0" y="191.0" width="85.0" height="22.0" rx="3"/><text class="t" x="511.5" y="206.0" text-anchor="middle">0.77×</text></g><g><title>rapidhash · set/64: 3.78 µs ± 715 ns, 0.83× the time of std</title><rect class="c0" x="556.0" y="191.0" width="85.0" height="22.0" rx="3"/><text class="t" x="598.5" y="206.0" text-anchor="middle">0.83×</text></g><g><title>xxhash-rust · set/64: 5.74 µs ± 654 ns, 1.3× the time of std</title><rect class="s1" x="643.0" y="191.0" width="85.0" height="22.0" rx="3"/><text class="t" x="685.5" y="206.0" text-anchor="middle">1.3×</text></g>
+<rect class="f4" x="5.0" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="44.1" y="253.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="85.1" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="124.2" y="253.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="165.2" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="204.3" y="253.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="245.3" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="284.4" y="253.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="325.4" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="364.5" y="253.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="405.6" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="444.6" y="253.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="485.7" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="524.7" y="253.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="565.8" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="604.8" y="253.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="645.9" y="228.0" width="78.1" height="10" rx="2"/><text class="m" x="684.9" y="253.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every hasher benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `child` | 14.8 ns | 0.07 ns | - |
+| std | `eval/closures` | 21.8 µs | 416 ns | - |
+| std | `eval/fib` | 215 µs | 1.40 µs | - |
+| std | `eval/sum-to` | 601 µs | 4.46 µs | - |
+| std | `get-local/64` | 1.04 µs | 10.9 ns | - |
+| std | `get-miss/8` | 19.2 ns | 0.06 ns | - |
+| std | `get-outer/8` | 1.35 µs | 7.18 ns | - |
+| std | `set/64` | 4.56 µs | 511 ns | - |
+| rustc-hash | `child` | 12.9 ns | 0.08 ns | - |
+| rustc-hash | `eval/closures` | 17.9 µs | 104 ns | - |
+| rustc-hash | `eval/fib` | 188 µs | 1.22 µs | - |
+| rustc-hash | `eval/sum-to` | 483 µs | 5.48 µs | - |
+| rustc-hash | `get-local/64` | 1.46 µs | 4.72 ns | - |
+| rustc-hash | `get-miss/8` | 12.7 ns | 0.04 ns | - |
+| rustc-hash | `get-outer/8` | 1.65 µs | 7.52 ns | - |
+| rustc-hash | `set/64` | 3.75 µs | 692 ns | - |
+| ahash | `child` | 21.3 ns | 0.14 ns | - |
+| ahash | `eval/closures` | 18.7 µs | 158 ns | - |
+| ahash | `eval/fib` | 192 µs | 1.25 µs | - |
+| ahash | `eval/sum-to` | 508 µs | 6.75 µs | - |
+| ahash | `get-local/64` | 1.46 µs | 4.19 ns | - |
+| ahash | `get-miss/8` | 12.9 ns | 0.10 ns | - |
+| ahash | `get-outer/8` | 1.66 µs | 10.3 ns | - |
+| ahash | `set/64` | 3.83 µs | 561 ns | - |
+| foldhash | `child` | 12.5 ns | 0.07 ns | - |
+| foldhash | `eval/closures` | 17.7 µs | 221 ns | - |
+| foldhash | `eval/fib` | 189 µs | 2.37 µs | - |
+| foldhash | `eval/sum-to` | 488 µs | 3.56 µs | - |
+| foldhash | `get-local/64` | 1.45 µs | 5.28 ns | - |
+| foldhash | `get-miss/8` | 12.3 ns | 0.03 ns | - |
+| foldhash | `get-outer/8` | 1.68 µs | 7.47 ns | - |
+| foldhash | `set/64` | 3.81 µs | 657 ns | - |
+| fnv | `child` | 12.9 ns | 0.05 ns | - |
+| fnv | `eval/closures` | 17.7 µs | 231 ns | - |
+| fnv | `eval/fib` | 188 µs | 953 ns | - |
+| fnv | `eval/sum-to` | 490 µs | 4.99 µs | - |
+| fnv | `get-local/64` | 956 ns | 2.87 ns | - |
+| fnv | `get-miss/8` | 14.4 ns | 0.06 ns | - |
+| fnv | `get-outer/8` | 1.19 µs | 5.69 ns | - |
+| fnv | `set/64` | 3.53 µs | 632 ns | - |
+| rapidhash | `child` | 13.4 ns | 0.07 ns | - |
+| rapidhash | `eval/closures` | 17.7 µs | 107 ns | - |
+| rapidhash | `eval/fib` | 187 µs | 1.64 µs | - |
+| rapidhash | `eval/sum-to` | 487 µs | 2.87 µs | - |
+| rapidhash | `get-local/64` | 1.46 µs | 12.6 ns | - |
+| rapidhash | `get-miss/8` | 12.3 ns | 0.06 ns | - |
+| rapidhash | `get-outer/8` | 1.65 µs | 7.34 ns | - |
+| rapidhash | `set/64` | 3.78 µs | 715 ns | - |
+| xxhash-rust | `child` | 12.9 ns | 0.08 ns | - |
+| xxhash-rust | `eval/closures` | 19.7 µs | 277 ns | - |
+| xxhash-rust | `eval/fib` | 213 µs | 1.62 µs | - |
+| xxhash-rust | `eval/sum-to` | 597 µs | 3.72 µs | - |
+| xxhash-rust | `get-local/64` | 2.80 µs | 14.0 ns | - |
+| xxhash-rust | `get-miss/8` | 29.1 ns | 0.09 ns | - |
+| xxhash-rust | `get-outer/8` | 3.08 µs | 9.76 ns | - |
+| xxhash-rust | `set/64` | 5.74 µs | 654 ns | - |
+
+</details>
+
+### stack-guard
+
+What happens when evaluation recurses.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | none: deep recursion aborts the process |
+| limit | 1.19× | counts nested evaluations; too deep is an error try* can catch |
+| stacker | 1.24× | maybe_grow around every nested evaluation; depth limited by memory |
+
+<figure class="malc"><svg viewBox="0 0 680 114" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>stack-guard: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="90.0"/><text class="m" x="166.0" y="106.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="90.0"/><text class="m" x="397.0" y="106.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="90.0"/><text class="m" x="628.0" y="106.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
+<g><title>limit: 1.2× the time of std (1.2× slower), geometric mean over 3 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">limit</text><path class="bs" d="M397.0,39.0H451.5Q455.5,39.0 455.5,43.0V51.0Q455.5,55.0 451.5,55.0H397.0Z"/><text class="t" x="461.5" y="51.0" text-anchor="start">1.2×</text></g>
+<g><title>stacker: 1.2× the time of std (1.2× slower), geometric mean over 3 workloads</title><text class="t" x="104.0" y="77.0" text-anchor="end">stacker</text><path class="bs" d="M397.0,65.0H464.5Q468.5,65.0 468.5,69.0V77.0Q468.5,81.0 464.5,81.0H397.0Z"/><text class="t" x="474.5" y="77.0" text-anchor="start">1.2×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 148" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>stack-guard: time of each implementation relative to std, per workload</title>
+<text class="t" x="151.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="214.5" y="14.0" text-anchor="middle" font-weight="600">limit</text><text class="t" x="277.5" y="14.0" text-anchor="middle" font-weight="600">stacker</text>
+<text class="t" x="110.0" y="38.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 18.2 µs ± 317 ns (the baseline)</title><rect class="c0" x="121.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="151.5" y="38.0" text-anchor="middle" font-style="italic">18.2 µs</text></g><g><title>limit · eval/closures: 21.8 µs ± 177 ns, 1.2× the time of std</title><rect class="c0" x="184.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="214.5" y="38.0" text-anchor="middle">1.2×</text></g><g><title>stacker · eval/closures: 22.2 µs ± 131 ns, 1.2× the time of std</title><rect class="c0" x="247.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="277.5" y="38.0" text-anchor="middle">1.2×</text></g>
+<text class="t" x="110.0" y="62.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 185 µs ± 3.53 µs (the baseline)</title><rect class="c0" x="121.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="151.5" y="62.0" text-anchor="middle" font-style="italic">185 µs</text></g><g><title>limit · eval/fib: 220 µs ± 1.81 µs, 1.2× the time of std</title><rect class="c0" x="184.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="214.5" y="62.0" text-anchor="middle">1.2×</text></g><g><title>stacker · eval/fib: 230 µs ± 2.68 µs, 1.2× the time of std</title><rect class="c0" x="247.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="277.5" y="62.0" text-anchor="middle">1.2×</text></g>
+<text class="t" x="110.0" y="86.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 509 µs ± 3.49 µs (the baseline)</title><rect class="c0" x="121.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="151.5" y="86.0" text-anchor="middle" font-style="italic">509 µs</text></g><g><title>limit · eval/sum-to: 604 µs ± 5.13 µs, 1.2× the time of std</title><rect class="c0" x="184.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="214.5" y="86.0" text-anchor="middle">1.2×</text></g><g><title>stacker · eval/sum-to: 638 µs ± 9.37 µs, 1.3× the time of std</title><rect class="s1" x="247.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="277.5" y="86.0" text-anchor="middle">1.3×</text></g>
+<rect class="f4" x="5.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="133.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="133.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="133.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="133.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="133.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="133.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="133.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="133.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="133.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every stack-guard benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `eval/closures` | 18.2 µs | 317 ns | - |
+| std | `eval/fib` | 185 µs | 3.53 µs | - |
+| std | `eval/sum-to` | 509 µs | 3.49 µs | - |
+| limit | `eval/closures` | 21.8 µs | 177 ns | - |
+| limit | `eval/fib` | 220 µs | 1.81 µs | - |
+| limit | `eval/sum-to` | 604 µs | 5.13 µs | - |
+| stacker | `eval/closures` | 22.2 µs | 131 ns | - |
+| stacker | `eval/fib` | 230 µs | 2.68 µs | - |
+| stacker | `eval/sum-to` | 638 µs | 9.37 µs | - |
+
+</details>
+
+### observer
+
+Watch each evaluation step.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | none |
+| debug-eval | 1.70× | the guide's DEBUG-EVAL: prints each form while that symbol is true |
+
+<figure class="malc"><svg viewBox="0 0 680 88" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>observer: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="64.0"/><text class="m" x="166.0" y="80.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="64.0"/><text class="m" x="397.0" y="80.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="64.0"/><text class="m" x="628.0" y="80.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
+<g><title>debug-eval: 1.7× the time of std (1.7× slower), geometric mean over 3 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">debug-eval</text><path class="bs" d="M397.0,39.0H569.9Q573.9,39.0 573.9,43.0V51.0Q573.9,55.0 569.9,55.0H397.0Z"/><text class="t" x="579.9" y="51.0" text-anchor="start">1.7×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 148" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>observer: time of each implementation relative to std, per workload</title>
+<text class="t" x="160.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="240.0" y="14.0" text-anchor="middle" font-weight="600">debug-eval</text>
+<text class="t" x="110.0" y="38.0" text-anchor="end" font-family="monospace">eval/closures</text><g><title>std · eval/closures: 18.2 µs ± 130 ns (the baseline)</title><rect class="c0" x="121.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="38.0" text-anchor="middle" font-style="italic">18.2 µs</text></g><g><title>debug-eval · eval/closures: 30.3 µs ± 249 ns, 1.7× the time of std</title><rect class="s1" x="201.0" y="23.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="38.0" text-anchor="middle">1.7×</text></g>
+<text class="t" x="110.0" y="62.0" text-anchor="end" font-family="monospace">eval/fib</text><g><title>std · eval/fib: 184 µs ± 1.30 µs (the baseline)</title><rect class="c0" x="121.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="62.0" text-anchor="middle" font-style="italic">184 µs</text></g><g><title>debug-eval · eval/fib: 324 µs ± 2.56 µs, 1.8× the time of std</title><rect class="s1" x="201.0" y="47.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="62.0" text-anchor="middle">1.8×</text></g>
+<text class="t" x="110.0" y="86.0" text-anchor="end" font-family="monospace">eval/sum-to</text><g><title>std · eval/sum-to: 507 µs ± 2.86 µs (the baseline)</title><rect class="c0" x="121.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="160.0" y="86.0" text-anchor="middle" font-style="italic">507 µs</text></g><g><title>debug-eval · eval/sum-to: 851 µs ± 8.48 µs, 1.7× the time of std</title><rect class="s1" x="201.0" y="71.0" width="78.0" height="22.0" rx="3"/><text class="t" x="240.0" y="86.0" text-anchor="middle">1.7×</text></g>
+<rect class="f4" x="5.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="133.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="133.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="133.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="133.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="133.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="133.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="133.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="133.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="108.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="133.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every observer benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `eval/closures` | 18.2 µs | 130 ns | - |
+| std | `eval/fib` | 184 µs | 1.30 µs | - |
+| std | `eval/sum-to` | 507 µs | 2.86 µs | - |
+| debug-eval | `eval/closures` | 30.3 µs | 249 ns | - |
+| debug-eval | `eval/fib` | 324 µs | 2.56 µs | - |
+| debug-eval | `eval/sum-to` | 851 µs | 8.48 µs | - |
+
+</details>
+
+### clock
+
+The time behind time-ms.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | SystemTime since UNIX_EPOCH |
+| jiff | 1.05× | Timestamp::now().as_millisecond(): no arithmetic, no conversion |
+| quanta | 0.87× | TSC-based and monotonic, anchored to the wall clock once |
+
+<figure class="malc"><svg viewBox="0 0 680 114" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>clock: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="90.0"/><text class="m" x="166.0" y="106.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="90.0"/><text class="m" x="397.0" y="106.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="90.0"/><text class="m" x="628.0" y="106.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
+<g><title>quanta: 0.87× the time of std (1.2× faster), geometric mean over 1 workload</title><text class="t" x="104.0" y="51.0" text-anchor="end">quanta</text><path class="bf" d="M397.0,39.0H353.5Q349.5,39.0 349.5,43.0V51.0Q349.5,55.0 353.5,55.0H397.0Z"/><text class="t" x="343.5" y="51.0" text-anchor="end">0.87×</text></g>
+<g><title>jiff: 1.1× the time of std (1.1× slower), geometric mean over 1 workload</title><text class="t" x="104.0" y="77.0" text-anchor="end">jiff</text><path class="bs" d="M397.0,65.0H410.3Q414.3,65.0 414.3,69.0V77.0Q414.3,81.0 410.3,81.0H397.0Z"/><text class="t" x="420.3" y="77.0" text-anchor="start">1.1×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 100" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>clock: time of each implementation relative to std, per workload</title>
+<text class="t" x="95.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="158.5" y="14.0" text-anchor="middle" font-weight="600">jiff</text><text class="t" x="221.5" y="14.0" text-anchor="middle" font-weight="600">quanta</text>
+<text class="t" x="54.0" y="38.0" text-anchor="end" font-family="monospace">now_ms</text><g><title>std · now_ms: 31.7 ns ± 0.09 ns (the baseline)</title><rect class="c0" x="65.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="95.5" y="38.0" text-anchor="middle" font-style="italic">31.7 ns</text></g><g><title>jiff · now_ms: 33.4 ns ± 0.16 ns, 1.1× the time of std</title><rect class="c0" x="128.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="158.5" y="38.0" text-anchor="middle">1.1×</text></g><g><title>quanta · now_ms: 27.5 ns ± 0.07 ns, 0.87× the time of std</title><rect class="c0" x="191.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="221.5" y="38.0" text-anchor="middle">0.87×</text></g>
+<rect class="f4" x="5.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="85.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="85.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="85.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="85.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="85.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="85.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="85.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="85.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="85.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every clock benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `now_ms` | 31.7 ns | 0.09 ns | - |
+| jiff | `now_ms` | 33.4 ns | 0.16 ns | - |
+| quanta | `now_ms` | 27.5 ns | 0.07 ns | - |
+
+</details>
+
+### files
+
+The files behind slurp.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | std::fs::read_to_string |
+| fs-err | 1.22× | std::fs whose errors name the operation and the path |
+
+<figure class="malc"><svg viewBox="0 0 680 88" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>files: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="64.0"/><text class="m" x="166.0" y="80.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="64.0"/><text class="m" x="397.0" y="80.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="64.0"/><text class="m" x="628.0" y="80.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
+<g><title>fs-err: 1.2× the time of std (1.2× slower), geometric mean over 1 workload</title><text class="t" x="104.0" y="51.0" text-anchor="end">fs-err</text><path class="bs" d="M397.0,39.0H458.9Q462.9,39.0 462.9,43.0V51.0Q462.9,55.0 458.9,55.0H397.0Z"/><text class="t" x="468.9" y="51.0" text-anchor="start">1.2×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 100" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>files: time of each implementation relative to std, per workload</title>
+<text class="t" x="159.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="222.5" y="14.0" text-anchor="middle" font-weight="600">fs-err</text>
+<text class="t" x="118.0" y="38.0" text-anchor="end" font-family="monospace">read_to_string</text><g><title>std · read_to_string: 1.10 µs ± 4.90 ns (the baseline)</title><rect class="c0" x="129.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="159.5" y="38.0" text-anchor="middle" font-style="italic">1.10 µs</text></g><g><title>fs-err · read_to_string: 1.33 µs ± 29.8 ns, 1.2× the time of std</title><rect class="c0" x="192.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="222.5" y="38.0" text-anchor="middle">1.2×</text></g>
+<rect class="f4" x="5.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="85.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="85.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="85.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="85.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="85.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="85.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="85.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="85.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="60.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="85.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every files benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `read_to_string` | 1.10 µs | 4.90 ns | - |
+| fs-err | `read_to_string` | 1.33 µs | 29.8 ns | - |
+
+</details>
+
+### segmenter
+
+What counts as one character of a string.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | chars (Unicode scalar values) |
+| unicode-segmentation | 37.32× | extended grapheme clusters (UAX #29) |
+
+<figure class="malc"><svg viewBox="0 0 680 88" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>segmenter: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="208.0" y1="8.0" x2="208.0" y2="64.0"/><text class="m" x="208.0" y="80.0" text-anchor="middle">1/2×</text><line class="axis" x1="268.0" y1="8.0" x2="268.0" y2="64.0"/><text class="m" x="268.0" y="80.0" text-anchor="middle">1×</text><line class="grid" x1="328.0" y1="8.0" x2="328.0" y2="64.0"/><text class="m" x="328.0" y="80.0" text-anchor="middle">2×</text><line class="grid" x1="388.0" y1="8.0" x2="388.0" y2="64.0"/><text class="m" x="388.0" y="80.0" text-anchor="middle">4×</text><line class="grid" x1="448.0" y1="8.0" x2="448.0" y2="64.0"/><text class="m" x="448.0" y="80.0" text-anchor="middle">8×</text><line class="grid" x1="508.0" y1="8.0" x2="508.0" y2="64.0"/><text class="m" x="508.0" y="80.0" text-anchor="middle">16×</text><line class="grid" x1="568.0" y1="8.0" x2="568.0" y2="64.0"/><text class="m" x="568.0" y="80.0" text-anchor="middle">32×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="64.0"/><text class="m" x="628.0" y="80.0" text-anchor="middle">64×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="146.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="268.0" cy="21.0" r="5"/></g>
+<g><title>unicode-segmentation: 37× the time of std (37× slower), geometric mean over 4 workloads</title><text class="t" x="146.0" y="51.0" text-anchor="end">unicode-segmentation</text><path class="bs" d="M268.0,39.0H577.3Q581.3,39.0 581.3,43.0V51.0Q581.3,55.0 577.3,55.0H268.0Z"/><text class="t" x="587.3" y="51.0" text-anchor="start">37×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 172" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>segmenter: time of each implementation relative to std, per workload</title>
+<text class="t" x="203.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="353.0" y="14.0" text-anchor="middle" font-weight="600">unicode-segmentation</text>
+<text class="t" x="118.0" y="38.0" text-anchor="end" font-family="monospace">count/ascii</text><g><title>std · count/ascii: 18.2 ns ± 0.05 ns (the baseline)</title><rect class="c0" x="129.0" y="23.0" width="148.0" height="22.0" rx="3"/><text class="t" x="203.0" y="38.0" text-anchor="middle" font-style="italic">18.2 ns</text></g><g><title>unicode-segmentation · count/ascii: 5.85 µs ± 18.2 ns, 321× the time of std</title><rect class="s4" x="279.0" y="23.0" width="148.0" height="22.0" rx="3"/><text class="w" x="353.0" y="38.0" text-anchor="middle">321×</text></g>
+<text class="t" x="118.0" y="62.0" text-anchor="end" font-family="monospace">count/mixed</text><g><title>std · count/mixed: 17.0 ns ± 0.04 ns (the baseline)</title><rect class="c0" x="129.0" y="47.0" width="148.0" height="22.0" rx="3"/><text class="t" x="203.0" y="62.0" text-anchor="middle" font-style="italic">17.0 ns</text></g><g><title>unicode-segmentation · count/mixed: 3.08 µs ± 6.33 ns, 181× the time of std</title><rect class="s4" x="279.0" y="47.0" width="148.0" height="22.0" rx="3"/><text class="w" x="353.0" y="62.0" text-anchor="middle">181×</text></g>
+<text class="t" x="118.0" y="86.0" text-anchor="end" font-family="monospace">segments/ascii</text><g><title>std · segments/ascii: 906 ns ± 4.40 ns (the baseline)</title><rect class="c0" x="129.0" y="71.0" width="148.0" height="22.0" rx="3"/><text class="t" x="203.0" y="86.0" text-anchor="middle" font-style="italic">906 ns</text></g><g><title>unicode-segmentation · segments/ascii: 6.30 µs ± 31.9 ns, 7.0× the time of std</title><rect class="s3" x="279.0" y="71.0" width="148.0" height="22.0" rx="3"/><text class="w" x="353.0" y="86.0" text-anchor="middle">7.0×</text></g>
+<text class="t" x="118.0" y="110.0" text-anchor="end" font-family="monospace">segments/mixed</text><g><title>std · segments/mixed: 711 ns ± 6.55 ns (the baseline)</title><rect class="c0" x="129.0" y="95.0" width="148.0" height="22.0" rx="3"/><text class="t" x="203.0" y="110.0" text-anchor="middle" font-style="italic">711 ns</text></g><g><title>unicode-segmentation · segments/mixed: 3.41 µs ± 13.1 ns, 4.8× the time of std</title><rect class="s3" x="279.0" y="95.0" width="148.0" height="22.0" rx="3"/><text class="w" x="353.0" y="110.0" text-anchor="middle">4.8×</text></g>
+<rect class="f4" x="5.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="157.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="157.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="157.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="157.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="157.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="157.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="157.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="157.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="157.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every segmenter benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `count/ascii` | 18.2 ns | 0.05 ns | 21.5 GiB/s |
+| std | `count/mixed` | 17.0 ns | 0.04 ns | 18.6 GiB/s |
+| std | `segments/ascii` | 906 ns | 4.40 ns | 442 MiB/s |
+| std | `segments/mixed` | 711 ns | 6.55 ns | 456 MiB/s |
+| unicode-segmentation | `count/ascii` | 5.85 µs | 18.2 ns | 68.4 MiB/s |
+| unicode-segmentation | `count/mixed` | 3.08 µs | 6.33 ns | 105 MiB/s |
+| unicode-segmentation | `segments/ascii` | 6.30 µs | 31.9 ns | 63.6 MiB/s |
+| unicode-segmentation | `segments/mixed` | 3.41 µs | 13.1 ns | 95.1 MiB/s |
+
+</details>
+
+### console
+
+Where prn and readline write and read.
+
+Not timed.
+
+### Hiding the implementation
+
+The `std` stack compiled as one piece, and the same stack with every
+component behind a trait object: what running a combination that this
+build has no compiled copy of costs.
+
+| implementation | ratio | notes |
+|---|---:|---|
+| std | 1.00× | monomorphised (`mal::stack`) |
+| hidden | 0.99× | trait objects (`mal::dynamic`) |
+
+<figure class="malc"><svg viewBox="0 0 680 88" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>hiding: geometric mean time relative to std, one bar per implementation</title>
+<line class="grid" x1="166.0" y1="8.0" x2="166.0" y2="64.0"/><text class="m" x="166.0" y="80.0" text-anchor="middle">1/2×</text><line class="axis" x1="397.0" y1="8.0" x2="397.0" y2="64.0"/><text class="m" x="397.0" y="80.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="64.0"/><text class="m" x="628.0" y="80.0" text-anchor="middle">2×</text>
+<g><title>std: the baseline, 1× by definition</title><text class="t" x="104.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="397.0" cy="21.0" r="5"/></g>
+<g><title>hidden: 0.99× the time of std (1.0× faster), geometric mean over 4 workloads</title><text class="t" x="104.0" y="51.0" text-anchor="end">hidden</text><path class="bf" d="M397.0,39.0H396.7Q392.7,39.0 392.7,43.0V51.0Q392.7,55.0 396.7,55.0H397.0Z"/><text class="t" x="386.7" y="51.0" text-anchor="end">0.99×</text></g>
+</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
+
+<figure class="malc"><svg viewBox="0 0 602 172" style="max-width:602px;min-width:482px" role="img" xmlns="http://www.w3.org/2000/svg"><title>hiding: time of each implementation relative to std, per workload</title>
+<text class="t" x="143.5" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="206.5" y="14.0" text-anchor="middle" font-weight="600">hidden</text>
+<text class="t" x="102.0" y="38.0" text-anchor="end" font-family="monospace">rep/closures</text><g><title>std · rep/closures: 21.0 µs ± 173 ns (the baseline)</title><rect class="c0" x="113.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="143.5" y="38.0" text-anchor="middle" font-style="italic">21.0 µs</text></g><g><title>hidden · rep/closures: 22.1 µs ± 218 ns, 1.1× the time of std</title><rect class="c0" x="176.0" y="23.0" width="61.0" height="22.0" rx="3"/><text class="t" x="206.5" y="38.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="102.0" y="62.0" text-anchor="end" font-family="monospace">rep/fib</text><g><title>std · rep/fib: 187 µs ± 1.65 µs (the baseline)</title><rect class="c0" x="113.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="143.5" y="62.0" text-anchor="middle" font-style="italic">187 µs</text></g><g><title>hidden · rep/fib: 197 µs ± 1.72 µs, 1.1× the time of std</title><rect class="c0" x="176.0" y="47.0" width="61.0" height="22.0" rx="3"/><text class="t" x="206.5" y="62.0" text-anchor="middle">1.1×</text></g>
+<text class="t" x="102.0" y="86.0" text-anchor="end" font-family="monospace">rep/sum-to</text><g><title>std · rep/sum-to: 590 µs ± 3.72 µs (the baseline)</title><rect class="c0" x="113.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="143.5" y="86.0" text-anchor="middle" font-style="italic">590 µs</text></g><g><title>hidden · rep/sum-to: 502 µs ± 2.70 µs, 0.85× the time of std</title><rect class="c0" x="176.0" y="71.0" width="61.0" height="22.0" rx="3"/><text class="t" x="206.5" y="86.0" text-anchor="middle">0.85×</text></g>
+<text class="t" x="102.0" y="110.0" text-anchor="end" font-family="monospace">repl-session</text><g><title>std · repl-session: 46.0 µs ± 364 ns (the baseline)</title><rect class="c0" x="113.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="143.5" y="110.0" text-anchor="middle" font-style="italic">46.0 µs</text></g><g><title>hidden · repl-session: 46.3 µs ± 399 ns, 1.0× the time of std</title><rect class="c0" x="176.0" y="95.0" width="61.0" height="22.0" rx="3"/><text class="t" x="206.5" y="110.0" text-anchor="middle">1.0×</text></g>
+<rect class="f4" x="5.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="37.0" y="157.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="71.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="103.0" y="157.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="137.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="169.0" y="157.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="203.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="235.0" y="157.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="269.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="301.0" y="157.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="335.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="367.0" y="157.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="401.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="433.0" y="157.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="467.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="499.0" y="157.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="533.0" y="132.0" width="64.0" height="10" rx="2"/><text class="m" x="565.0" y="157.0" text-anchor="middle" font-size="11">&gt;8×</text>
+</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+
+<details><summary>Every hiding benchmark</summary>
+
+| implementation | workload | mean | std dev | throughput |
+|---|---|---:|---:|---:|
+| std | `rep/closures` | 21.0 µs | 173 ns | 7.00 MiB/s |
+| std | `rep/fib` | 187 µs | 1.65 µs | 423 KiB/s |
+| std | `rep/sum-to` | 590 µs | 3.72 µs | 152 KiB/s |
+| std | `repl-session` | 46.0 µs | 364 ns | 32.5 MiB/s |
+| hidden | `rep/closures` | 22.1 µs | 218 ns | 6.64 MiB/s |
+| hidden | `rep/fib` | 197 µs | 1.72 µs | 403 KiB/s |
+| hidden | `rep/sum-to` | 502 µs | 2.70 µs | 179 KiB/s |
+| hidden | `repl-session` | 46.3 µs | 399 ns | 32.3 MiB/s |
+
+</details>
+
 ## Stacks
 
 A stack is a whole interpreter built from one row of each component and
@@ -556,172 +1308,885 @@ the rows do better together than apart, above 1× worse. Interactions
 within 5% are marked as noise. See [Stacks](stacks.md) for how to run
 other combinations.
 
-From run [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) on `vm`.
-
-<figure class="malc"><svg viewBox="0 0 680 660" style="max-width:680px;min-width:544px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Stacks: geometric mean time relative to std, one bar per implementation</title>
-<line class="grid" x1="348.0" y1="8.0" x2="348.0" y2="636.0"/><text class="m" x="348.0" y="652.0" text-anchor="middle">1/2×</text><line class="axis" x1="488.0" y1="8.0" x2="488.0" y2="636.0"/><text class="m" x="488.0" y="652.0" text-anchor="middle">1×</text><line class="grid" x1="628.0" y1="8.0" x2="628.0" y2="636.0"/><text class="m" x="628.0" y="652.0" text-anchor="middle">2×</text>
-<g><title>std: the baseline, 1× by definition</title><text class="t" x="286.0" y="25.0" text-anchor="end">std (baseline)</text><circle class="dot" cx="488.0" cy="21.0" r="5"/></g>
-<g><title>reader=logos,env=rustc-hash: 0.84× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="51.0" text-anchor="end">reader=logos,env=rustc-hash</text><path class="bf" d="M488.0,39.0H455.7Q451.7,39.0 451.7,43.0V51.0Q451.7,55.0 455.7,55.0H488.0Z"/><text class="t" x="445.7" y="51.0" text-anchor="end">0.84×</text></g>
-<g><title>env=rustc-hash: 0.86× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="77.0" text-anchor="end">env=rustc-hash</text><path class="bf" d="M488.0,65.0H461.3Q457.3,65.0 457.3,69.0V77.0Q457.3,81.0 461.3,81.0H488.0Z"/><text class="t" x="451.3" y="77.0" text-anchor="end">0.86×</text></g>
-<g><title>reader=logos,printer=itoa,env=rustc-hash: 0.86× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="103.0" text-anchor="end">reader=logos,printer=itoa,env=rustc-hash</text><path class="bf" d="M488.0,91.0H461.4Q457.4,91.0 457.4,95.0V103.0Q457.4,107.0 461.4,107.0H488.0Z"/><text class="t" x="451.4" y="103.0" text-anchor="end">0.86×</text></g>
-<g><title>printer=itoa,env=rustc-hash: 0.87× the time of std (1.2× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="129.0" text-anchor="end">printer=itoa,env=rustc-hash</text><path class="bf" d="M488.0,117.0H463.6Q459.6,117.0 459.6,121.0V129.0Q459.6,133.0 463.6,133.0H488.0Z"/><text class="t" x="453.6" y="129.0" text-anchor="end">0.87×</text></g>
-<g><title>reader=logos,env=smallvec: 0.92× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="155.0" text-anchor="end">reader=logos,env=smallvec</text><path class="bf" d="M488.0,143.0H474.8Q470.8,143.0 470.8,147.0V155.0Q470.8,159.0 474.8,159.0H488.0Z"/><text class="t" x="464.8" y="155.0" text-anchor="end">0.92×</text></g>
-<g><title>env=smallvec: 0.92× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="181.0" text-anchor="end">env=smallvec</text><path class="bf" d="M488.0,169.0H475.8Q471.8,169.0 471.8,173.0V181.0Q471.8,185.0 475.8,185.0H488.0Z"/><text class="t" x="465.8" y="181.0" text-anchor="end">0.92×</text></g>
-<g><title>reader=logos,printer=itoa,env=smallvec: 0.93× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="207.0" text-anchor="end">reader=logos,printer=itoa,env=smallvec</text><path class="bf" d="M488.0,195.0H477.1Q473.1,195.0 473.1,199.0V207.0Q473.1,211.0 477.1,211.0H488.0Z"/><text class="t" x="467.1" y="207.0" text-anchor="end">0.93×</text></g>
-<g><title>printer=itoa,env=smallvec: 0.94× the time of std (1.1× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="233.0" text-anchor="end">printer=itoa,env=smallvec</text><path class="bf" d="M488.0,221.0H478.7Q474.7,221.0 474.7,225.0V233.0Q474.7,237.0 478.7,237.0H488.0Z"/><text class="t" x="468.7" y="233.0" text-anchor="end">0.94×</text></g>
-<g><title>reader=logos: 1.0× the time of std (1.0× faster), geometric mean over 4 workloads</title><text class="t" x="286.0" y="259.0" text-anchor="end">reader=logos</text><path class="bf" d="M488.0,247.0H488.0Q487.6,247.0 487.6,247.4V262.6Q487.6,263.0 488.0,263.0H488.0Z"/><text class="t" x="481.6" y="259.0" text-anchor="end">1.0×</text></g>
-<g><title>reader=logos,printer=itoa: 1.0× the time of std (1.0× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="285.0" text-anchor="end">reader=logos,printer=itoa</text><path class="bs" d="M488.0,273.0H488.0Q490.7,273.0 490.7,275.7V286.3Q490.7,289.0 488.0,289.0H488.0Z"/><text class="t" x="496.7" y="285.0" text-anchor="start">1.0×</text></g>
-<g><title>printer=itoa: 1.0× the time of std (1.0× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="311.0" text-anchor="end">printer=itoa</text><path class="bs" d="M488.0,299.0H488.0Q491.3,299.0 491.3,302.3V311.7Q491.3,315.0 488.0,315.0H488.0Z"/><text class="t" x="497.3" y="311.0" text-anchor="start">1.0×</text></g>
-<g><title>reader=nom,env=rustc-hash: 1.1× the time of std (1.1× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="337.0" text-anchor="end">reader=nom,env=rustc-hash</text><path class="bs" d="M488.0,325.0H509.2Q513.2,325.0 513.2,329.0V337.0Q513.2,341.0 509.2,341.0H488.0Z"/><text class="t" x="519.2" y="337.0" text-anchor="start">1.1×</text></g>
-<g><title>reader=nom,printer=itoa,env=rustc-hash: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="363.0" text-anchor="end">reader=nom,printer=itoa,env=rustc-hash</text><path class="bs" d="M488.0,351.0H513.5Q517.5,351.0 517.5,355.0V363.0Q517.5,367.0 513.5,367.0H488.0Z"/><text class="t" x="523.5" y="363.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=logos,env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="389.0" text-anchor="end">reader=logos,env=imbl</text><path class="bs" d="M488.0,377.0H515.5Q519.5,377.0 519.5,381.0V389.0Q519.5,393.0 515.5,393.0H488.0Z"/><text class="t" x="525.5" y="389.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=logos,printer=itoa,env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="415.0" text-anchor="end">reader=logos,printer=itoa,env=imbl</text><path class="bs" d="M488.0,403.0H515.7Q519.7,403.0 519.7,407.0V415.0Q519.7,419.0 515.7,419.0H488.0Z"/><text class="t" x="525.7" y="415.0" text-anchor="start">1.2×</text></g>
-<g><title>printer=itoa,env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="441.0" text-anchor="end">printer=itoa,env=imbl</text><path class="bs" d="M488.0,429.0H519.8Q523.8,429.0 523.8,433.0V441.0Q523.8,445.0 519.8,445.0H488.0Z"/><text class="t" x="529.8" y="441.0" text-anchor="start">1.2×</text></g>
-<g><title>env=imbl: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="467.0" text-anchor="end">env=imbl</text><path class="bs" d="M488.0,455.0H520.6Q524.6,455.0 524.6,459.0V467.0Q524.6,471.0 520.6,471.0H488.0Z"/><text class="t" x="530.6" y="467.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=nom,printer=itoa,env=smallvec: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="493.0" text-anchor="end">reader=nom,printer=itoa,env=smallvec</text><path class="bs" d="M488.0,481.0H521.7Q525.7,481.0 525.7,485.0V493.0Q525.7,497.0 521.7,497.0H488.0Z"/><text class="t" x="531.7" y="493.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=nom,env=smallvec: 1.2× the time of std (1.2× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="519.0" text-anchor="end">reader=nom,env=smallvec</text><path class="bs" d="M488.0,507.0H522.5Q526.5,507.0 526.5,511.0V519.0Q526.5,523.0 522.5,523.0H488.0Z"/><text class="t" x="532.5" y="519.0" text-anchor="start">1.2×</text></g>
-<g><title>reader=nom: 1.3× the time of std (1.3× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="545.0" text-anchor="end">reader=nom</text><path class="bs" d="M488.0,533.0H541.9Q545.9,533.0 545.9,537.0V545.0Q545.9,549.0 541.9,549.0H488.0Z"/><text class="t" x="551.9" y="545.0" text-anchor="start">1.3×</text></g>
-<g><title>reader=nom,printer=itoa: 1.3× the time of std (1.3× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="571.0" text-anchor="end">reader=nom,printer=itoa</text><path class="bs" d="M488.0,559.0H544.4Q548.4,559.0 548.4,563.0V571.0Q548.4,575.0 544.4,575.0H488.0Z"/><text class="t" x="554.4" y="571.0" text-anchor="start">1.3×</text></g>
-<g><title>reader=nom,env=imbl: 1.5× the time of std (1.5× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="597.0" text-anchor="end">reader=nom,env=imbl</text><path class="bs" d="M488.0,585.0H563.6Q567.6,585.0 567.6,589.0V597.0Q567.6,601.0 563.6,601.0H488.0Z"/><text class="t" x="573.6" y="597.0" text-anchor="start">1.5×</text></g>
-<g><title>reader=nom,printer=itoa,env=imbl: 1.5× the time of std (1.5× slower), geometric mean over 4 workloads</title><text class="t" x="286.0" y="623.0" text-anchor="end">reader=nom,printer=itoa,env=imbl</text><path class="bs" d="M488.0,611.0H567.1Q571.1,611.0 571.1,615.0V623.0Q571.1,627.0 567.1,627.0H488.0Z"/><text class="t" x="577.1" y="623.0" text-anchor="start">1.5×</text></g>
-</svg><figcaption>Mean time relative to <code>std</code>, as the geometric mean over the workloads both rows measured (log scale). Left of 1× is faster, right is slower. Hover a bar for the details.</figcaption></figure>
-
-<figure class="malc"><svg viewBox="0 0 7072 172" style="max-width:7072px;min-width:5658px" role="img" xmlns="http://www.w3.org/2000/svg"><title>Stacks: time of each implementation relative to std, per workload</title>
-<text class="t" x="257.0" y="14.0" text-anchor="middle" font-weight="600">std</text><text class="t" x="547.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,env=rustc-hash</text><text class="t" x="837.0" y="14.0" text-anchor="middle" font-weight="600">env=rustc-hash</text><text class="t" x="1127.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa,env=rustc-hash</text><text class="t" x="1417.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa,env=rustc-hash</text><text class="t" x="1707.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,env=smallvec</text><text class="t" x="1997.0" y="14.0" text-anchor="middle" font-weight="600">env=smallvec</text><text class="t" x="2287.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa,env=smallvec</text><text class="t" x="2577.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa,env=smallvec</text><text class="t" x="2867.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos</text><text class="t" x="3157.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa</text><text class="t" x="3447.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa</text><text class="t" x="3737.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,env=rustc-hash</text><text class="t" x="4027.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa,env=rustc-hash</text><text class="t" x="4317.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,env=imbl</text><text class="t" x="4607.0" y="14.0" text-anchor="middle" font-weight="600">reader=logos,printer=itoa,env=imbl</text><text class="t" x="4897.0" y="14.0" text-anchor="middle" font-weight="600">printer=itoa,env=imbl</text><text class="t" x="5187.0" y="14.0" text-anchor="middle" font-weight="600">env=imbl</text><text class="t" x="5477.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa,env=smallvec</text><text class="t" x="5767.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,env=smallvec</text><text class="t" x="6057.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom</text><text class="t" x="6347.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa</text><text class="t" x="6637.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,env=imbl</text><text class="t" x="6927.0" y="14.0" text-anchor="middle" font-weight="600">reader=nom,printer=itoa,env=imbl</text>
-<text class="t" x="102.0" y="38.0" text-anchor="end" font-family="monospace">rep/closures</text><g><title>std · rep/closures: 25.3 µs ± 1.80 µs (the baseline)</title><rect class="c0" x="113.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="38.0" text-anchor="middle" font-style="italic">25.3 µs</text></g><g><title>reader=logos,env=rustc-hash · rep/closures: 20.4 µs ± 1.81 µs, 0.81× the time of std</title><rect class="c0" x="403.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="38.0" text-anchor="middle">0.81×</text></g><g><title>env=rustc-hash · rep/closures: 20.4 µs ± 1.09 µs, 0.81× the time of std</title><rect class="c0" x="693.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="38.0" text-anchor="middle">0.81×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · rep/closures: 20.7 µs ± 1.48 µs, 0.82× the time of std</title><rect class="c0" x="983.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="38.0" text-anchor="middle">0.82×</text></g><g><title>printer=itoa,env=rustc-hash · rep/closures: 21.7 µs ± 2.22 µs, 0.86× the time of std</title><rect class="c0" x="1273.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="38.0" text-anchor="middle">0.86×</text></g><g><title>reader=logos,env=smallvec · rep/closures: 20.7 µs ± 1.46 µs, 0.82× the time of std</title><rect class="c0" x="1563.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="38.0" text-anchor="middle">0.82×</text></g><g><title>env=smallvec · rep/closures: 20.9 µs ± 1.56 µs, 0.83× the time of std</title><rect class="c0" x="1853.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="38.0" text-anchor="middle">0.83×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · rep/closures: 21.1 µs ± 1.36 µs, 0.84× the time of std</title><rect class="c0" x="2143.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="38.0" text-anchor="middle">0.84×</text></g><g><title>printer=itoa,env=smallvec · rep/closures: 21.0 µs ± 996 ns, 0.83× the time of std</title><rect class="c0" x="2433.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="38.0" text-anchor="middle">0.83×</text></g><g><title>reader=logos · rep/closures: 26.4 µs ± 3.13 µs, 1.0× the time of std</title><rect class="c0" x="2723.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa · rep/closures: 25.6 µs ± 2.60 µs, 1.0× the time of std</title><rect class="c0" x="3013.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>printer=itoa · rep/closures: 26.0 µs ± 3.27 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="38.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · rep/closures: 28.9 µs ± 1.40 µs, 1.1× the time of std</title><rect class="c0" x="3593.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="38.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · rep/closures: 29.4 µs ± 2.19 µs, 1.2× the time of std</title><rect class="c0" x="3883.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,env=imbl · rep/closures: 30.3 µs ± 3.46 µs, 1.2× the time of std</title><rect class="c0" x="4173.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,printer=itoa,env=imbl · rep/closures: 29.9 µs ± 2.06 µs, 1.2× the time of std</title><rect class="c0" x="4463.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>printer=itoa,env=imbl · rep/closures: 30.1 µs ± 1.70 µs, 1.2× the time of std</title><rect class="c0" x="4753.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>env=imbl · rep/closures: 30.5 µs ± 1.37 µs, 1.2× the time of std</title><rect class="c0" x="5043.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · rep/closures: 29.5 µs ± 1.50 µs, 1.2× the time of std</title><rect class="c0" x="5333.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,env=smallvec · rep/closures: 29.5 µs ± 1.83 µs, 1.2× the time of std</title><rect class="c0" x="5623.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="38.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom · rep/closures: 34.9 µs ± 4.35 µs, 1.4× the time of std</title><rect class="s1" x="5913.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="38.0" text-anchor="middle">1.4×</text></g><g><title>reader=nom,printer=itoa · rep/closures: 33.7 µs ± 1.02 µs, 1.3× the time of std</title><rect class="s1" x="6203.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="38.0" text-anchor="middle">1.3×</text></g><g><title>reader=nom,env=imbl · rep/closures: 38.6 µs ± 2.35 µs, 1.5× the time of std</title><rect class="s1" x="6493.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="38.0" text-anchor="middle">1.5×</text></g><g><title>reader=nom,printer=itoa,env=imbl · rep/closures: 38.3 µs ± 1.79 µs, 1.5× the time of std</title><rect class="s1" x="6783.0" y="23.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="38.0" text-anchor="middle">1.5×</text></g>
-<text class="t" x="102.0" y="62.0" text-anchor="end" font-family="monospace">rep/fib</text><g><title>std · rep/fib: 219 µs ± 21.5 µs (the baseline)</title><rect class="c0" x="113.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="62.0" text-anchor="middle" font-style="italic">219 µs</text></g><g><title>reader=logos,env=rustc-hash · rep/fib: 187 µs ± 12.8 µs, 0.85× the time of std</title><rect class="c0" x="403.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="62.0" text-anchor="middle">0.85×</text></g><g><title>env=rustc-hash · rep/fib: 183 µs ± 11.9 µs, 0.84× the time of std</title><rect class="c0" x="693.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="62.0" text-anchor="middle">0.84×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · rep/fib: 197 µs ± 16.6 µs, 0.90× the time of std</title><rect class="c0" x="983.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="62.0" text-anchor="middle">0.90×</text></g><g><title>printer=itoa,env=rustc-hash · rep/fib: 185 µs ± 9.30 µs, 0.84× the time of std</title><rect class="c0" x="1273.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="62.0" text-anchor="middle">0.84×</text></g><g><title>reader=logos,env=smallvec · rep/fib: 203 µs ± 11.2 µs, 0.92× the time of std</title><rect class="c0" x="1563.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="62.0" text-anchor="middle">0.92×</text></g><g><title>env=smallvec · rep/fib: 207 µs ± 16.0 µs, 0.94× the time of std</title><rect class="c0" x="1853.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="62.0" text-anchor="middle">0.94×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · rep/fib: 213 µs ± 26.8 µs, 0.97× the time of std</title><rect class="c0" x="2143.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="62.0" text-anchor="middle">0.97×</text></g><g><title>printer=itoa,env=smallvec · rep/fib: 211 µs ± 12.7 µs, 0.96× the time of std</title><rect class="c0" x="2433.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="62.0" text-anchor="middle">0.96×</text></g><g><title>reader=logos · rep/fib: 221 µs ± 13.5 µs, 1.0× the time of std</title><rect class="c0" x="2723.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa · rep/fib: 221 µs ± 16.5 µs, 1.0× the time of std</title><rect class="c0" x="3013.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>printer=itoa · rep/fib: 220 µs ± 10.3 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · rep/fib: 195 µs ± 18.2 µs, 0.89× the time of std</title><rect class="c0" x="3593.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="62.0" text-anchor="middle">0.89×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · rep/fib: 191 µs ± 13.8 µs, 0.87× the time of std</title><rect class="c0" x="3883.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="62.0" text-anchor="middle">0.87×</text></g><g><title>reader=logos,env=imbl · rep/fib: 264 µs ± 12.0 µs, 1.2× the time of std</title><rect class="c0" x="4173.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,printer=itoa,env=imbl · rep/fib: 272 µs ± 20.9 µs, 1.2× the time of std</title><rect class="c0" x="4463.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>printer=itoa,env=imbl · rep/fib: 273 µs ± 22.7 µs, 1.2× the time of std</title><rect class="c0" x="4753.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>env=imbl · rep/fib: 261 µs ± 8.29 µs, 1.2× the time of std</title><rect class="c0" x="5043.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · rep/fib: 205 µs ± 6.71 µs, 0.93× the time of std</title><rect class="c0" x="5333.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="62.0" text-anchor="middle">0.93×</text></g><g><title>reader=nom,env=smallvec · rep/fib: 214 µs ± 14.7 µs, 0.97× the time of std</title><rect class="c0" x="5623.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="62.0" text-anchor="middle">0.97×</text></g><g><title>reader=nom · rep/fib: 226 µs ± 15.2 µs, 1.0× the time of std</title><rect class="c0" x="5913.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="62.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,printer=itoa · rep/fib: 241 µs ± 35.0 µs, 1.1× the time of std</title><rect class="c0" x="6203.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="62.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,env=imbl · rep/fib: 269 µs ± 22.1 µs, 1.2× the time of std</title><rect class="c0" x="6493.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="62.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=imbl · rep/fib: 279 µs ± 22.2 µs, 1.3× the time of std</title><rect class="s1" x="6783.0" y="47.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="62.0" text-anchor="middle">1.3×</text></g>
-<text class="t" x="102.0" y="86.0" text-anchor="end" font-family="monospace">rep/sum-to</text><g><title>std · rep/sum-to: 566 µs ± 50.7 µs (the baseline)</title><rect class="c0" x="113.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="86.0" text-anchor="middle" font-style="italic">566 µs</text></g><g><title>reader=logos,env=rustc-hash · rep/sum-to: 439 µs ± 23.0 µs, 0.78× the time of std</title><rect class="f1" x="403.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="86.0" text-anchor="middle">0.78×</text></g><g><title>env=rustc-hash · rep/sum-to: 458 µs ± 43.0 µs, 0.81× the time of std</title><rect class="c0" x="693.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="86.0" text-anchor="middle">0.81×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · rep/sum-to: 455 µs ± 34.8 µs, 0.80× the time of std</title><rect class="c0" x="983.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="86.0" text-anchor="middle">0.80×</text></g><g><title>printer=itoa,env=rustc-hash · rep/sum-to: 458 µs ± 50.0 µs, 0.81× the time of std</title><rect class="c0" x="1273.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="86.0" text-anchor="middle">0.81×</text></g><g><title>reader=logos,env=smallvec · rep/sum-to: 537 µs ± 51.3 µs, 0.95× the time of std</title><rect class="c0" x="1563.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="86.0" text-anchor="middle">0.95×</text></g><g><title>env=smallvec · rep/sum-to: 517 µs ± 15.7 µs, 0.91× the time of std</title><rect class="c0" x="1853.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="86.0" text-anchor="middle">0.91×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · rep/sum-to: 529 µs ± 43.6 µs, 0.94× the time of std</title><rect class="c0" x="2143.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="86.0" text-anchor="middle">0.94×</text></g><g><title>printer=itoa,env=smallvec · rep/sum-to: 529 µs ± 39.4 µs, 0.93× the time of std</title><rect class="c0" x="2433.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="86.0" text-anchor="middle">0.93×</text></g><g><title>reader=logos · rep/sum-to: 562 µs ± 36.7 µs, 0.99× the time of std</title><rect class="c0" x="2723.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="86.0" text-anchor="middle">0.99×</text></g><g><title>reader=logos,printer=itoa · rep/sum-to: 597 µs ± 60.1 µs, 1.1× the time of std</title><rect class="c0" x="3013.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>printer=itoa · rep/sum-to: 583 µs ± 61.8 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="86.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · rep/sum-to: 459 µs ± 26.8 µs, 0.81× the time of std</title><rect class="c0" x="3593.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="86.0" text-anchor="middle">0.81×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · rep/sum-to: 481 µs ± 46.0 µs, 0.85× the time of std</title><rect class="c0" x="3883.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="86.0" text-anchor="middle">0.85×</text></g><g><title>reader=logos,env=imbl · rep/sum-to: 691 µs ± 49.0 µs, 1.2× the time of std</title><rect class="c0" x="4173.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>reader=logos,printer=itoa,env=imbl · rep/sum-to: 691 µs ± 45.8 µs, 1.2× the time of std</title><rect class="c0" x="4463.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>printer=itoa,env=imbl · rep/sum-to: 697 µs ± 62.4 µs, 1.2× the time of std</title><rect class="c0" x="4753.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>env=imbl · rep/sum-to: 716 µs ± 105 µs, 1.3× the time of std</title><rect class="s1" x="5043.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="86.0" text-anchor="middle">1.3×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · rep/sum-to: 529 µs ± 33.6 µs, 0.94× the time of std</title><rect class="c0" x="5333.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="86.0" text-anchor="middle">0.94×</text></g><g><title>reader=nom,env=smallvec · rep/sum-to: 523 µs ± 38.6 µs, 0.92× the time of std</title><rect class="c0" x="5623.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="86.0" text-anchor="middle">0.92×</text></g><g><title>reader=nom · rep/sum-to: 610 µs ± 68.4 µs, 1.1× the time of std</title><rect class="c0" x="5913.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,printer=itoa · rep/sum-to: 598 µs ± 50.0 µs, 1.1× the time of std</title><rect class="c0" x="6203.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="86.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,env=imbl · rep/sum-to: 685 µs ± 55.5 µs, 1.2× the time of std</title><rect class="c0" x="6493.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="86.0" text-anchor="middle">1.2×</text></g><g><title>reader=nom,printer=itoa,env=imbl · rep/sum-to: 688 µs ± 57.1 µs, 1.2× the time of std</title><rect class="c0" x="6783.0" y="71.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="86.0" text-anchor="middle">1.2×</text></g>
-<text class="t" x="102.0" y="110.0" text-anchor="end" font-family="monospace">repl-session</text><g><title>std · repl-session: 54.8 µs ± 2.97 µs (the baseline)</title><rect class="c0" x="113.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="257.0" y="110.0" text-anchor="middle" font-style="italic">54.8 µs</text></g><g><title>reader=logos,env=rustc-hash · repl-session: 49.8 µs ± 4.92 µs, 0.91× the time of std</title><rect class="c0" x="403.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="547.0" y="110.0" text-anchor="middle">0.91×</text></g><g><title>env=rustc-hash · repl-session: 54.7 µs ± 3.91 µs, 1.0× the time of std</title><rect class="c0" x="693.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="837.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa,env=rustc-hash · repl-session: 50.7 µs ± 3.83 µs, 0.93× the time of std</title><rect class="c0" x="983.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1127.0" y="110.0" text-anchor="middle">0.93×</text></g><g><title>printer=itoa,env=rustc-hash · repl-session: 53.1 µs ± 1.58 µs, 0.97× the time of std</title><rect class="c0" x="1273.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1417.0" y="110.0" text-anchor="middle">0.97×</text></g><g><title>reader=logos,env=smallvec · repl-session: 54.3 µs ± 9.11 µs, 0.99× the time of std</title><rect class="c0" x="1563.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1707.0" y="110.0" text-anchor="middle">0.99×</text></g><g><title>env=smallvec · repl-session: 55.7 µs ± 3.60 µs, 1.0× the time of std</title><rect class="c0" x="1853.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="1997.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos,printer=itoa,env=smallvec · repl-session: 53.8 µs ± 6.58 µs, 0.98× the time of std</title><rect class="c0" x="2143.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2287.0" y="110.0" text-anchor="middle">0.98×</text></g><g><title>printer=itoa,env=smallvec · repl-session: 56.3 µs ± 4.31 µs, 1.0× the time of std</title><rect class="c0" x="2433.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2577.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=logos · repl-session: 52.0 µs ± 2.72 µs, 0.95× the time of std</title><rect class="c0" x="2723.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="2867.0" y="110.0" text-anchor="middle">0.95×</text></g><g><title>reader=logos,printer=itoa · repl-session: 53.8 µs ± 5.01 µs, 0.98× the time of std</title><rect class="c0" x="3013.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3157.0" y="110.0" text-anchor="middle">0.98×</text></g><g><title>printer=itoa · repl-session: 54.9 µs ± 2.72 µs, 1.0× the time of std</title><rect class="c0" x="3303.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3447.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>reader=nom,env=rustc-hash · repl-session: 110 µs ± 4.58 µs, 2.0× the time of std</title><rect class="s2" x="3593.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="3737.0" y="110.0" text-anchor="middle">2.0×</text></g><g><title>reader=nom,printer=itoa,env=rustc-hash · repl-session: 114 µs ± 7.31 µs, 2.1× the time of std</title><rect class="s2" x="3883.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4027.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=logos,env=imbl · repl-session: 57.9 µs ± 4.86 µs, 1.1× the time of std</title><rect class="c0" x="4173.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4317.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>reader=logos,printer=itoa,env=imbl · repl-session: 57.2 µs ± 3.65 µs, 1.0× the time of std</title><rect class="c0" x="4463.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4607.0" y="110.0" text-anchor="middle">1.0×</text></g><g><title>printer=itoa,env=imbl · repl-session: 60.8 µs ± 4.52 µs, 1.1× the time of std</title><rect class="c0" x="4753.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="4897.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>env=imbl · repl-session: 62.2 µs ± 5.56 µs, 1.1× the time of std</title><rect class="c0" x="5043.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5187.0" y="110.0" text-anchor="middle">1.1×</text></g><g><title>reader=nom,printer=itoa,env=smallvec · repl-session: 113 µs ± 2.76 µs, 2.1× the time of std</title><rect class="s2" x="5333.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5477.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,env=smallvec · repl-session: 112 µs ± 6.04 µs, 2.0× the time of std</title><rect class="s2" x="5623.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="5767.0" y="110.0" text-anchor="middle">2.0×</text></g><g><title>reader=nom · repl-session: 113 µs ± 3.75 µs, 2.1× the time of std</title><rect class="s2" x="5913.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6057.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,printer=itoa · repl-session: 117 µs ± 9.37 µs, 2.1× the time of std</title><rect class="s2" x="6203.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6347.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,env=imbl · repl-session: 117 µs ± 5.89 µs, 2.1× the time of std</title><rect class="s2" x="6493.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6637.0" y="110.0" text-anchor="middle">2.1×</text></g><g><title>reader=nom,printer=itoa,env=imbl · repl-session: 121 µs ± 7.58 µs, 2.2× the time of std</title><rect class="s2" x="6783.0" y="95.0" width="288.0" height="22.0" rx="3"/><text class="t" x="6927.0" y="110.0" text-anchor="middle">2.2×</text></g>
-<rect class="f4" x="5.0" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="396.4" y="157.0" text-anchor="middle" font-size="11">&lt;1/8×</text><rect class="f3" x="789.9" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="1181.3" y="157.0" text-anchor="middle" font-size="11">1/8–1/4×</text><rect class="f2" x="1574.8" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="1966.2" y="157.0" text-anchor="middle" font-size="11">1/4–1/2×</text><rect class="f1" x="2359.7" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="2751.1" y="157.0" text-anchor="middle" font-size="11">1/2–0.8×</text><rect class="c0" x="3144.6" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="3536.0" y="157.0" text-anchor="middle" font-size="11">0.8–1.25×</text><rect class="s1" x="3929.4" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="4320.9" y="157.0" text-anchor="middle" font-size="11">1.25–2×</text><rect class="s2" x="4714.3" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="5105.8" y="157.0" text-anchor="middle" font-size="11">2–4×</text><rect class="s3" x="5499.2" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="5890.7" y="157.0" text-anchor="middle" font-size="11">4–8×</text><rect class="s4" x="6284.1" y="132.0" width="782.9" height="10" rx="2"/><text class="m" x="6675.6" y="157.0" text-anchor="middle" font-size="11">&gt;8×</text>
-</svg><figcaption>Each cell is that implementation's mean time divided by <code>std</code>'s on the same workload; the <code>std</code> column shows its own time. Blue is faster, red slower, grey within 25%. Hover a cell for the time and standard deviation; the table below has every value.</figcaption></figure>
+From run [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) on `vm`.
 
 | stack | ratio | predicted | interaction |
 |---|---:|---:|---|
-| `reader=logos,env=rustc-hash` | 0.835× | 0.857× | 0.974× (noise) |
-| `env=rustc-hash` | 0.859× | - |  |
-| `reader=logos,printer=itoa,env=rustc-hash` | 0.860× | 0.871× | 0.986× (noise) |
-| `printer=itoa,env=rustc-hash` | 0.869× | 0.873× | 0.995× (noise) |
-| `reader=logos,env=smallvec` | 0.918× | 0.921× | 0.997× (noise) |
-| `env=smallvec` | 0.923× | - |  |
-| `reader=logos,printer=itoa,env=smallvec` | 0.929× | 0.936× | 0.992× (noise) |
-| `printer=itoa,env=smallvec` | 0.936× | 0.938× | 0.998× (noise) |
-| `reader=logos` | 0.998× | - |  |
+| `reader=logos,env=fnv` | 0.823× | 0.827× | 0.995× (noise) |
+| `reader=logos,env=rustc-hash` | 0.823× | 0.831× | 0.990× (noise) |
+| `reader=logos,env=foldhash` | 0.827× | 0.839× | 0.985× (noise) |
+| `reader=logos,env=rapidhash` | 0.828× | 0.833× | 0.994× (noise) |
+| `reader=parts,env=rustc-hash` | 0.834× | 0.839× | 0.994× (noise) |
+| `reader=logos,env=hashbrown` | 0.840× | 0.843× | 0.996× (noise) |
+| `reader=parts,env=fnv` | 0.844× | 0.834× | 1.012× (noise) |
+| `reader=stacker,env=fnv` | 0.845× | 0.844× | 1.001× (noise) |
+| `reader=parts,env=foldhash` | 0.845× | 0.847× | 0.998× (noise) |
+| `env=fnv` | 0.847× | - |  |
+| `reader=parts,env=rapidhash` | 0.848× | 0.841× | 1.009× (noise) |
+| `reader=stacker,env=rustc-hash` | 0.849× | 0.849× | 1.000× (noise) |
+| `env=rustc-hash` | 0.852× | - |  |
+| `reader=parts,env=hashbrown` | 0.852× | 0.851× | 1.001× (noise) |
+| `reader=stacker,env=rapidhash` | 0.853× | 0.850× | 1.003× (noise) |
+| `env=rapidhash` | 0.854× | - |  |
+| `reader=stacker,env=foldhash` | 0.855× | 0.857× | 0.997× (noise) |
+| `env=foldhash` | 0.860× | - |  |
+| `env=hashbrown` | 0.864× | - |  |
+| `reader=logos,env=ahash` | 0.865× | 0.883× | 0.980× (noise) |
+| `reader=stacker,env=hashbrown` | 0.866× | 0.861× | 1.006× (noise) |
+| `reader=logos,env=smallvec` | 0.886× | 0.891× | 0.994× (noise) |
+| `reader=parts,env=ahash` | 0.889× | 0.891× | 0.998× (noise) |
+| `reader=peg,env=rustc-hash` | 0.894× | 0.889× | 1.006× (noise) |
+| `reader=stacker,env=ahash` | 0.900× | 0.901× | 0.999× (noise) |
+| `reader=peg,env=rapidhash` | 0.901× | 0.891× | 1.011× (noise) |
+| `env=ahash` | 0.904× | - |  |
+| `reader=peg,env=foldhash` | 0.908× | 0.898× | 1.011× (noise) |
+| `reader=peg,env=fnv` | 0.910× | 0.884× | 1.029× (noise) |
+| `reader=parts,env=smallvec` | 0.910× | 0.899× | 1.013× (noise) |
+| `reader=stacker,env=smallvec` | 0.911× | 0.910× | 1.002× (noise) |
+| `env=smallvec` | 0.913× | - |  |
+| `reader=peg,env=hashbrown` | 0.917× | 0.902× | 1.017× (noise) |
+| `reader=winnow,env=rustc-hash` | 0.931× | 0.917× | 1.016× (noise) |
+| `reader=winnow,env=rapidhash` | 0.937× | 0.919× | 1.019× (noise) |
+| `reader=winnow,env=fnv` | 0.937× | 0.912× | 1.027× (noise) |
+| `reader=winnow,env=foldhash` | 0.937× | 0.926× | 1.012× (noise) |
+| `reader=peg,env=ahash` | 0.941× | 0.944× | 0.996× (noise) |
+| `reader=winnow,env=hashbrown` | 0.947× | 0.930× | 1.018× (noise) |
+| `reader=peg,env=smallvec` | 0.971× | 0.953× | 1.019× (noise) |
+| `reader=winnow,env=ahash` | 0.976× | 0.974× | 1.002× (noise) |
+| `reader=logos` | 0.976× | - |  |
+| `reader=parts` | 0.985× | - |  |
+| `printer=ufmt` | 0.993× | - |  |
+| `printer=parts` | 0.995× | - |  |
+| `printer=lexical` | 0.995× | - |  |
+| `printer=itoa` | 0.996× | - |  |
+| `reader=stacker` | 0.996× | - |  |
 | `std` | 1.000× | - |  |
-| `reader=logos,printer=itoa` | 1.014× | 1.014× | 0.999× (noise) |
-| `printer=itoa` | 1.016× | - |  |
-| `reader=nom,env=rustc-hash` | 1.133× | 1.144× | 0.990× (noise) |
-| `reader=nom,printer=itoa,env=rustc-hash` | 1.158× | 1.163× | 0.995× (noise) |
-| `reader=logos,env=imbl` | 1.169× | 1.196× | 0.977× (noise) |
-| `reader=logos,printer=itoa,env=imbl` | 1.170× | 1.216× | 0.962× (noise) |
-| `printer=itoa,env=imbl` | 1.194× | 1.218× | 0.980× (noise) |
-| `env=imbl` | 1.198× | - |  |
-| `reader=nom,printer=itoa,env=smallvec` | 1.205× | 1.250× | 0.965× (noise) |
-| `reader=nom,env=smallvec` | 1.210× | 1.229× | 0.984× (noise) |
-| `reader=nom` | 1.332× | - |  |
-| `reader=nom,printer=itoa` | 1.349× | 1.354× | 0.996× (noise) |
-| `reader=nom,env=imbl` | 1.483× | 1.596× | 0.929× (better together) |
-| `reader=nom,printer=itoa,env=imbl` | 1.509× | 1.623× | 0.930× (better together) |
+| `reader=winnow,env=smallvec` | 1.006× | 0.983× | 1.023× (noise) |
+| `printer=memchr` | 1.014× | - |  |
+| `printer=pretty` | 1.041× | - |  |
+| `reader=peg` | 1.044× | - |  |
+| `reader=logos,env=indexmap` | 1.052× | 1.056× | 0.996× (noise) |
+| `reader=parts,env=indexmap` | 1.069× | 1.066× | 1.003× (noise) |
+| `reader=logos,env=slotmap` | 1.072× | 1.071× | 1.001× (noise) |
+| `reader=winnow` | 1.077× | - |  |
+| `reader=stacker,env=indexmap` | 1.082× | 1.078× | 1.003× (noise) |
+| `env=indexmap` | 1.082× | - |  |
+| `reader=parts,env=slotmap` | 1.084× | 1.081× | 1.003× (noise) |
+| `reader=logos,env=lasso` | 1.096× | 1.099× | 0.997× (noise) |
+| `reader=stacker,env=slotmap` | 1.097× | 1.094× | 1.003× (noise) |
+| `env=slotmap` | 1.098× | - |  |
+| `reader=parts,env=lasso` | 1.109× | 1.109× | 1.001× (noise) |
+| `reader=nom,env=fnv` | 1.112× | 1.091× | 1.019× (noise) |
+| `reader=logos,env=parts` | 1.117× | 1.120× | 0.997× (noise) |
+| `reader=stacker,env=lasso` | 1.120× | 1.122× | 0.998× (noise) |
+| `reader=nom,env=rapidhash` | 1.120× | 1.100× | 1.018× (noise) |
+| `reader=nom,env=rustc-hash` | 1.121× | 1.097× | 1.021× (noise) |
+| `reader=nom,env=foldhash` | 1.123× | 1.108× | 1.014× (noise) |
+| `env=lasso` | 1.126× | - |  |
+| `reader=logos,env=imbl` | 1.132× | 1.125× | 1.007× (noise) |
+| `reader=nom,env=hashbrown` | 1.133× | 1.113× | 1.018× (noise) |
+| `reader=peg,env=indexmap` | 1.135× | 1.130× | 1.004× (noise) |
+| `reader=parts,env=parts` | 1.144× | 1.130× | 1.012× (noise) |
+| `reader=stacker,env=parts` | 1.144× | 1.144× | 1.000× (noise) |
+| `env=parts` | 1.148× | - |  |
+| `env=imbl` | 1.152× | - |  |
+| `reader=stacker,env=imbl` | 1.153× | 1.148× | 1.004× (noise) |
+| `reader=peg,env=slotmap` | 1.159× | 1.146× | 1.012× (noise) |
+| `reader=logos,env=rpds` | 1.167× | 1.160× | 1.006× (noise) |
+| `reader=winnow,env=indexmap` | 1.168× | 1.166× | 1.002× (noise) |
+| `reader=parts,env=imbl` | 1.173× | 1.135× | 1.034× (noise) |
+| `reader=peg,env=lasso` | 1.175× | 1.175× | 1.000× (noise) |
+| `reader=nom,env=ahash` | 1.181× | 1.165× | 1.014× (noise) |
+| `reader=stacker,env=rpds` | 1.185× | 1.184× | 1.001× (noise) |
+| `env=rpds` | 1.188× | - |  |
+| `reader=winnow,env=slotmap` | 1.189× | 1.182× | 1.006× (noise) |
+| `reader=nom,env=smallvec` | 1.191× | 1.176× | 1.012× (noise) |
+| `reader=parts,env=rpds` | 1.203× | 1.170× | 1.028× (noise) |
+| `reader=winnow,env=lasso` | 1.211× | 1.212× | 0.999× (noise) |
+| `reader=peg,env=parts` | 1.214× | 1.198× | 1.014× (noise) |
+| `reader=peg,env=imbl` | 1.217× | 1.203× | 1.012× (noise) |
+| `reader=winnow,env=parts` | 1.250× | 1.236× | 1.011× (noise) |
+| `reader=peg,env=rpds` | 1.253× | 1.240× | 1.010× (noise) |
+| `reader=winnow,env=imbl` | 1.254× | 1.241× | 1.010× (noise) |
+| `reader=regex,env=fnv` | 1.262× | 1.228× | 1.028× (noise) |
+| `reader=regex,env=rustc-hash` | 1.267× | 1.234× | 1.027× (noise) |
+| `reader=regex,env=rapidhash` | 1.271× | 1.237× | 1.028× (noise) |
+| `reader=regex,env=foldhash` | 1.283× | 1.247× | 1.029× (noise) |
+| `reader=regex,env=hashbrown` | 1.288× | 1.252× | 1.028× (noise) |
+| `reader=nom` | 1.288× | - |  |
+| `reader=winnow,env=rpds` | 1.291× | 1.280× | 1.009× (noise) |
+| `reader=regex,env=ahash` | 1.331× | 1.311× | 1.016× (noise) |
+| `reader=regex,env=smallvec` | 1.346× | 1.323× | 1.018× (noise) |
+| `reader=nom,env=indexmap` | 1.388× | 1.394× | 0.995× (noise) |
+| `reader=lalrpop,env=fnv` | 1.400× | 1.341× | 1.044× (noise) |
+| `reader=nom,env=slotmap` | 1.401× | 1.414× | 0.990× (noise) |
+| `reader=lalrpop,env=rustc-hash` | 1.410× | 1.348× | 1.046× (noise) |
+| `reader=lalrpop,env=rapidhash` | 1.413× | 1.351× | 1.046× (noise) |
+| `reader=lalrpop,env=foldhash` | 1.419× | 1.361× | 1.043× (noise) |
+| `reader=lalrpop,env=hashbrown` | 1.427× | 1.367× | 1.043× (noise) |
+| `reader=nom,env=lasso` | 1.432× | 1.450× | 0.987× (noise) |
+| `reader=regex` | 1.449× | - |  |
+| `reader=nom,env=imbl` | 1.455× | 1.484× | 0.980× (noise) |
+| `reader=nom,env=parts` | 1.456× | 1.479× | 0.985× (noise) |
+| `reader=lalrpop,env=ahash` | 1.467× | 1.431× | 1.025× (noise) |
+| `reader=lalrpop,env=smallvec` | 1.496× | 1.445× | 1.035× (noise) |
+| `reader=nom,env=rpds` | 1.504× | 1.531× | 0.983× (noise) |
+| `reader=regex,env=indexmap` | 1.556× | 1.569× | 0.992× (noise) |
+| `reader=regex,env=slotmap` | 1.569× | 1.591× | 0.986× (noise) |
+| `reader=combine,env=rapidhash` | 1.574× | 1.519× | 1.036× (noise) |
+| `reader=combine,env=rustc-hash` | 1.577× | 1.516× | 1.040× (noise) |
+| `reader=combine,env=fnv` | 1.578× | 1.508× | 1.046× (noise) |
+| `reader=lalrpop` | 1.582× | - |  |
+| `reader=combine,env=foldhash` | 1.582× | 1.531× | 1.034× (noise) |
+| `reader=combine,env=hashbrown` | 1.592× | 1.538× | 1.035× (noise) |
+| `reader=regex,env=lasso` | 1.605× | 1.631× | 0.984× (noise) |
+| `reader=combine,env=ahash` | 1.632× | 1.610× | 1.014× (noise) |
+| `reader=regex,env=parts` | 1.634× | 1.664× | 0.982× (noise) |
+| `reader=regex,env=imbl` | 1.636× | 1.670× | 0.979× (noise) |
+| `reader=combine,env=smallvec` | 1.675× | 1.625× | 1.031× (noise) |
+| `reader=regex,env=rpds` | 1.684× | 1.722× | 0.978× (noise) |
+| `reader=pest,env=rustc-hash` | 1.688× | 1.617× | 1.044× (noise) |
+| `reader=pest,env=rapidhash` | 1.690× | 1.621× | 1.043× (noise) |
+| `reader=pest,env=fnv` | 1.693× | 1.609× | 1.052× (worse together) |
+| `reader=pest,env=foldhash` | 1.696× | 1.633× | 1.038× (noise) |
+| `reader=lalrpop,env=indexmap` | 1.703× | 1.713× | 0.994× (noise) |
+| `reader=pest,env=hashbrown` | 1.710× | 1.641× | 1.042× (noise) |
+| `reader=lalrpop,env=slotmap` | 1.723× | 1.737× | 0.992× (noise) |
+| `reader=pest,env=ahash` | 1.753× | 1.717× | 1.021× (noise) |
+| `reader=lalrpop,env=lasso` | 1.763× | 1.781× | 0.989× (noise) |
+| `reader=combine` | 1.780× | - |  |
+| `reader=pest,env=smallvec` | 1.793× | 1.733× | 1.034× (noise) |
+| `reader=lalrpop,env=parts` | 1.794× | 1.817× | 0.988× (noise) |
+| `reader=lalrpop,env=imbl` | 1.819× | 1.823× | 0.997× (noise) |
+| `reader=lalrpop,env=rpds` | 1.861× | 1.880× | 0.989× (noise) |
+| `reader=pest` | 1.898× | - |  |
+| `reader=combine,env=indexmap` | 1.905× | 1.927× | 0.989× (noise) |
+| `reader=combine,env=slotmap` | 1.931× | 1.954× | 0.988× (noise) |
+| `reader=combine,env=lasso` | 1.958× | 2.004× | 0.977× (noise) |
+| `reader=combine,env=imbl` | 1.992× | 2.051× | 0.971× (noise) |
+| `reader=chumsky,env=rustc-hash` | 1.997× | 1.904× | 1.049× (noise) |
+| `reader=chumsky,env=fnv` | 2.000× | 1.893× | 1.056× (worse together) |
+| `reader=combine,env=parts` | 2.000× | 2.043× | 0.979× (noise) |
+| `reader=chumsky,env=rapidhash` | 2.005× | 1.908× | 1.051× (worse together) |
+| `reader=chumsky,env=foldhash` | 2.007× | 1.922× | 1.044× (noise) |
+| `reader=chumsky,env=hashbrown` | 2.019× | 1.931× | 1.046× (noise) |
+| `reader=pest,env=indexmap` | 2.037× | 2.055× | 0.991× (noise) |
+| `reader=pest,env=slotmap` | 2.055× | 2.084× | 0.986× (noise) |
+| `reader=combine,env=rpds` | 2.065× | 2.115× | 0.976× (noise) |
+| `reader=pest,env=lasso` | 2.079× | 2.137× | 0.973× (noise) |
+| `reader=chumsky,env=ahash` | 2.093× | 2.021× | 1.035× (noise) |
+| `reader=chumsky,env=smallvec` | 2.106× | 2.040× | 1.032× (noise) |
+| `reader=pest,env=imbl` | 2.120× | 2.188× | 0.969× (noise) |
+| `reader=pest,env=parts` | 2.132× | 2.180× | 0.978× (noise) |
+| `reader=pest,env=rpds` | 2.199× | 2.256× | 0.975× (noise) |
+| `reader=chumsky` | 2.235× | - |  |
+| `reader=chumsky,env=slotmap` | 2.368× | 2.453× | 0.965× (noise) |
+| `reader=chumsky,env=indexmap` | 2.387× | 2.419× | 0.987× (noise) |
+| `reader=chumsky,env=lasso` | 2.429× | 2.516× | 0.965× (noise) |
+| `reader=chumsky,env=imbl` | 2.436× | 2.575× | 0.946× (better together) |
+| `reader=chumsky,env=parts` | 2.493× | 2.566× | 0.972× (noise) |
+| `reader=chumsky,env=rpds` | 2.539× | 2.656× | 0.956× (noise) |
 
 <details><summary>Every stack benchmark</summary>
 
 | stack | workload | mean | std dev |
 |---|---|---:|---:|
-| `reader=logos,env=rustc-hash` | `rep/closures` | 20.4 µs | 1.81 µs |
-| `reader=logos,env=rustc-hash` | `rep/fib` | 187 µs | 12.8 µs |
-| `reader=logos,env=rustc-hash` | `rep/sum-to` | 439 µs | 23.0 µs |
-| `reader=logos,env=rustc-hash` | `repl-session` | 49.8 µs | 4.92 µs |
-| `env=rustc-hash` | `rep/closures` | 20.4 µs | 1.09 µs |
-| `env=rustc-hash` | `rep/fib` | 183 µs | 11.9 µs |
-| `env=rustc-hash` | `rep/sum-to` | 458 µs | 43.0 µs |
-| `env=rustc-hash` | `repl-session` | 54.7 µs | 3.91 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `rep/closures` | 20.7 µs | 1.48 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `rep/fib` | 197 µs | 16.6 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `rep/sum-to` | 455 µs | 34.8 µs |
-| `reader=logos,printer=itoa,env=rustc-hash` | `repl-session` | 50.7 µs | 3.83 µs |
-| `printer=itoa,env=rustc-hash` | `rep/closures` | 21.7 µs | 2.22 µs |
-| `printer=itoa,env=rustc-hash` | `rep/fib` | 185 µs | 9.30 µs |
-| `printer=itoa,env=rustc-hash` | `rep/sum-to` | 458 µs | 50.0 µs |
-| `printer=itoa,env=rustc-hash` | `repl-session` | 53.1 µs | 1.58 µs |
-| `reader=logos,env=smallvec` | `rep/closures` | 20.7 µs | 1.46 µs |
-| `reader=logos,env=smallvec` | `rep/fib` | 203 µs | 11.2 µs |
-| `reader=logos,env=smallvec` | `rep/sum-to` | 537 µs | 51.3 µs |
-| `reader=logos,env=smallvec` | `repl-session` | 54.3 µs | 9.11 µs |
-| `env=smallvec` | `rep/closures` | 20.9 µs | 1.56 µs |
-| `env=smallvec` | `rep/fib` | 207 µs | 16.0 µs |
-| `env=smallvec` | `rep/sum-to` | 517 µs | 15.7 µs |
-| `env=smallvec` | `repl-session` | 55.7 µs | 3.60 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `rep/closures` | 21.1 µs | 1.36 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `rep/fib` | 213 µs | 26.8 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `rep/sum-to` | 529 µs | 43.6 µs |
-| `reader=logos,printer=itoa,env=smallvec` | `repl-session` | 53.8 µs | 6.58 µs |
-| `printer=itoa,env=smallvec` | `rep/closures` | 21.0 µs | 996 ns |
-| `printer=itoa,env=smallvec` | `rep/fib` | 211 µs | 12.7 µs |
-| `printer=itoa,env=smallvec` | `rep/sum-to` | 529 µs | 39.4 µs |
-| `printer=itoa,env=smallvec` | `repl-session` | 56.3 µs | 4.31 µs |
-| `reader=logos` | `rep/closures` | 26.4 µs | 3.13 µs |
-| `reader=logos` | `rep/fib` | 221 µs | 13.5 µs |
-| `reader=logos` | `rep/sum-to` | 562 µs | 36.7 µs |
-| `reader=logos` | `repl-session` | 52.0 µs | 2.72 µs |
-| `std` | `rep/closures` | 25.3 µs | 1.80 µs |
-| `std` | `rep/fib` | 219 µs | 21.5 µs |
-| `std` | `rep/sum-to` | 566 µs | 50.7 µs |
-| `std` | `repl-session` | 54.8 µs | 2.97 µs |
-| `reader=logos,printer=itoa` | `rep/closures` | 25.6 µs | 2.60 µs |
-| `reader=logos,printer=itoa` | `rep/fib` | 221 µs | 16.5 µs |
-| `reader=logos,printer=itoa` | `rep/sum-to` | 597 µs | 60.1 µs |
-| `reader=logos,printer=itoa` | `repl-session` | 53.8 µs | 5.01 µs |
-| `printer=itoa` | `rep/closures` | 26.0 µs | 3.27 µs |
-| `printer=itoa` | `rep/fib` | 220 µs | 10.3 µs |
-| `printer=itoa` | `rep/sum-to` | 583 µs | 61.8 µs |
-| `printer=itoa` | `repl-session` | 54.9 µs | 2.72 µs |
-| `reader=nom,env=rustc-hash` | `rep/closures` | 28.9 µs | 1.40 µs |
-| `reader=nom,env=rustc-hash` | `rep/fib` | 195 µs | 18.2 µs |
-| `reader=nom,env=rustc-hash` | `rep/sum-to` | 459 µs | 26.8 µs |
-| `reader=nom,env=rustc-hash` | `repl-session` | 110 µs | 4.58 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `rep/closures` | 29.4 µs | 2.19 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `rep/fib` | 191 µs | 13.8 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `rep/sum-to` | 481 µs | 46.0 µs |
-| `reader=nom,printer=itoa,env=rustc-hash` | `repl-session` | 114 µs | 7.31 µs |
-| `reader=logos,env=imbl` | `rep/closures` | 30.3 µs | 3.46 µs |
-| `reader=logos,env=imbl` | `rep/fib` | 264 µs | 12.0 µs |
-| `reader=logos,env=imbl` | `rep/sum-to` | 691 µs | 49.0 µs |
-| `reader=logos,env=imbl` | `repl-session` | 57.9 µs | 4.86 µs |
-| `reader=logos,printer=itoa,env=imbl` | `rep/closures` | 29.9 µs | 2.06 µs |
-| `reader=logos,printer=itoa,env=imbl` | `rep/fib` | 272 µs | 20.9 µs |
-| `reader=logos,printer=itoa,env=imbl` | `rep/sum-to` | 691 µs | 45.8 µs |
-| `reader=logos,printer=itoa,env=imbl` | `repl-session` | 57.2 µs | 3.65 µs |
-| `printer=itoa,env=imbl` | `rep/closures` | 30.1 µs | 1.70 µs |
-| `printer=itoa,env=imbl` | `rep/fib` | 273 µs | 22.7 µs |
-| `printer=itoa,env=imbl` | `rep/sum-to` | 697 µs | 62.4 µs |
-| `printer=itoa,env=imbl` | `repl-session` | 60.8 µs | 4.52 µs |
-| `env=imbl` | `rep/closures` | 30.5 µs | 1.37 µs |
-| `env=imbl` | `rep/fib` | 261 µs | 8.29 µs |
-| `env=imbl` | `rep/sum-to` | 716 µs | 105 µs |
-| `env=imbl` | `repl-session` | 62.2 µs | 5.56 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `rep/closures` | 29.5 µs | 1.50 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `rep/fib` | 205 µs | 6.71 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `rep/sum-to` | 529 µs | 33.6 µs |
-| `reader=nom,printer=itoa,env=smallvec` | `repl-session` | 113 µs | 2.76 µs |
-| `reader=nom,env=smallvec` | `rep/closures` | 29.5 µs | 1.83 µs |
-| `reader=nom,env=smallvec` | `rep/fib` | 214 µs | 14.7 µs |
-| `reader=nom,env=smallvec` | `rep/sum-to` | 523 µs | 38.6 µs |
-| `reader=nom,env=smallvec` | `repl-session` | 112 µs | 6.04 µs |
-| `reader=nom` | `rep/closures` | 34.9 µs | 4.35 µs |
-| `reader=nom` | `rep/fib` | 226 µs | 15.2 µs |
-| `reader=nom` | `rep/sum-to` | 610 µs | 68.4 µs |
-| `reader=nom` | `repl-session` | 113 µs | 3.75 µs |
-| `reader=nom,printer=itoa` | `rep/closures` | 33.7 µs | 1.02 µs |
-| `reader=nom,printer=itoa` | `rep/fib` | 241 µs | 35.0 µs |
-| `reader=nom,printer=itoa` | `rep/sum-to` | 598 µs | 50.0 µs |
-| `reader=nom,printer=itoa` | `repl-session` | 117 µs | 9.37 µs |
-| `reader=nom,env=imbl` | `rep/closures` | 38.6 µs | 2.35 µs |
-| `reader=nom,env=imbl` | `rep/fib` | 269 µs | 22.1 µs |
-| `reader=nom,env=imbl` | `rep/sum-to` | 685 µs | 55.5 µs |
-| `reader=nom,env=imbl` | `repl-session` | 117 µs | 5.89 µs |
-| `reader=nom,printer=itoa,env=imbl` | `rep/closures` | 38.3 µs | 1.79 µs |
-| `reader=nom,printer=itoa,env=imbl` | `rep/fib` | 279 µs | 22.2 µs |
-| `reader=nom,printer=itoa,env=imbl` | `rep/sum-to` | 688 µs | 57.1 µs |
-| `reader=nom,printer=itoa,env=imbl` | `repl-session` | 121 µs | 7.58 µs |
+| `reader=logos,env=fnv` | `rep/closures` | 16.2 µs | 146 ns |
+| `reader=logos,env=fnv` | `rep/fib` | 152 µs | 1.32 µs |
+| `reader=logos,env=fnv` | `rep/sum-to` | 389 µs | 2.57 µs |
+| `reader=logos,env=fnv` | `repl-session` | 41.1 µs | 412 ns |
+| `reader=logos,env=rustc-hash` | `rep/closures` | 16.5 µs | 157 ns |
+| `reader=logos,env=rustc-hash` | `rep/fib` | 156 µs | 1.95 µs |
+| `reader=logos,env=rustc-hash` | `rep/sum-to` | 377 µs | 4.30 µs |
+| `reader=logos,env=rustc-hash` | `repl-session` | 40.6 µs | 232 ns |
+| `reader=logos,env=foldhash` | `rep/closures` | 16.6 µs | 216 ns |
+| `reader=logos,env=foldhash` | `rep/fib` | 158 µs | 1.78 µs |
+| `reader=logos,env=foldhash` | `rep/sum-to` | 376 µs | 4.26 µs |
+| `reader=logos,env=foldhash` | `repl-session` | 40.7 µs | 265 ns |
+| `reader=logos,env=rapidhash` | `rep/closures` | 16.6 µs | 182 ns |
+| `reader=logos,env=rapidhash` | `rep/fib` | 157 µs | 2.33 µs |
+| `reader=logos,env=rapidhash` | `rep/sum-to` | 376 µs | 5.03 µs |
+| `reader=logos,env=rapidhash` | `repl-session` | 40.9 µs | 467 ns |
+| `reader=parts,env=rustc-hash` | `rep/closures` | 16.6 µs | 182 ns |
+| `reader=parts,env=rustc-hash` | `rep/fib` | 156 µs | 2.30 µs |
+| `reader=parts,env=rustc-hash` | `rep/sum-to` | 372 µs | 3.87 µs |
+| `reader=parts,env=rustc-hash` | `repl-session` | 43.0 µs | 209 ns |
+| `reader=logos,env=hashbrown` | `rep/closures` | 16.9 µs | 164 ns |
+| `reader=logos,env=hashbrown` | `rep/fib` | 159 µs | 1.79 µs |
+| `reader=logos,env=hashbrown` | `rep/sum-to` | 386 µs | 3.19 µs |
+| `reader=logos,env=hashbrown` | `repl-session` | 41.2 µs | 267 ns |
+| `reader=parts,env=fnv` | `rep/closures` | 16.7 µs | 155 ns |
+| `reader=parts,env=fnv` | `rep/fib` | 152 µs | 1.33 µs |
+| `reader=parts,env=fnv` | `rep/sum-to` | 394 µs | 3.06 µs |
+| `reader=parts,env=fnv` | `repl-session` | 43.3 µs | 395 ns |
+| `reader=stacker,env=fnv` | `rep/closures` | 16.6 µs | 153 ns |
+| `reader=stacker,env=fnv` | `rep/fib` | 153 µs | 1.25 µs |
+| `reader=stacker,env=fnv` | `rep/sum-to` | 392 µs | 2.58 µs |
+| `reader=stacker,env=fnv` | `repl-session` | 43.9 µs | 327 ns |
+| `reader=parts,env=foldhash` | `rep/closures` | 16.8 µs | 226 ns |
+| `reader=parts,env=foldhash` | `rep/fib` | 157 µs | 1.36 µs |
+| `reader=parts,env=foldhash` | `rep/sum-to` | 380 µs | 3.84 µs |
+| `reader=parts,env=foldhash` | `repl-session` | 43.4 µs | 322 ns |
+| `env=fnv` | `rep/closures` | 16.7 µs | 250 ns |
+| `env=fnv` | `rep/fib` | 153 µs | 1.85 µs |
+| `env=fnv` | `rep/sum-to` | 391 µs | 2.13 µs |
+| `env=fnv` | `repl-session` | 44.2 µs | 276 ns |
+| `reader=parts,env=rapidhash` | `rep/closures` | 16.7 µs | 170 ns |
+| `reader=parts,env=rapidhash` | `rep/fib` | 156 µs | 1.73 µs |
+| `reader=parts,env=rapidhash` | `rep/sum-to` | 394 µs | 5.17 µs |
+| `reader=parts,env=rapidhash` | `repl-session` | 43.0 µs | 222 ns |
+| `reader=stacker,env=rustc-hash` | `rep/closures` | 16.8 µs | 141 ns |
+| `reader=stacker,env=rustc-hash` | `rep/fib` | 156 µs | 2.02 µs |
+| `reader=stacker,env=rustc-hash` | `rep/sum-to` | 383 µs | 2.61 µs |
+| `reader=stacker,env=rustc-hash` | `repl-session` | 44.1 µs | 326 ns |
+| `env=rustc-hash` | `rep/closures` | 16.9 µs | 221 ns |
+| `env=rustc-hash` | `rep/fib` | 156 µs | 2.28 µs |
+| `env=rustc-hash` | `rep/sum-to` | 384 µs | 6.84 µs |
+| `env=rustc-hash` | `repl-session` | 44.3 µs | 240 ns |
+| `reader=parts,env=hashbrown` | `rep/closures` | 17.0 µs | 202 ns |
+| `reader=parts,env=hashbrown` | `rep/fib` | 159 µs | 1.77 µs |
+| `reader=parts,env=hashbrown` | `rep/sum-to` | 387 µs | 2.46 µs |
+| `reader=parts,env=hashbrown` | `repl-session` | 43.1 µs | 302 ns |
+| `reader=stacker,env=rapidhash` | `rep/closures` | 17.0 µs | 178 ns |
+| `reader=stacker,env=rapidhash` | `rep/fib` | 156 µs | 1.58 µs |
+| `reader=stacker,env=rapidhash` | `rep/sum-to` | 387 µs | 3.75 µs |
+| `reader=stacker,env=rapidhash` | `repl-session` | 43.9 µs | 283 ns |
+| `env=rapidhash` | `rep/closures` | 17.0 µs | 156 ns |
+| `env=rapidhash` | `rep/fib` | 156 µs | 1.74 µs |
+| `env=rapidhash` | `rep/sum-to` | 385 µs | 3.85 µs |
+| `env=rapidhash` | `repl-session` | 44.4 µs | 236 ns |
+| `reader=stacker,env=foldhash` | `rep/closures` | 17.0 µs | 185 ns |
+| `reader=stacker,env=foldhash` | `rep/fib` | 158 µs | 1.77 µs |
+| `reader=stacker,env=foldhash` | `rep/sum-to` | 385 µs | 2.65 µs |
+| `reader=stacker,env=foldhash` | `repl-session` | 44.0 µs | 326 ns |
+| `env=foldhash` | `rep/closures` | 17.2 µs | 218 ns |
+| `env=foldhash` | `rep/fib` | 158 µs | 2.30 µs |
+| `env=foldhash` | `rep/sum-to` | 387 µs | 4.96 µs |
+| `env=foldhash` | `repl-session` | 44.5 µs | 237 ns |
+| `env=hashbrown` | `rep/closures` | 17.3 µs | 151 ns |
+| `env=hashbrown` | `rep/fib` | 159 µs | 1.76 µs |
+| `env=hashbrown` | `rep/sum-to` | 396 µs | 5.17 µs |
+| `env=hashbrown` | `repl-session` | 43.9 µs | 328 ns |
+| `reader=logos,env=ahash` | `rep/closures` | 17.6 µs | 236 ns |
+| `reader=logos,env=ahash` | `rep/fib` | 164 µs | 2.19 µs |
+| `reader=logos,env=ahash` | `rep/sum-to` | 404 µs | 6.79 µs |
+| `reader=logos,env=ahash` | `repl-session` | 41.2 µs | 209 ns |
+| `reader=stacker,env=hashbrown` | `rep/closures` | 17.4 µs | 156 ns |
+| `reader=stacker,env=hashbrown` | `rep/fib` | 159 µs | 2.03 µs |
+| `reader=stacker,env=hashbrown` | `rep/sum-to` | 397 µs | 3.01 µs |
+| `reader=stacker,env=hashbrown` | `repl-session` | 43.9 µs | 363 ns |
+| `reader=logos,env=smallvec` | `rep/closures` | 16.7 µs | 213 ns |
+| `reader=logos,env=smallvec` | `rep/fib` | 172 µs | 1.11 µs |
+| `reader=logos,env=smallvec` | `rep/sum-to` | 436 µs | 2.88 µs |
+| `reader=logos,env=smallvec` | `repl-session` | 42.2 µs | 262 ns |
+| `reader=parts,env=ahash` | `rep/closures` | 17.9 µs | 156 ns |
+| `reader=parts,env=ahash` | `rep/fib` | 167 µs | 2.80 µs |
+| `reader=parts,env=ahash` | `rep/sum-to` | 415 µs | 4.61 µs |
+| `reader=parts,env=ahash` | `repl-session` | 43.1 µs | 473 ns |
+| `reader=peg,env=rustc-hash` | `rep/closures` | 17.8 µs | 156 ns |
+| `reader=peg,env=rustc-hash` | `rep/fib` | 157 µs | 1.98 µs |
+| `reader=peg,env=rustc-hash` | `rep/sum-to` | 377 µs | 3.51 µs |
+| `reader=peg,env=rustc-hash` | `repl-session` | 51.8 µs | 300 ns |
+| `reader=stacker,env=ahash` | `rep/closures` | 17.8 µs | 133 ns |
+| `reader=stacker,env=ahash` | `rep/fib` | 166 µs | 1.98 µs |
+| `reader=stacker,env=ahash` | `rep/sum-to` | 430 µs | 4.89 µs |
+| `reader=stacker,env=ahash` | `repl-session` | 44.1 µs | 312 ns |
+| `reader=peg,env=rapidhash` | `rep/closures` | 18.1 µs | 150 ns |
+| `reader=peg,env=rapidhash` | `rep/fib` | 157 µs | 1.79 µs |
+| `reader=peg,env=rapidhash` | `rep/sum-to` | 382 µs | 2.38 µs |
+| `reader=peg,env=rapidhash` | `repl-session` | 51.8 µs | 291 ns |
+| `env=ahash` | `rep/closures` | 17.9 µs | 248 ns |
+| `env=ahash` | `rep/fib` | 166 µs | 2.41 µs |
+| `env=ahash` | `rep/sum-to` | 430 µs | 4.97 µs |
+| `env=ahash` | `repl-session` | 44.7 µs | 327 ns |
+| `reader=peg,env=foldhash` | `rep/closures` | 18.2 µs | 185 ns |
+| `reader=peg,env=foldhash` | `rep/fib` | 159 µs | 1.88 µs |
+| `reader=peg,env=foldhash` | `rep/sum-to` | 386 µs | 9.18 µs |
+| `reader=peg,env=foldhash` | `repl-session` | 52.1 µs | 341 ns |
+| `reader=peg,env=fnv` | `rep/closures` | 18.0 µs | 172 ns |
+| `reader=peg,env=fnv` | `rep/fib` | 154 µs | 1.24 µs |
+| `reader=peg,env=fnv` | `rep/sum-to` | 406 µs | 4.22 µs |
+| `reader=peg,env=fnv` | `repl-session` | 51.9 µs | 472 ns |
+| `reader=parts,env=smallvec` | `rep/closures` | 17.1 µs | 230 ns |
+| `reader=parts,env=smallvec` | `rep/fib` | 173 µs | 970 ns |
+| `reader=parts,env=smallvec` | `rep/sum-to` | 447 µs | 2.95 µs |
+| `reader=parts,env=smallvec` | `repl-session` | 44.3 µs | 347 ns |
+| `reader=stacker,env=smallvec` | `rep/closures` | 17.3 µs | 190 ns |
+| `reader=stacker,env=smallvec` | `rep/fib` | 173 µs | 1.11 µs |
+| `reader=stacker,env=smallvec` | `rep/sum-to` | 439 µs | 3.32 µs |
+| `reader=stacker,env=smallvec` | `repl-session` | 45.1 µs | 329 ns |
+| `env=smallvec` | `rep/closures` | 17.3 µs | 213 ns |
+| `env=smallvec` | `rep/fib` | 172 µs | 918 ns |
+| `env=smallvec` | `rep/sum-to` | 438 µs | 6.89 µs |
+| `env=smallvec` | `repl-session` | 45.5 µs | 379 ns |
+| `reader=peg,env=hashbrown` | `rep/closures` | 18.4 µs | 247 ns |
+| `reader=peg,env=hashbrown` | `rep/fib` | 160 µs | 1.72 µs |
+| `reader=peg,env=hashbrown` | `rep/sum-to` | 395 µs | 2.71 µs |
+| `reader=peg,env=hashbrown` | `repl-session` | 52.0 µs | 426 ns |
+| `reader=winnow,env=rustc-hash` | `rep/closures` | 19.0 µs | 139 ns |
+| `reader=winnow,env=rustc-hash` | `rep/fib` | 157 µs | 1.79 µs |
+| `reader=winnow,env=rustc-hash` | `rep/sum-to` | 379 µs | 5.66 µs |
+| `reader=winnow,env=rustc-hash` | `repl-session` | 56.9 µs | 387 ns |
+| `reader=winnow,env=rapidhash` | `rep/closures` | 19.2 µs | 200 ns |
+| `reader=winnow,env=rapidhash` | `rep/fib` | 158 µs | 2.18 µs |
+| `reader=winnow,env=rapidhash` | `rep/sum-to` | 384 µs | 3.66 µs |
+| `reader=winnow,env=rapidhash` | `repl-session` | 56.8 µs | 362 ns |
+| `reader=winnow,env=fnv` | `rep/closures` | 18.8 µs | 139 ns |
+| `reader=winnow,env=fnv` | `rep/fib` | 155 µs | 2.06 µs |
+| `reader=winnow,env=fnv` | `rep/sum-to` | 397 µs | 3.63 µs |
+| `reader=winnow,env=fnv` | `repl-session` | 56.9 µs | 472 ns |
+| `reader=winnow,env=foldhash` | `rep/closures` | 19.0 µs | 176 ns |
+| `reader=winnow,env=foldhash` | `rep/fib` | 159 µs | 1.47 µs |
+| `reader=winnow,env=foldhash` | `rep/sum-to` | 384 µs | 2.48 µs |
+| `reader=winnow,env=foldhash` | `repl-session` | 57.0 µs | 525 ns |
+| `reader=peg,env=ahash` | `rep/closures` | 19.2 µs | 172 ns |
+| `reader=peg,env=ahash` | `rep/fib` | 165 µs | 1.86 µs |
+| `reader=peg,env=ahash` | `rep/sum-to` | 403 µs | 3.96 µs |
+| `reader=peg,env=ahash` | `repl-session` | 52.6 µs | 323 ns |
+| `reader=winnow,env=hashbrown` | `rep/closures` | 19.1 µs | 113 ns |
+| `reader=winnow,env=hashbrown` | `rep/fib` | 161 µs | 1.85 µs |
+| `reader=winnow,env=hashbrown` | `rep/sum-to` | 397 µs | 2.61 µs |
+| `reader=winnow,env=hashbrown` | `repl-session` | 56.6 µs | 386 ns |
+| `reader=peg,env=smallvec` | `rep/closures` | 18.5 µs | 161 ns |
+| `reader=peg,env=smallvec` | `rep/fib` | 173 µs | 1.24 µs |
+| `reader=peg,env=smallvec` | `rep/sum-to` | 448 µs | 5.55 µs |
+| `reader=peg,env=smallvec` | `repl-session` | 53.0 µs | 417 ns |
+| `reader=winnow,env=ahash` | `rep/closures` | 20.0 µs | 144 ns |
+| `reader=winnow,env=ahash` | `rep/fib` | 166 µs | 2.67 µs |
+| `reader=winnow,env=ahash` | `rep/sum-to` | 406 µs | 3.45 µs |
+| `reader=winnow,env=ahash` | `repl-session` | 57.7 µs | 260 ns |
+| `reader=logos` | `rep/closures` | 20.3 µs | 175 ns |
+| `reader=logos` | `rep/fib` | 185 µs | 1.33 µs |
+| `reader=logos` | `rep/sum-to` | 490 µs | 3.50 µs |
+| `reader=logos` | `repl-session` | 42.1 µs | 450 ns |
+| `reader=parts` | `rep/closures` | 20.9 µs | 211 ns |
+| `reader=parts` | `rep/fib` | 185 µs | 1.41 µs |
+| `reader=parts` | `rep/sum-to` | 473 µs | 4.57 µs |
+| `reader=parts` | `repl-session` | 44.0 µs | 296 ns |
+| `printer=ufmt` | `rep/closures` | 20.8 µs | 165 ns |
+| `printer=ufmt` | `rep/fib` | 189 µs | 1.40 µs |
+| `printer=ufmt` | `rep/sum-to` | 467 µs | 3.35 µs |
+| `printer=ufmt` | `repl-session` | 45.4 µs | 219 ns |
+| `printer=parts` | `rep/closures` | 20.8 µs | 281 ns |
+| `printer=parts` | `rep/fib` | 189 µs | 1.83 µs |
+| `printer=parts` | `rep/sum-to` | 467 µs | 3.22 µs |
+| `printer=parts` | `repl-session` | 45.6 µs | 453 ns |
+| `printer=lexical` | `rep/closures` | 20.8 µs | 152 ns |
+| `printer=lexical` | `rep/fib` | 189 µs | 1.63 µs |
+| `printer=lexical` | `rep/sum-to` | 471 µs | 2.66 µs |
+| `printer=lexical` | `repl-session` | 45.5 µs | 244 ns |
+| `printer=itoa` | `rep/closures` | 20.8 µs | 397 ns |
+| `printer=itoa` | `rep/fib` | 189 µs | 1.52 µs |
+| `printer=itoa` | `rep/sum-to` | 470 µs | 4.26 µs |
+| `printer=itoa` | `repl-session` | 45.5 µs | 225 ns |
+| `reader=stacker` | `rep/closures` | 20.7 µs | 205 ns |
+| `reader=stacker` | `rep/fib` | 185 µs | 1.67 µs |
+| `reader=stacker` | `rep/sum-to` | 488 µs | 2.74 µs |
+| `reader=stacker` | `repl-session` | 45.2 µs | 228 ns |
+| `std` | `rep/closures` | 20.6 µs | 182 ns |
+| `std` | `rep/fib` | 185 µs | 3.15 µs |
+| `std` | `rep/sum-to` | 489 µs | 3.79 µs |
+| `std` | `repl-session` | 45.7 µs | 295 ns |
+| `reader=winnow,env=smallvec` | `rep/closures` | 19.3 µs | 259 ns |
+| `reader=winnow,env=smallvec` | `rep/fib` | 174 µs | 1.15 µs |
+| `reader=winnow,env=smallvec` | `rep/sum-to` | 448 µs | 2.92 µs |
+| `reader=winnow,env=smallvec` | `repl-session` | 58.3 µs | 258 ns |
+| `printer=memchr` | `rep/closures` | 21.3 µs | 171 ns |
+| `printer=memchr` | `rep/fib` | 185 µs | 1.50 µs |
+| `printer=memchr` | `rep/sum-to` | 504 µs | 5.20 µs |
+| `printer=memchr` | `repl-session` | 45.7 µs | 350 ns |
+| `printer=pretty` | `rep/closures` | 20.9 µs | 260 ns |
+| `printer=pretty` | `rep/fib` | 185 µs | 1.38 µs |
+| `printer=pretty` | `rep/sum-to` | 476 µs | 3.17 µs |
+| `printer=pretty` | `repl-session` | 54.7 µs | 396 ns |
+| `reader=peg` | `rep/closures` | 21.9 µs | 200 ns |
+| `reader=peg` | `rep/fib` | 186 µs | 2.18 µs |
+| `reader=peg` | `rep/sum-to` | 466 µs | 3.72 µs |
+| `reader=peg` | `repl-session` | 53.5 µs | 222 ns |
+| `reader=logos,env=indexmap` | `rep/closures` | 20.6 µs | 171 ns |
+| `reader=logos,env=indexmap` | `rep/fib` | 198 µs | 1.42 µs |
+| `reader=logos,env=indexmap` | `rep/sum-to` | 577 µs | 3.37 µs |
+| `reader=logos,env=indexmap` | `repl-session` | 44.6 µs | 242 ns |
+| `reader=parts,env=indexmap` | `rep/closures` | 20.9 µs | 186 ns |
+| `reader=parts,env=indexmap` | `rep/fib` | 198 µs | 1.82 µs |
+| `reader=parts,env=indexmap` | `rep/sum-to` | 590 µs | 4.22 µs |
+| `reader=parts,env=indexmap` | `repl-session` | 45.7 µs | 386 ns |
+| `reader=logos,env=slotmap` | `rep/closures` | 23.1 µs | 309 ns |
+| `reader=logos,env=slotmap` | `rep/fib` | 209 µs | 2.80 µs |
+| `reader=logos,env=slotmap` | `rep/sum-to` | 545 µs | 5.59 µs |
+| `reader=logos,env=slotmap` | `repl-session` | 43.1 µs | 509 ns |
+| `reader=winnow` | `rep/closures` | 22.8 µs | 272 ns |
+| `reader=winnow` | `rep/fib` | 186 µs | 1.85 µs |
+| `reader=winnow` | `rep/sum-to` | 465 µs | 2.51 µs |
+| `reader=winnow` | `repl-session` | 58.5 µs | 367 ns |
+| `reader=stacker,env=indexmap` | `rep/closures` | 20.9 µs | 123 ns |
+| `reader=stacker,env=indexmap` | `rep/fib` | 199 µs | 1.27 µs |
+| `reader=stacker,env=indexmap` | `rep/sum-to` | 596 µs | 4.45 µs |
+| `reader=stacker,env=indexmap` | `repl-session` | 47.1 µs | 333 ns |
+| `env=indexmap` | `rep/closures` | 21.0 µs | 168 ns |
+| `env=indexmap` | `rep/fib` | 199 µs | 1.67 µs |
+| `env=indexmap` | `rep/sum-to` | 595 µs | 3.79 µs |
+| `env=indexmap` | `repl-session` | 47.4 µs | 242 ns |
+| `reader=parts,env=slotmap` | `rep/closures` | 23.4 µs | 180 ns |
+| `reader=parts,env=slotmap` | `rep/fib` | 209 µs | 2.62 µs |
+| `reader=parts,env=slotmap` | `rep/sum-to` | 537 µs | 6.53 µs |
+| `reader=parts,env=slotmap` | `repl-session` | 45.0 µs | 380 ns |
+| `reader=logos,env=lasso` | `rep/closures` | 23.4 µs | 416 ns |
+| `reader=logos,env=lasso` | `rep/fib` | 216 µs | 2.25 µs |
+| `reader=logos,env=lasso` | `rep/sum-to` | 555 µs | 4.12 µs |
+| `reader=logos,env=lasso` | `repl-session` | 44.0 µs | 328 ns |
+| `reader=stacker,env=slotmap` | `rep/closures` | 23.5 µs | 217 ns |
+| `reader=stacker,env=slotmap` | `rep/fib` | 209 µs | 2.25 µs |
+| `reader=stacker,env=slotmap` | `rep/sum-to` | 539 µs | 6.12 µs |
+| `reader=stacker,env=slotmap` | `repl-session` | 46.9 µs | 245 ns |
+| `env=slotmap` | `rep/closures` | 23.5 µs | 340 ns |
+| `env=slotmap` | `rep/fib` | 209 µs | 3.16 µs |
+| `env=slotmap` | `rep/sum-to` | 537 µs | 7.47 µs |
+| `env=slotmap` | `repl-session` | 47.2 µs | 240 ns |
+| `reader=parts,env=lasso` | `rep/closures` | 23.9 µs | 216 ns |
+| `reader=parts,env=lasso` | `rep/fib` | 216 µs | 2.07 µs |
+| `reader=parts,env=lasso` | `rep/sum-to` | 556 µs | 4.53 µs |
+| `reader=parts,env=lasso` | `repl-session` | 45.2 µs | 273 ns |
+| `reader=nom,env=fnv` | `rep/closures` | 23.4 µs | 201 ns |
+| `reader=nom,env=fnv` | `rep/fib` | 157 µs | 1.61 µs |
+| `reader=nom,env=fnv` | `rep/sum-to` | 396 µs | 2.72 µs |
+| `reader=nom,env=fnv` | `repl-session` | 90.0 µs | 330 ns |
+| `reader=logos,env=parts` | `rep/closures` | 23.7 µs | 160 ns |
+| `reader=logos,env=parts` | `rep/fib` | 223 µs | 1.41 µs |
+| `reader=logos,env=parts` | `rep/sum-to` | 588 µs | 3.58 µs |
+| `reader=logos,env=parts` | `repl-session` | 43.0 µs | 365 ns |
+| `reader=stacker,env=lasso` | `rep/closures` | 23.7 µs | 246 ns |
+| `reader=stacker,env=lasso` | `rep/fib` | 215 µs | 1.73 µs |
+| `reader=stacker,env=lasso` | `rep/sum-to` | 567 µs | 2.98 µs |
+| `reader=stacker,env=lasso` | `repl-session` | 46.5 µs | 257 ns |
+| `reader=nom,env=rapidhash` | `rep/closures` | 23.8 µs | 133 ns |
+| `reader=nom,env=rapidhash` | `rep/fib` | 161 µs | 2.01 µs |
+| `reader=nom,env=rapidhash` | `rep/sum-to` | 389 µs | 2.53 µs |
+| `reader=nom,env=rapidhash` | `repl-session` | 90.2 µs | 426 ns |
+| `reader=nom,env=rustc-hash` | `rep/closures` | 24.0 µs | 198 ns |
+| `reader=nom,env=rustc-hash` | `rep/fib` | 160 µs | 2.08 µs |
+| `reader=nom,env=rustc-hash` | `rep/sum-to` | 388 µs | 5.54 µs |
+| `reader=nom,env=rustc-hash` | `repl-session` | 90.6 µs | 840 ns |
+| `reader=nom,env=foldhash` | `rep/closures` | 23.9 µs | 125 ns |
+| `reader=nom,env=foldhash` | `rep/fib` | 162 µs | 2.09 µs |
+| `reader=nom,env=foldhash` | `rep/sum-to` | 390 µs | 5.00 µs |
+| `reader=nom,env=foldhash` | `repl-session` | 90.3 µs | 464 ns |
+| `env=lasso` | `rep/closures` | 23.7 µs | 259 ns |
+| `env=lasso` | `rep/fib` | 215 µs | 1.44 µs |
+| `env=lasso` | `rep/sum-to` | 575 µs | 5.50 µs |
+| `env=lasso` | `repl-session` | 47.0 µs | 235 ns |
+| `reader=logos,env=imbl` | `rep/closures` | 24.5 µs | 356 ns |
+| `reader=logos,env=imbl` | `rep/fib` | 218 µs | 2.04 µs |
+| `reader=logos,env=imbl` | `rep/sum-to` | 570 µs | 4.26 µs |
+| `reader=logos,env=imbl` | `repl-session` | 46.2 µs | 248 ns |
+| `reader=nom,env=hashbrown` | `rep/closures` | 24.2 µs | 295 ns |
+| `reader=nom,env=hashbrown` | `rep/fib` | 163 µs | 2.13 µs |
+| `reader=nom,env=hashbrown` | `rep/sum-to` | 398 µs | 5.10 µs |
+| `reader=nom,env=hashbrown` | `repl-session` | 90.0 µs | 405 ns |
+| `reader=peg,env=indexmap` | `rep/closures` | 22.2 µs | 176 ns |
+| `reader=peg,env=indexmap` | `rep/fib` | 199 µs | 1.62 µs |
+| `reader=peg,env=indexmap` | `rep/sum-to` | 578 µs | 4.46 µs |
+| `reader=peg,env=indexmap` | `repl-session` | 55.5 µs | 368 ns |
+| `reader=parts,env=parts` | `rep/closures` | 24.3 µs | 167 ns |
+| `reader=parts,env=parts` | `rep/fib` | 224 µs | 1.67 µs |
+| `reader=parts,env=parts` | `rep/sum-to` | 589 µs | 2.62 µs |
+| `reader=parts,env=parts` | `repl-session` | 45.7 µs | 292 ns |
+| `reader=stacker,env=parts` | `rep/closures` | 24.2 µs | 180 ns |
+| `reader=stacker,env=parts` | `rep/fib` | 223 µs | 1.78 µs |
+| `reader=stacker,env=parts` | `rep/sum-to` | 582 µs | 5.71 µs |
+| `reader=stacker,env=parts` | `repl-session` | 46.6 µs | 295 ns |
+| `env=parts` | `rep/closures` | 24.4 µs | 247 ns |
+| `env=parts` | `rep/fib` | 223 µs | 1.56 µs |
+| `env=parts` | `rep/sum-to` | 578 µs | 3.66 µs |
+| `env=parts` | `repl-session` | 47.3 µs | 294 ns |
+| `env=imbl` | `rep/closures` | 24.8 µs | 343 ns |
+| `env=imbl` | `rep/fib` | 217 µs | 2.12 µs |
+| `env=imbl` | `rep/sum-to` | 567 µs | 4.57 µs |
+| `env=imbl` | `repl-session` | 49.5 µs | 271 ns |
+| `reader=stacker,env=imbl` | `rep/closures` | 24.7 µs | 351 ns |
+| `reader=stacker,env=imbl` | `rep/fib` | 218 µs | 1.98 µs |
+| `reader=stacker,env=imbl` | `rep/sum-to` | 566 µs | 4.39 µs |
+| `reader=stacker,env=imbl` | `repl-session` | 49.5 µs | 344 ns |
+| `reader=peg,env=slotmap` | `rep/closures` | 24.8 µs | 213 ns |
+| `reader=peg,env=slotmap` | `rep/fib` | 209 µs | 2.41 µs |
+| `reader=peg,env=slotmap` | `rep/sum-to` | 545 µs | 6.19 µs |
+| `reader=peg,env=slotmap` | `repl-session` | 54.7 µs | 545 ns |
+| `reader=logos,env=rpds` | `rep/closures` | 25.3 µs | 432 ns |
+| `reader=logos,env=rpds` | `rep/fib` | 229 µs | 3.43 µs |
+| `reader=logos,env=rpds` | `rep/sum-to` | 621 µs | 7.67 µs |
+| `reader=logos,env=rpds` | `repl-session` | 44.0 µs | 408 ns |
+| `reader=winnow,env=indexmap` | `rep/closures` | 23.0 µs | 175 ns |
+| `reader=winnow,env=indexmap` | `rep/fib` | 199 µs | 1.27 µs |
+| `reader=winnow,env=indexmap` | `rep/sum-to` | 577 µs | 3.72 µs |
+| `reader=winnow,env=indexmap` | `repl-session` | 60.2 µs | 430 ns |
+| `reader=parts,env=imbl` | `rep/closures` | 25.4 µs | 399 ns |
+| `reader=parts,env=imbl` | `rep/fib` | 222 µs | 1.96 µs |
+| `reader=parts,env=imbl` | `rep/sum-to` | 598 µs | 4.47 µs |
+| `reader=parts,env=imbl` | `repl-session` | 48.0 µs | 270 ns |
+| `reader=peg,env=lasso` | `rep/closures` | 25.1 µs | 242 ns |
+| `reader=peg,env=lasso` | `rep/fib` | 216 µs | 1.98 µs |
+| `reader=peg,env=lasso` | `rep/sum-to` | 549 µs | 5.88 µs |
+| `reader=peg,env=lasso` | `repl-session` | 55.0 µs | 2.46 µs |
+| `reader=nom,env=ahash` | `rep/closures` | 24.9 µs | 587 ns |
+| `reader=nom,env=ahash` | `rep/fib` | 170 µs | 2.36 µs |
+| `reader=nom,env=ahash` | `rep/sum-to` | 433 µs | 4.09 µs |
+| `reader=nom,env=ahash` | `repl-session` | 90.7 µs | 1.08 µs |
+| `reader=stacker,env=rpds` | `rep/closures` | 25.5 µs | 373 ns |
+| `reader=stacker,env=rpds` | `rep/fib` | 229 µs | 3.04 µs |
+| `reader=stacker,env=rpds` | `rep/sum-to` | 619 µs | 7.16 µs |
+| `reader=stacker,env=rpds` | `repl-session` | 46.9 µs | 421 ns |
+| `env=rpds` | `rep/closures` | 25.5 µs | 382 ns |
+| `env=rpds` | `rep/fib` | 228 µs | 2.78 µs |
+| `env=rpds` | `rep/sum-to` | 618 µs | 6.28 µs |
+| `env=rpds` | `repl-session` | 47.6 µs | 374 ns |
+| `reader=winnow,env=slotmap` | `rep/closures` | 25.4 µs | 295 ns |
+| `reader=winnow,env=slotmap` | `rep/fib` | 211 µs | 2.78 µs |
+| `reader=winnow,env=slotmap` | `rep/sum-to` | 540 µs | 5.27 µs |
+| `reader=winnow,env=slotmap` | `repl-session` | 59.1 µs | 476 ns |
+| `reader=nom,env=smallvec` | `rep/closures` | 24.1 µs | 229 ns |
+| `reader=nom,env=smallvec` | `rep/fib` | 176 µs | 1.24 µs |
+| `reader=nom,env=smallvec` | `rep/sum-to` | 443 µs | 2.49 µs |
+| `reader=nom,env=smallvec` | `repl-session` | 91.4 µs | 412 ns |
+| `reader=parts,env=rpds` | `rep/closures` | 25.5 µs | 358 ns |
+| `reader=parts,env=rpds` | `rep/fib` | 234 µs | 3.01 µs |
+| `reader=parts,env=rpds` | `rep/sum-to` | 651 µs | 6.10 µs |
+| `reader=parts,env=rpds` | `repl-session` | 46.0 µs | 290 ns |
+| `reader=winnow,env=lasso` | `rep/closures` | 25.8 µs | 198 ns |
+| `reader=winnow,env=lasso` | `rep/fib` | 217 µs | 1.93 µs |
+| `reader=winnow,env=lasso` | `rep/sum-to` | 553 µs | 5.39 µs |
+| `reader=winnow,env=lasso` | `repl-session` | 59.6 µs | 638 ns |
+| `reader=peg,env=parts` | `rep/closures` | 25.7 µs | 288 ns |
+| `reader=peg,env=parts` | `rep/fib` | 224 µs | 1.77 µs |
+| `reader=peg,env=parts` | `rep/sum-to` | 592 µs | 3.31 µs |
+| `reader=peg,env=parts` | `repl-session` | 54.6 µs | 398 ns |
+| `reader=peg,env=imbl` | `rep/closures` | 26.0 µs | 419 ns |
+| `reader=peg,env=imbl` | `rep/fib` | 219 µs | 2.34 µs |
+| `reader=peg,env=imbl` | `rep/sum-to` | 572 µs | 4.33 µs |
+| `reader=peg,env=imbl` | `repl-session` | 57.5 µs | 511 ns |
+| `reader=winnow,env=parts` | `rep/closures` | 26.5 µs | 181 ns |
+| `reader=winnow,env=parts` | `rep/fib` | 224 µs | 1.21 µs |
+| `reader=winnow,env=parts` | `rep/sum-to` | 591 µs | 2.45 µs |
+| `reader=winnow,env=parts` | `repl-session` | 59.6 µs | 338 ns |
+| `reader=peg,env=rpds` | `rep/closures` | 26.7 µs | 402 ns |
+| `reader=peg,env=rpds` | `rep/fib` | 231 µs | 3.00 µs |
+| `reader=peg,env=rpds` | `rep/sum-to` | 621 µs | 6.61 µs |
+| `reader=peg,env=rpds` | `repl-session` | 54.9 µs | 346 ns |
+| `reader=winnow,env=imbl` | `rep/closures` | 26.6 µs | 336 ns |
+| `reader=winnow,env=imbl` | `rep/fib` | 222 µs | 2.41 µs |
+| `reader=winnow,env=imbl` | `rep/sum-to` | 574 µs | 5.66 µs |
+| `reader=winnow,env=imbl` | `repl-session` | 62.3 µs | 492 ns |
+| `reader=regex,env=fnv` | `rep/closures` | 27.1 µs | 514 ns |
+| `reader=regex,env=fnv` | `rep/fib` | 160 µs | 1.29 µs |
+| `reader=regex,env=fnv` | `rep/sum-to` | 399 µs | 1.91 µs |
+| `reader=regex,env=fnv` | `repl-session` | 126 µs | 851 ns |
+| `reader=regex,env=rustc-hash` | `rep/closures` | 27.5 µs | 431 ns |
+| `reader=regex,env=rustc-hash` | `rep/fib` | 163 µs | 1.96 µs |
+| `reader=regex,env=rustc-hash` | `rep/sum-to` | 391 µs | 2.83 µs |
+| `reader=regex,env=rustc-hash` | `repl-session` | 126 µs | 1.57 µs |
+| `reader=regex,env=rapidhash` | `rep/closures` | 27.6 µs | 378 ns |
+| `reader=regex,env=rapidhash` | `rep/fib` | 164 µs | 2.36 µs |
+| `reader=regex,env=rapidhash` | `rep/sum-to` | 393 µs | 2.84 µs |
+| `reader=regex,env=rapidhash` | `repl-session` | 126 µs | 795 ns |
+| `reader=regex,env=foldhash` | `rep/closures` | 27.7 µs | 509 ns |
+| `reader=regex,env=foldhash` | `rep/fib` | 165 µs | 1.74 µs |
+| `reader=regex,env=foldhash` | `rep/sum-to` | 403 µs | 6.44 µs |
+| `reader=regex,env=foldhash` | `repl-session` | 126 µs | 597 ns |
+| `reader=regex,env=hashbrown` | `rep/closures` | 28.0 µs | 569 ns |
+| `reader=regex,env=hashbrown` | `rep/fib` | 166 µs | 1.92 µs |
+| `reader=regex,env=hashbrown` | `rep/sum-to` | 401 µs | 2.51 µs |
+| `reader=regex,env=hashbrown` | `repl-session` | 126 µs | 844 ns |
+| `reader=nom` | `rep/closures` | 27.6 µs | 233 ns |
+| `reader=nom` | `rep/fib` | 189 µs | 1.66 µs |
+| `reader=nom` | `rep/sum-to` | 492 µs | 3.03 µs |
+| `reader=nom` | `repl-session` | 91.5 µs | 424 ns |
+| `reader=winnow,env=rpds` | `rep/closures` | 27.4 µs | 400 ns |
+| `reader=winnow,env=rpds` | `rep/fib` | 232 µs | 2.50 µs |
+| `reader=winnow,env=rpds` | `rep/sum-to` | 623 µs | 6.15 µs |
+| `reader=winnow,env=rpds` | `repl-session` | 60.2 µs | 554 ns |
+| `reader=regex,env=ahash` | `rep/closures` | 28.1 µs | 440 ns |
+| `reader=regex,env=ahash` | `rep/fib` | 173 µs | 2.10 µs |
+| `reader=regex,env=ahash` | `rep/sum-to` | 438 µs | 4.49 µs |
+| `reader=regex,env=ahash` | `repl-session` | 126 µs | 963 ns |
+| `reader=regex,env=smallvec` | `rep/closures` | 27.8 µs | 635 ns |
+| `reader=regex,env=smallvec` | `rep/fib` | 179 µs | 1.05 µs |
+| `reader=regex,env=smallvec` | `rep/sum-to` | 445 µs | 4.06 µs |
+| `reader=regex,env=smallvec` | `repl-session` | 127 µs | 1.51 µs |
+| `reader=nom,env=indexmap` | `rep/closures` | 27.7 µs | 136 ns |
+| `reader=nom,env=indexmap` | `rep/fib` | 204 µs | 2.33 µs |
+| `reader=nom,env=indexmap` | `rep/sum-to` | 603 µs | 8.84 µs |
+| `reader=nom,env=indexmap` | `repl-session` | 93.2 µs | 542 ns |
+| `reader=lalrpop,env=fnv` | `rep/closures` | 30.9 µs | 270 ns |
+| `reader=lalrpop,env=fnv` | `rep/fib` | 165 µs | 925 ns |
+| `reader=lalrpop,env=fnv` | `rep/sum-to` | 407 µs | 1.87 µs |
+| `reader=lalrpop,env=fnv` | `repl-session` | 159 µs | 919 ns |
+| `reader=nom,env=slotmap` | `rep/closures` | 30.4 µs | 195 ns |
+| `reader=nom,env=slotmap` | `rep/fib` | 213 µs | 2.75 µs |
+| `reader=nom,env=slotmap` | `rep/sum-to` | 545 µs | 11.0 µs |
+| `reader=nom,env=slotmap` | `repl-session` | 93.1 µs | 397 ns |
+| `reader=lalrpop,env=rustc-hash` | `rep/closures` | 31.3 µs | 256 ns |
+| `reader=lalrpop,env=rustc-hash` | `rep/fib` | 169 µs | 1.54 µs |
+| `reader=lalrpop,env=rustc-hash` | `rep/sum-to` | 402 µs | 5.76 µs |
+| `reader=lalrpop,env=rustc-hash` | `repl-session` | 159 µs | 1.73 µs |
+| `reader=lalrpop,env=rapidhash` | `rep/closures` | 31.3 µs | 305 ns |
+| `reader=lalrpop,env=rapidhash` | `rep/fib` | 170 µs | 1.40 µs |
+| `reader=lalrpop,env=rapidhash` | `rep/sum-to` | 401 µs | 3.29 µs |
+| `reader=lalrpop,env=rapidhash` | `repl-session` | 160 µs | 1.92 µs |
+| `reader=lalrpop,env=foldhash` | `rep/closures` | 31.5 µs | 391 ns |
+| `reader=lalrpop,env=foldhash` | `rep/fib` | 171 µs | 1.09 µs |
+| `reader=lalrpop,env=foldhash` | `rep/sum-to` | 406 µs | 7.74 µs |
+| `reader=lalrpop,env=foldhash` | `repl-session` | 159 µs | 855 ns |
+| `reader=lalrpop,env=hashbrown` | `rep/closures` | 31.7 µs | 275 ns |
+| `reader=lalrpop,env=hashbrown` | `rep/fib` | 172 µs | 1.44 µs |
+| `reader=lalrpop,env=hashbrown` | `rep/sum-to` | 409 µs | 3.42 µs |
+| `reader=lalrpop,env=hashbrown` | `repl-session` | 159 µs | 1.02 µs |
+| `reader=nom,env=lasso` | `rep/closures` | 30.5 µs | 238 ns |
+| `reader=nom,env=lasso` | `rep/fib` | 220 µs | 1.95 µs |
+| `reader=nom,env=lasso` | `rep/sum-to` | 572 µs | 3.55 µs |
+| `reader=nom,env=lasso` | `repl-session` | 93.6 µs | 540 ns |
+| `reader=regex` | `rep/closures` | 31.1 µs | 467 ns |
+| `reader=regex` | `rep/fib` | 192 µs | 1.92 µs |
+| `reader=regex` | `rep/sum-to` | 497 µs | 2.85 µs |
+| `reader=regex` | `repl-session` | 127 µs | 807 ns |
+| `reader=nom,env=imbl` | `rep/closures` | 31.5 µs | 318 ns |
+| `reader=nom,env=imbl` | `rep/fib` | 224 µs | 2.46 µs |
+| `reader=nom,env=imbl` | `rep/sum-to` | 570 µs | 4.01 µs |
+| `reader=nom,env=imbl` | `repl-session` | 95.6 µs | 471 ns |
+| `reader=nom,env=parts` | `rep/closures` | 31.6 µs | 188 ns |
+| `reader=nom,env=parts` | `rep/fib` | 228 µs | 1.85 µs |
+| `reader=nom,env=parts` | `rep/sum-to` | 581 µs | 3.44 µs |
+| `reader=nom,env=parts` | `repl-session` | 91.9 µs | 295 ns |
+| `reader=lalrpop,env=ahash` | `rep/closures` | 32.2 µs | 310 ns |
+| `reader=lalrpop,env=ahash` | `rep/fib` | 184 µs | 1.36 µs |
+| `reader=lalrpop,env=ahash` | `rep/sum-to` | 421 µs | 2.70 µs |
+| `reader=lalrpop,env=ahash` | `repl-session` | 159 µs | 1.43 µs |
+| `reader=lalrpop,env=smallvec` | `rep/closures` | 31.7 µs | 327 ns |
+| `reader=lalrpop,env=smallvec` | `rep/fib` | 185 µs | 523 ns |
+| `reader=lalrpop,env=smallvec` | `rep/sum-to` | 455 µs | 2.53 µs |
+| `reader=lalrpop,env=smallvec` | `repl-session` | 161 µs | 1.35 µs |
+| `reader=nom,env=rpds` | `rep/closures` | 32.2 µs | 392 ns |
+| `reader=nom,env=rpds` | `rep/fib` | 233 µs | 2.99 µs |
+| `reader=nom,env=rpds` | `rep/sum-to` | 622 µs | 7.21 µs |
+| `reader=nom,env=rpds` | `repl-session` | 93.7 µs | 378 ns |
+| `reader=regex,env=indexmap` | `rep/closures` | 31.5 µs | 370 ns |
+| `reader=regex,env=indexmap` | `rep/fib` | 205 µs | 1.31 µs |
+| `reader=regex,env=indexmap` | `rep/sum-to` | 603 µs | 3.78 µs |
+| `reader=regex,env=indexmap` | `repl-session` | 129 µs | 710 ns |
+| `reader=regex,env=slotmap` | `rep/closures` | 34.2 µs | 418 ns |
+| `reader=regex,env=slotmap` | `rep/fib` | 216 µs | 2.38 µs |
+| `reader=regex,env=slotmap` | `rep/sum-to` | 545 µs | 4.36 µs |
+| `reader=regex,env=slotmap` | `repl-session` | 129 µs | 624 ns |
+| `reader=combine,env=rapidhash` | `rep/closures` | 38.5 µs | 241 ns |
+| `reader=combine,env=rapidhash` | `rep/fib` | 170 µs | 1.93 µs |
+| `reader=combine,env=rapidhash` | `rep/sum-to` | 388 µs | 3.42 µs |
+| `reader=combine,env=rapidhash` | `repl-session` | 207 µs | 1.19 µs |
+| `reader=combine,env=rustc-hash` | `rep/closures` | 38.9 µs | 341 ns |
+| `reader=combine,env=rustc-hash` | `rep/fib` | 170 µs | 2.16 µs |
+| `reader=combine,env=rustc-hash` | `rep/sum-to` | 387 µs | 4.03 µs |
+| `reader=combine,env=rustc-hash` | `repl-session` | 207 µs | 1.44 µs |
+| `reader=combine,env=fnv` | `rep/closures` | 38.5 µs | 382 ns |
+| `reader=combine,env=fnv` | `rep/fib` | 166 µs | 2.22 µs |
+| `reader=combine,env=fnv` | `rep/sum-to` | 403 µs | 6.97 µs |
+| `reader=combine,env=fnv` | `repl-session` | 206 µs | 970 ns |
+| `reader=lalrpop` | `rep/closures` | 35.0 µs | 344 ns |
+| `reader=lalrpop` | `rep/fib` | 198 µs | 1.60 µs |
+| `reader=lalrpop` | `rep/sum-to` | 483 µs | 3.33 µs |
+| `reader=lalrpop` | `repl-session` | 160 µs | 1.38 µs |
+| `reader=combine,env=foldhash` | `rep/closures` | 38.7 µs | 152 ns |
+| `reader=combine,env=foldhash` | `rep/fib` | 171 µs | 2.03 µs |
+| `reader=combine,env=foldhash` | `rep/sum-to` | 391 µs | 6.43 µs |
+| `reader=combine,env=foldhash` | `repl-session` | 207 µs | 1.44 µs |
+| `reader=combine,env=hashbrown` | `rep/closures` | 39.0 µs | 195 ns |
+| `reader=combine,env=hashbrown` | `rep/fib` | 172 µs | 1.88 µs |
+| `reader=combine,env=hashbrown` | `rep/sum-to` | 397 µs | 2.84 µs |
+| `reader=combine,env=hashbrown` | `repl-session` | 206 µs | 793 ns |
+| `reader=regex,env=lasso` | `rep/closures` | 34.4 µs | 437 ns |
+| `reader=regex,env=lasso` | `rep/fib` | 222 µs | 2.06 µs |
+| `reader=regex,env=lasso` | `rep/sum-to` | 578 µs | 4.12 µs |
+| `reader=regex,env=lasso` | `repl-session` | 129 µs | 1.18 µs |
+| `reader=combine,env=ahash` | `rep/closures` | 39.7 µs | 251 ns |
+| `reader=combine,env=ahash` | `rep/fib` | 177 µs | 1.68 µs |
+| `reader=combine,env=ahash` | `rep/sum-to` | 415 µs | 3.21 µs |
+| `reader=combine,env=ahash` | `repl-session` | 207 µs | 1.17 µs |
+| `reader=regex,env=parts` | `rep/closures` | 35.1 µs | 600 ns |
+| `reader=regex,env=parts` | `rep/fib` | 230 µs | 1.31 µs |
+| `reader=regex,env=parts` | `rep/sum-to` | 587 µs | 3.19 µs |
+| `reader=regex,env=parts` | `repl-session` | 129 µs | 1.01 µs |
+| `reader=regex,env=imbl` | `rep/closures` | 35.5 µs | 493 ns |
+| `reader=regex,env=imbl` | `rep/fib` | 226 µs | 2.22 µs |
+| `reader=regex,env=imbl` | `rep/sum-to` | 583 µs | 5.41 µs |
+| `reader=regex,env=imbl` | `repl-session` | 131 µs | 1.14 µs |
+| `reader=combine,env=smallvec` | `rep/closures` | 38.9 µs | 278 ns |
+| `reader=combine,env=smallvec` | `rep/fib` | 185 µs | 1.22 µs |
+| `reader=combine,env=smallvec` | `rep/sum-to` | 449 µs | 2.72 µs |
+| `reader=combine,env=smallvec` | `repl-session` | 208 µs | 721 ns |
+| `reader=regex,env=rpds` | `rep/closures` | 35.8 µs | 565 ns |
+| `reader=regex,env=rpds` | `rep/fib` | 237 µs | 3.27 µs |
+| `reader=regex,env=rpds` | `rep/sum-to` | 626 µs | 6.96 µs |
+| `reader=regex,env=rpds` | `repl-session` | 130 µs | 1.05 µs |
+| `reader=pest,env=rustc-hash` | `rep/closures` | 43.1 µs | 374 ns |
+| `reader=pest,env=rustc-hash` | `rep/fib` | 172 µs | 1.59 µs |
+| `reader=pest,env=rustc-hash` | `rep/sum-to` | 391 µs | 3.36 µs |
+| `reader=pest,env=rustc-hash` | `repl-session` | 239 µs | 1.55 µs |
+| `reader=pest,env=rapidhash` | `rep/closures` | 43.0 µs | 163 ns |
+| `reader=pest,env=rapidhash` | `rep/fib` | 173 µs | 1.83 µs |
+| `reader=pest,env=rapidhash` | `rep/sum-to` | 392 µs | 2.47 µs |
+| `reader=pest,env=rapidhash` | `repl-session` | 239 µs | 2.27 µs |
+| `reader=pest,env=fnv` | `rep/closures` | 42.9 µs | 186 ns |
+| `reader=pest,env=fnv` | `rep/fib` | 168 µs | 1.36 µs |
+| `reader=pest,env=fnv` | `rep/sum-to` | 407 µs | 4.79 µs |
+| `reader=pest,env=fnv` | `repl-session` | 239 µs | 1.17 µs |
+| `reader=pest,env=foldhash` | `rep/closures` | 43.2 µs | 210 ns |
+| `reader=pest,env=foldhash` | `rep/fib` | 175 µs | 2.23 µs |
+| `reader=pest,env=foldhash` | `rep/sum-to` | 392 µs | 4.41 µs |
+| `reader=pest,env=foldhash` | `repl-session` | 238 µs | 1.25 µs |
+| `reader=lalrpop,env=indexmap` | `rep/closures` | 35.1 µs | 268 ns |
+| `reader=lalrpop,env=indexmap` | `rep/fib` | 212 µs | 1.55 µs |
+| `reader=lalrpop,env=indexmap` | `rep/sum-to` | 596 µs | 2.83 µs |
+| `reader=lalrpop,env=indexmap` | `repl-session` | 162 µs | 1.97 µs |
+| `reader=pest,env=hashbrown` | `rep/closures` | 43.6 µs | 259 ns |
+| `reader=pest,env=hashbrown` | `rep/fib` | 176 µs | 1.60 µs |
+| `reader=pest,env=hashbrown` | `rep/sum-to` | 401 µs | 2.53 µs |
+| `reader=pest,env=hashbrown` | `repl-session` | 238 µs | 1.79 µs |
+| `reader=lalrpop,env=slotmap` | `rep/closures` | 38.1 µs | 351 ns |
+| `reader=lalrpop,env=slotmap` | `rep/fib` | 221 µs | 2.25 µs |
+| `reader=lalrpop,env=slotmap` | `rep/sum-to` | 555 µs | 9.26 µs |
+| `reader=lalrpop,env=slotmap` | `repl-session` | 161 µs | 958 ns |
+| `reader=pest,env=ahash` | `rep/closures` | 44.8 µs | 2.11 µs |
+| `reader=pest,env=ahash` | `rep/fib` | 181 µs | 2.04 µs |
+| `reader=pest,env=ahash` | `rep/sum-to` | 418 µs | 3.81 µs |
+| `reader=pest,env=ahash` | `repl-session` | 239 µs | 1.21 µs |
+| `reader=lalrpop,env=lasso` | `rep/closures` | 38.0 µs | 275 ns |
+| `reader=lalrpop,env=lasso` | `rep/fib` | 229 µs | 1.75 µs |
+| `reader=lalrpop,env=lasso` | `rep/sum-to` | 590 µs | 5.64 µs |
+| `reader=lalrpop,env=lasso` | `repl-session` | 161 µs | 1.15 µs |
+| `reader=combine` | `rep/closures` | 42.7 µs | 203 ns |
+| `reader=combine` | `rep/fib` | 199 µs | 1.32 µs |
+| `reader=combine` | `rep/sum-to` | 487 µs | 3.47 µs |
+| `reader=combine` | `repl-session` | 208 µs | 640 ns |
+| `reader=pest,env=smallvec` | `rep/closures` | 43.2 µs | 271 ns |
+| `reader=pest,env=smallvec` | `rep/fib` | 188 µs | 968 ns |
+| `reader=pest,env=smallvec` | `rep/sum-to` | 453 µs | 3.88 µs |
+| `reader=pest,env=smallvec` | `repl-session` | 240 µs | 1.44 µs |
+| `reader=lalrpop,env=parts` | `rep/closures` | 38.7 µs | 304 ns |
+| `reader=lalrpop,env=parts` | `rep/fib` | 238 µs | 1.76 µs |
+| `reader=lalrpop,env=parts` | `rep/sum-to` | 595 µs | 4.45 µs |
+| `reader=lalrpop,env=parts` | `repl-session` | 162 µs | 1.13 µs |
+| `reader=lalrpop,env=imbl` | `rep/closures` | 40.4 µs | 487 ns |
+| `reader=lalrpop,env=imbl` | `rep/fib` | 238 µs | 3.07 µs |
+| `reader=lalrpop,env=imbl` | `rep/sum-to` | 594 µs | 6.27 µs |
+| `reader=lalrpop,env=imbl` | `repl-session` | 164 µs | 1.37 µs |
+| `reader=lalrpop,env=rpds` | `rep/closures` | 40.5 µs | 434 ns |
+| `reader=lalrpop,env=rpds` | `rep/fib` | 245 µs | 3.17 µs |
+| `reader=lalrpop,env=rpds` | `rep/sum-to` | 635 µs | 8.47 µs |
+| `reader=lalrpop,env=rpds` | `repl-session` | 163 µs | 1.73 µs |
+| `reader=pest` | `rep/closures` | 46.9 µs | 300 ns |
+| `reader=pest` | `rep/fib` | 201 µs | 1.57 µs |
+| `reader=pest` | `rep/sum-to` | 491 µs | 3.01 µs |
+| `reader=pest` | `repl-session` | 240 µs | 1.65 µs |
+| `reader=combine,env=indexmap` | `rep/closures` | 42.7 µs | 192 ns |
+| `reader=combine,env=indexmap` | `rep/fib` | 212 µs | 1.45 µs |
+| `reader=combine,env=indexmap` | `rep/sum-to` | 594 µs | 3.83 µs |
+| `reader=combine,env=indexmap` | `repl-session` | 210 µs | 672 ns |
+| `reader=combine,env=slotmap` | `rep/closures` | 45.6 µs | 387 ns |
+| `reader=combine,env=slotmap` | `rep/fib` | 222 µs | 2.40 µs |
+| `reader=combine,env=slotmap` | `rep/sum-to` | 560 µs | 4.98 µs |
+| `reader=combine,env=slotmap` | `repl-session` | 209 µs | 926 ns |
+| `reader=combine,env=lasso` | `rep/closures` | 45.4 µs | 265 ns |
+| `reader=combine,env=lasso` | `rep/fib` | 230 µs | 1.72 µs |
+| `reader=combine,env=lasso` | `rep/sum-to` | 574 µs | 6.57 µs |
+| `reader=combine,env=lasso` | `repl-session` | 210 µs | 904 ns |
+| `reader=combine,env=imbl` | `rep/closures` | 46.7 µs | 462 ns |
+| `reader=combine,env=imbl` | `rep/fib` | 233 µs | 2.60 µs |
+| `reader=combine,env=imbl` | `rep/sum-to` | 585 µs | 5.49 µs |
+| `reader=combine,env=imbl` | `repl-session` | 212 µs | 1.31 µs |
+| `reader=chumsky,env=rustc-hash` | `rep/closures` | 56.3 µs | 559 ns |
+| `reader=chumsky,env=rustc-hash` | `rep/fib` | 181 µs | 1.59 µs |
+| `reader=chumsky,env=rustc-hash` | `rep/sum-to` | 407 µs | 3.74 µs |
+| `reader=chumsky,env=rustc-hash` | `repl-session` | 329 µs | 2.59 µs |
+| `reader=chumsky,env=fnv` | `rep/closures` | 56.0 µs | 294 ns |
+| `reader=chumsky,env=fnv` | `rep/fib` | 178 µs | 2.82 µs |
+| `reader=chumsky,env=fnv` | `rep/sum-to` | 417 µs | 1.67 µs |
+| `reader=chumsky,env=fnv` | `repl-session` | 329 µs | 3.18 µs |
+| `reader=combine,env=parts` | `rep/closures` | 45.9 µs | 237 ns |
+| `reader=combine,env=parts` | `rep/fib` | 237 µs | 2.18 µs |
+| `reader=combine,env=parts` | `rep/sum-to` | 607 µs | 3.86 µs |
+| `reader=combine,env=parts` | `repl-session` | 208 µs | 689 ns |
+| `reader=chumsky,env=rapidhash` | `rep/closures` | 56.4 µs | 351 ns |
+| `reader=chumsky,env=rapidhash` | `rep/fib` | 181 µs | 1.73 µs |
+| `reader=chumsky,env=rapidhash` | `rep/sum-to` | 410 µs | 5.10 µs |
+| `reader=chumsky,env=rapidhash` | `repl-session` | 330 µs | 2.39 µs |
+| `reader=chumsky,env=foldhash` | `rep/closures` | 56.3 µs | 467 ns |
+| `reader=chumsky,env=foldhash` | `rep/fib` | 183 µs | 2.21 µs |
+| `reader=chumsky,env=foldhash` | `rep/sum-to` | 411 µs | 4.13 µs |
+| `reader=chumsky,env=foldhash` | `repl-session` | 328 µs | 4.10 µs |
+| `reader=chumsky,env=hashbrown` | `rep/closures` | 56.4 µs | 455 ns |
+| `reader=chumsky,env=hashbrown` | `rep/fib` | 184 µs | 2.08 µs |
+| `reader=chumsky,env=hashbrown` | `rep/sum-to` | 416 µs | 2.82 µs |
+| `reader=chumsky,env=hashbrown` | `repl-session` | 330 µs | 3.19 µs |
+| `reader=pest,env=indexmap` | `rep/closures` | 47.4 µs | 371 ns |
+| `reader=pest,env=indexmap` | `rep/fib` | 216 µs | 2.62 µs |
+| `reader=pest,env=indexmap` | `rep/sum-to` | 596 µs | 4.69 µs |
+| `reader=pest,env=indexmap` | `repl-session` | 242 µs | 1.65 µs |
+| `reader=pest,env=slotmap` | `rep/closures` | 49.5 µs | 254 ns |
+| `reader=pest,env=slotmap` | `rep/fib` | 226 µs | 3.14 µs |
+| `reader=pest,env=slotmap` | `rep/sum-to` | 567 µs | 6.06 µs |
+| `reader=pest,env=slotmap` | `repl-session` | 241 µs | 1.46 µs |
+| `reader=combine,env=rpds` | `rep/closures` | 47.7 µs | 541 ns |
+| `reader=combine,env=rpds` | `rep/fib` | 243 µs | 2.89 µs |
+| `reader=combine,env=rpds` | `rep/sum-to` | 636 µs | 6.78 µs |
+| `reader=combine,env=rpds` | `repl-session` | 211 µs | 803 ns |
+| `reader=pest,env=lasso` | `rep/closures` | 49.7 µs | 267 ns |
+| `reader=pest,env=lasso` | `rep/fib` | 233 µs | 1.94 µs |
+| `reader=pest,env=lasso` | `rep/sum-to` | 573 µs | 5.45 µs |
+| `reader=pest,env=lasso` | `repl-session` | 241 µs | 1.10 µs |
+| `reader=chumsky,env=ahash` | `rep/closures` | 57.4 µs | 468 ns |
+| `reader=chumsky,env=ahash` | `rep/fib` | 191 µs | 3.03 µs |
+| `reader=chumsky,env=ahash` | `rep/sum-to` | 452 µs | 4.74 µs |
+| `reader=chumsky,env=ahash` | `repl-session` | 331 µs | 6.48 µs |
+| `reader=chumsky,env=smallvec` | `rep/closures` | 56.1 µs | 455 ns |
+| `reader=chumsky,env=smallvec` | `rep/fib` | 196 µs | 891 ns |
+| `reader=chumsky,env=smallvec` | `rep/sum-to` | 462 µs | 3.03 µs |
+| `reader=chumsky,env=smallvec` | `repl-session` | 330 µs | 2.35 µs |
+| `reader=pest,env=imbl` | `rep/closures` | 51.1 µs | 305 ns |
+| `reader=pest,env=imbl` | `rep/fib` | 237 µs | 3.39 µs |
+| `reader=pest,env=imbl` | `rep/sum-to` | 588 µs | 5.82 µs |
+| `reader=pest,env=imbl` | `repl-session` | 242 µs | 2.18 µs |
+| `reader=pest,env=parts` | `rep/closures` | 50.4 µs | 305 ns |
+| `reader=pest,env=parts` | `rep/fib` | 240 µs | 1.29 µs |
+| `reader=pest,env=parts` | `rep/sum-to` | 604 µs | 3.60 µs |
+| `reader=pest,env=parts` | `repl-session` | 242 µs | 2.22 µs |
+| `reader=pest,env=rpds` | `rep/closures` | 52.2 µs | 371 ns |
+| `reader=pest,env=rpds` | `rep/fib` | 249 µs | 2.67 µs |
+| `reader=pest,env=rpds` | `rep/sum-to` | 639 µs | 7.08 µs |
+| `reader=pest,env=rpds` | `repl-session` | 241 µs | 1.57 µs |
+| `reader=chumsky` | `rep/closures` | 59.8 µs | 330 ns |
+| `reader=chumsky` | `rep/fib` | 209 µs | 1.85 µs |
+| `reader=chumsky` | `rep/sum-to` | 519 µs | 4.25 µs |
+| `reader=chumsky` | `repl-session` | 329 µs | 1.73 µs |
+| `reader=chumsky,env=slotmap` | `rep/closures` | 62.3 µs | 430 ns |
+| `reader=chumsky,env=slotmap` | `rep/fib` | 233 µs | 2.91 µs |
+| `reader=chumsky,env=slotmap` | `rep/sum-to` | 561 µs | 5.01 µs |
+| `reader=chumsky,env=slotmap` | `repl-session` | 330 µs | 1.81 µs |
+| `reader=chumsky,env=indexmap` | `rep/closures` | 60.1 µs | 302 ns |
+| `reader=chumsky,env=indexmap` | `rep/fib` | 224 µs | 2.07 µs |
+| `reader=chumsky,env=indexmap` | `rep/sum-to` | 624 µs | 4.12 µs |
+| `reader=chumsky,env=indexmap` | `repl-session` | 331 µs | 2.13 µs |
+| `reader=chumsky,env=lasso` | `rep/closures` | 63.1 µs | 2.33 µs |
+| `reader=chumsky,env=lasso` | `rep/fib` | 241 µs | 1.43 µs |
+| `reader=chumsky,env=lasso` | `rep/sum-to` | 594 µs | 11.9 µs |
+| `reader=chumsky,env=lasso` | `repl-session` | 331 µs | 1.33 µs |
+| `reader=chumsky,env=imbl` | `rep/closures` | 64.1 µs | 563 ns |
+| `reader=chumsky,env=imbl` | `rep/fib` | 241 µs | 2.55 µs |
+| `reader=chumsky,env=imbl` | `rep/sum-to` | 590 µs | 5.72 µs |
+| `reader=chumsky,env=imbl` | `repl-session` | 331 µs | 1.60 µs |
+| `reader=chumsky,env=parts` | `rep/closures` | 65.7 µs | 393 ns |
+| `reader=chumsky,env=parts` | `rep/fib` | 249 µs | 1.77 µs |
+| `reader=chumsky,env=parts` | `rep/sum-to` | 603 µs | 3.94 µs |
+| `reader=chumsky,env=parts` | `repl-session` | 335 µs | 1.67 µs |
+| `reader=chumsky,env=rpds` | `rep/closures` | 65.1 µs | 571 ns |
+| `reader=chumsky,env=rpds` | `rep/fib` | 256 µs | 3.01 µs |
+| `reader=chumsky,env=rpds` | `rep/sum-to` | 641 µs | 6.32 µs |
+| `reader=chumsky,env=rpds` | `repl-session` | 334 µs | 2.65 µs |
 
 </details>
 
@@ -732,6 +2197,9 @@ prints the benchmarks two runs share.
 
 | run | recorded (UTC) | host | toolchain | commit | benchmarks |
 |---|---|---|---|---|---:|
+| [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) | 2026-12-24 06:42:25 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 696 |
+| [`20261224-052839-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-052839-vm/results.json) | 2026-12-24 05:28:39 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 342 |
+| [`20261224-043459-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-043459-vm/results.json) | 2026-12-24 04:34:59 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 236 |
 | [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) | 2026-11-25 01:58:31 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `90b555bc0ef7` | 96 |
 | [`20261124-084024-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261124-084024-vm/results.json) | 2026-11-24 08:40:24 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `0114190041ef` | 302 |
 | [`20261109-042245-cloud-sandbox`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261109-042245-cloud-sandbox/results.json) | 2026-11-09 04:22:45 | `cloud-sandbox` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `0f12aebd0a9c` | 222 |

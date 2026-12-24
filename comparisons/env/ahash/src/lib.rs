@@ -12,6 +12,10 @@ use std::rc::Rc;
 use ahash::AHashMap;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 
+mod part;
+
+pub use part::AHasher;
+
 /// Table entry for [`AHashEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "ahash",

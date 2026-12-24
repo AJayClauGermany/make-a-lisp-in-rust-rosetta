@@ -1,0 +1,18 @@
+[package]
+name = "segmenter-unicode-segmentation"
+description = "mal string characters with unicode-segmentation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mal-traits = { path = "../../../crates/mal-traits" }
+unicode-segmentation = "1"
+
+[dev-dependencies]
+mal-testkit = { path = "../../../crates/mal-testkit" }
+
+[lints]
+workspace = true

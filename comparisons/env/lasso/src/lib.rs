@@ -24,6 +24,10 @@ use std::rc::Rc;
 use lasso::{Rodeo, Spur};
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 
+mod part;
+
+pub use part::LassoSymbols;
+
 /// Table entry for [`LassoEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "lasso",

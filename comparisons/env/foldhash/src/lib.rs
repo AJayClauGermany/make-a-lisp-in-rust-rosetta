@@ -12,6 +12,10 @@ use std::rc::Rc;
 use foldhash::{HashMap, HashMapExt};
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 
+mod part;
+
+pub use part::FoldHasher;
+
 /// Table entry for [`FoldHashEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "foldhash",

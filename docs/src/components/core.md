@@ -23,6 +23,12 @@ Only the `std` row exists: the numeric candidates need a number type other
 than the shared `Value::Int(i64)`, and the benchmark only times `install`.
 See [Trait notes](../trait-notes.md#core-namespace).
 
+Everything the built-ins reach outside the interpreter is a
+[part](../parts.md), handed to a core row as its `Host`: `--clock` (`time-ms`;
+[jiff], [quanta]), `--files` (`slurp`; [fs-err]), `--segmenter` (`count` and
+`seq` on strings; [unicode-segmentation]) and `--console` (printing and
+`readline`).
+
 ## Candidates
 
 | crate | provides | step reached | version |
@@ -30,10 +36,8 @@ See [Trait notes](../trait-notes.md#core-namespace).
 | std   | checked `i64`, `String`, `Vec`; all stepA built-ins | stepA_mal | - |
 | [num-bigint] / [num-rational] | arbitrary precision and rational arithmetic | | |
 | [rug] | GMP-backed numbers | | |
-| [unicode-segmentation] | grapheme-aware string functions | | |
 | [dashu-int] / [malachite] | pure-Rust big integers (malachite is LGPL) | | |
 | [bnum] | fixed-width `i256`, no heap | | |
-| [jiff] / [quanta] | `time-ms` from a calendar library / a TSC clock | | |
 
 [num-bigint]: https://github.com/rust-num/num-bigint
 [num-rational]: https://github.com/rust-num/num-rational
@@ -44,3 +48,4 @@ See [Trait notes](../trait-notes.md#core-namespace).
 [bnum]: https://crates.io/crates/bnum
 [jiff]: https://crates.io/crates/jiff
 [quanta]: https://crates.io/crates/quanta
+[fs-err]: https://crates.io/crates/fs-err

@@ -16,13 +16,12 @@ implementations and the published results.
 > **Status:** 12 readers, 6 printers, 13 environments, the `std` evaluator
 > and core namespace, and 4 line editors, each checked against the upstream
 > mal test suite. Every row is benchmarked except the line editors (not
-> timed) and `lexpr` (cannot read the corpus); `rapidhash` is benchmarked
-> but not yet in a recorded run. Any
-> combination of reader, printer, environment, evaluator and core rows
-> can be built and benchmarked as a stack. Where the traits forced crates
-> away from their idioms, and which
-> parts of them no row needed, is recorded in [Trait notes][trait-notes],
-> ahead of refining the traits.
+> timed) and `lexpr` (cannot read the corpus).
+> Components can also be taken apart into 13 [parts] (48 implementations, 13
+> of them new crates), each timed on its own, and any combination of rows and
+> parts runs in any build. Where the traits forced crates away from their
+> idioms, and what has been refined since, is recorded in
+> [Trait notes][trait-notes].
 
 ## Layout
 
@@ -30,7 +29,8 @@ implementations and the published results.
 |------|------------|
 | [`crates/mal-traits`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-traits) | The component traits every implementation is written against. No dependencies. |
 | [`crates/mal-types`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-types) | The shared `Rc`-based `Value` and `MalError` that rows of different components agree on. No dependencies. |
-| [`crates/mal-testkit`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-testkit) | Unit checks every reader, printer and environment row runs (dev-dependency only). |
+| [`crates/mal-parts`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-parts) | Reader, printer and environment assembled from [parts], and the part implementations that need no crate. No third-party dependencies. |
+| [`crates/mal-testkit`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-testkit) | Unit checks every reader, printer and environment row and every part runs (dev-dependency only). |
 | [`crates/mal`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal) | The `mal` binary: a stepA interpreter assembled from rows, `--<component> <name>` to swap one in, and `mal --list`. Its `src/stack.rs` is the single list of rows (what gets selected, listed and benchmarked, and how rows combine into stacks), and `tests/conformance.rs` runs the mal test suite against every row. |
 | [`crates/mal-bench`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/crates/mal-bench) | The benchmark harness: fixed workloads and one generic [Criterion] benchmark per component trait. |
 | [`xtask/`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/tree/main/xtask) | `cargo xtask bench` records a run under `runs/`; `cargo xtask report` renders the newest runs into the results page. |
@@ -115,12 +115,27 @@ site have the candidates not yet implemented.
 | reedline  | Emacs keymap | built-in | stepA_mal (piped: `std::io` fallback) | 0.49.0 |
 | dialoguer | basic | caller-owned | stepA_mal (piped: `std::io` fallback) | 0.12.0 |
 
+### Parts
+
+Below the components are thirteen [parts]: the jobs *inside* a component,
+such as the lexer, the hasher or the clock, each with its own small trait and
+swappable on its own. Crates that do only one of them live in
+`comparisons/<part>/`.
+
+| component | parts |
+|-----------|-------|
+| reader  | `lexer` (std, logos, regex), `diagnostics` (std, caret, ariadne, codespan-reporting, annotate-snippets) |
+| printer | `int-format` (std, itoa, lexical, ufmt, numtoa), `escape` (std, memchr, aho-corasick) |
+| env     | `symbols` (std, rc-str, lasso, string-interner), `scope-map` (std, btree, hashbrown, indexmap, imbl, rpds, smallvec, litemap), `hasher` (std, rustc-hash, ahash, foldhash, fnv, rapidhash, xxhash-rust) |
+| eval    | `stack-guard` (std, limit, stacker), `observer` (std, debug-eval) |
+| core    | `clock` (std, jiff, quanta), `files` (std, fs-err), `segmenter` (std, unicode-segmentation), `console` (std) |
+
 ## Results
 
 Every implementation is timed with Criterion on the same fixed workloads.
 `cargo xtask bench` records a run as `runs/<id>/results.json`, and the
 [results page][results] on the documentation site is generated from the
-newest runs (components and [stacks]) together with the implementation registry, so it always shows
+newest runs (components, parts and [stacks]) together with the implementation registry, so it always shows
 every registered row, measured or not. Above each table, charts drawn from
 the same numbers show each implementation's time relative to `std`, overall
 and per workload. CI fails if the page is stale. The
@@ -132,10 +147,12 @@ measured yet; see the [benchmarking page][benchmarking].
 ```bash
 cargo run -p mal                      # start the REPL (all std rows)
 cargo run -p mal -- --reader nom      # the same with one row swapped in
-cargo run -p mal --features matrix -- --reader nom --env rapidhash   # any combination
+cargo run -p mal -- --reader nom --env rapidhash    # any combination
+cargo run -p mal -- --hasher ahash --diagnostics ariadne   # parts of a component too
 cargo run -p mal -- --list            # list the implementations available to compare
 cargo test --workspace                # includes the mal test suite for every row
 cargo xtask bench                     # benchmark, record under runs/, regenerate docs/src/results.md
+cargo xtask bench --parts             # benchmark the parts inside the components
 cargo xtask bench --stacks 'reader=* env=*'   # benchmark whole interpreters built from combinations of rows
 cargo xtask report --check            # verify the results page matches the newest runs
 ```
@@ -159,6 +176,7 @@ Licensed under the [Mozilla Public License 2.0](https://github.com/AJayClauGerma
 [Criterion]: https://github.com/bheisler/criterion.rs
 [site]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/
 [results]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/results.html
+[parts]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/parts.html
 [stacks]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/stacks.html
 [benchmarking]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/benchmarking.html
 [trait-notes]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/trait-notes.html

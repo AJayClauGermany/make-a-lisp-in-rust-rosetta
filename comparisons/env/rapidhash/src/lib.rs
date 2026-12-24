@@ -19,6 +19,10 @@ use std::collections::HashMap;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 use rapidhash::fast::GlobalState;
 
+mod part;
+
+pub use part::RapidHasher;
+
 /// Table entry for [`RapidHashEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "rapidhash",

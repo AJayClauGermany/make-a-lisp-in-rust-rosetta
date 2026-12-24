@@ -13,6 +13,10 @@ use logos::{Lexer, Logos};
 use mal_traits::{Component, CrateRef, Implementation, ReadOutcome, Reader, Step};
 use mal_types::{MalError, Value};
 
+mod part;
+
+pub use part::LogosLexer;
+
 /// Table entry for [`LogosReader`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "logos",
@@ -38,7 +42,7 @@ impl Reader for LogosReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let mut lexer = Token::lexer(input);
         match lexer.next() {
             None => Ok(ReadOutcome::Empty),
@@ -78,6 +82,12 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof { .. })
+    }
+}
 
 impl From<MalError> for ReadError {
     fn from(e: MalError) -> Self {

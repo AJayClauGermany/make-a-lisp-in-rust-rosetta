@@ -13,6 +13,10 @@ use std::rc::Rc;
 use indexmap::IndexMap;
 use mal_traits::{Component, CrateRef, Env, Implementation, Step};
 
+mod part;
+
+pub use part::IndexMapScope;
+
 /// Table entry for [`IndexMapEnv`].
 pub const IMPLEMENTATION: Implementation = Implementation {
     name: "indexmap",

@@ -11,25 +11,31 @@
 //! This module is the single list of rows the interpreter can be built from
 //! ([`READERS`], [`PRINTERS`], [`ENVS`], [`EVALS`], [`CORES`]); the registry,
 //! the `mal` binary's flags, the benchmarks and the consistency tests all
-//! read it. Adding a row means adding its type to one list below.
+//! read it. Adding a row means adding its type to one list below. The parts
+//! inside a row are listed the same way in [`crate::parts`].
 //!
 //! Choosing rows at run time goes through visitors: [`visit`] turns a
 //! [`Selection`] (names) into a call of [`StackVisitor::visit`] with the
 //! matching types. By default only the stacks with at most one non-`std` row
-//! are compiled, so the number of copies grows with the sum of the rows. The
-//! `matrix` cargo feature compiles every combination instead (the product of
-//! the rows), which is slow to build and only needed to run or benchmark
-//! arbitrary combinations; see the stacks page of the documentation.
+//! are compiled this way, so the number of copies grows with the sum of the
+//! rows. The `matrix` cargo feature compiles every combination instead (the
+//! product of the rows), which is slow to build and only needed to benchmark
+//! combinations. To merely *run* one, [`crate::dynamic`] hides the rows and
+//! parts behind their traits and needs a single copy; see the stacks page of
+//! the documentation.
 
 use std::fmt;
+use std::rc::Rc;
 
+use mal_parts::Host;
 use mal_traits::{
-    Component, CoreNamespace, Env, Evaluator, Implementation, Printer, Reader, Row, Step,
+    Component, CoreNamespace, Env, Evaluator, Implementation, Part, Printer, Reader, Row, Step,
 };
 use mal_types::{MalError, Value};
 
 use crate::interpreter::Mal;
-use crate::select::Selection;
+use crate::select::{Selection, Slot};
+use crate::{pairwise, parts};
 
 /// The components a stack is made of: every component but the line editor,
 /// which drives an interpreter rather than being part of one.
@@ -56,27 +62,38 @@ impl<T: Env<Value = Value> + Row + Default + 'static> EnvRow for T {}
 
 /// An evaluator row. Evaluators are generic over the environment they bind
 /// symbols in, so the row is a *family* of evaluator types, one per
-/// environment row; [`For`](Self::For) picks the member.
+/// environment; [`For`](Self::For) picks the member. The bound is the trait
+/// rather than [`EnvRow`], so that an environment with its row hidden
+/// ([`mal_traits::erased::DynEnv`]) will do.
 pub trait EvalRow: 'static {
     /// The row's table entry.
     const IMPLEMENTATION: &'static Implementation;
-    /// The evaluator for environment row `E`.
-    type For<E: EnvRow>: Evaluator<Value = Value, Env = E, Error = MalError>
+    /// The evaluator for environment `E`.
+    type For<E: Env<Value = Value> + 'static>: Evaluator<Value = Value, Env = E, Error = MalError>
         + Clone
         + Default
         + 'static;
 }
 
 /// A core-namespace row. Like evaluators, core namespaces are generic over
-/// the rows they call (the environment they install into, the reader behind
+/// what they call (the environment they install into, the reader behind
 /// `read-string`, the printer behind `pr-str`), so the row is a family.
 pub trait CoreRow: 'static {
     /// The row's table entry.
     const IMPLEMENTATION: &'static Implementation;
     /// The namespace over environment `E`, reader `R` and printer `P`.
-    type For<E: EnvRow, R: ReaderRow, P: PrinterRow>: CoreNamespace<Env = E>;
-    /// A namespace whose printing built-ins use `printer`.
-    fn new<E: EnvRow, R: ReaderRow, P: PrinterRow>(printer: P) -> Self::For<E, R, P>;
+    type For<E, R, P>: CoreNamespace<Env = E> + 'static
+    where
+        E: Env<Value = Value> + 'static,
+        R: Reader<Value = Value> + 'static,
+        P: Printer<Value = Value> + Clone + 'static;
+    /// A namespace that prints with `printer`, reads with `reader` and
+    /// reaches the outside through `host`.
+    fn new<E, R, P>(printer: P, reader: Rc<R>, host: Host) -> Self::For<E, R, P>
+    where
+        E: Env<Value = Value> + 'static,
+        R: Reader<Value = Value> + 'static,
+        P: Printer<Value = Value> + Clone + 'static;
 }
 
 /// The `std` evaluator row, [`eval_std::StdEvaluator`], as a family.
@@ -85,7 +102,7 @@ pub enum StdEvalRow {}
 
 impl EvalRow for StdEvalRow {
     const IMPLEMENTATION: &'static Implementation = &eval_std::IMPLEMENTATION;
-    type For<E: EnvRow> = eval_std::StdEvaluator<E>;
+    type For<E: Env<Value = Value> + 'static> = eval_std::StdEvaluator<E>;
 }
 
 /// The `std` core row, [`core_std::StdCore`], as a family.
@@ -94,9 +111,19 @@ pub enum StdCoreRow {}
 
 impl CoreRow for StdCoreRow {
     const IMPLEMENTATION: &'static Implementation = &core_std::IMPLEMENTATION;
-    type For<E: EnvRow, R: ReaderRow, P: PrinterRow> = core_std::StdCore<E, R, P>;
-    fn new<E: EnvRow, R: ReaderRow, P: PrinterRow>(printer: P) -> Self::For<E, R, P> {
-        core_std::StdCore::new(printer)
+    type For<E, R, P>
+        = core_std::StdCore<E, R, P>
+    where
+        E: Env<Value = Value> + 'static,
+        R: Reader<Value = Value> + 'static,
+        P: Printer<Value = Value> + Clone + 'static;
+    fn new<E, R, P>(printer: P, reader: Rc<R>, host: Host) -> Self::For<E, R, P>
+    where
+        E: Env<Value = Value> + 'static,
+        R: Reader<Value = Value> + 'static,
+        P: Printer<Value = Value> + Clone + 'static,
+    {
+        core_std::StdCore::new(printer, reader, host)
     }
 }
 
@@ -123,9 +150,10 @@ where
     C: CoreRow,
 {
     let printer = P::default();
-    let core = C::new::<E, R, P>(printer.clone());
+    let reader = Rc::new(R::default());
+    let core = C::new::<E, R, P>(printer.clone(), Rc::clone(&reader), Host::default());
     Mal::new(
-        R::default(),
+        reader,
         printer,
         Ev::For::<E>::default(),
         E::default(),
@@ -221,6 +249,7 @@ rows!(
         reader_stacker::StackerReader,
         reader_combine::CombineReader,
         reader_lexpr::LexprReader,
+        mal_parts::PartsReader,
     ]
 );
 
@@ -237,6 +266,7 @@ rows!(
         printer_ufmt::UfmtPrinter,
         printer_pretty::PrettyPrinter,
         printer_lexical::LexicalPrinter,
+        mal_parts::PartsPrinter,
     ]
 );
 
@@ -260,6 +290,7 @@ rows!(
         env_lasso::LassoEnv<Value>,
         env_slotmap::SlotMapEnv<Value>,
         env_rapidhash::RapidHashEnv<Value>,
+        mal_parts::PartsEnv<Value>,
     ]
 );
 
@@ -318,29 +349,54 @@ pub trait StackVisitor {
 /// Why a selection cannot be turned into a stack.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StackError {
-    /// A component names a row that does not exist.
+    /// A slot names an implementation that does not exist.
     Unknown {
-        /// The component.
-        component: Component,
+        /// The component or part.
+        slot: Slot,
         /// The name given.
         name: String,
     },
-    /// More than one row differs from `std`, and this build only compiled
-    /// the stacks where at most one does.
-    NeedsMatrix(String),
+    /// A part is chosen for a component whose row has no such part.
+    NoSuchPart {
+        /// The part.
+        part: Part,
+        /// The implementation chosen for it.
+        name: String,
+        /// The row chosen for its component.
+        row: String,
+        /// The row that takes the part.
+        needs: &'static str,
+    },
+    /// The stack exists, but this build has no monomorphised copy of it: more
+    /// than one row differs from `std`, or a part does. Only [`visit`] fails
+    /// this way; [`crate::dynamic`] runs any stack.
+    NotCompiled(String),
 }
 
 impl fmt::Display for StackError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            StackError::Unknown { component, name } => write!(
+            StackError::Unknown { slot, name } => write!(
                 f,
-                "unknown {component} implementation `{name}`; `mal --list` shows what is available"
+                "unknown {slot} implementation `{name}`; `mal --list` shows what is available"
             ),
-            StackError::NeedsMatrix(rows) => write!(
+            StackError::NoSuchPart {
+                part,
+                name,
+                row,
+                needs,
+            } => {
+                let component = part.component().slug();
+                write!(
+                    f,
+                    "--{part} {name} needs --{component} {needs}, but the {component} is `{row}`"
+                )
+            }
+            StackError::NotCompiled(stack) => write!(
                 f,
-                "this build only combines one non-std row with std for the rest; got {rows}. \
-                 Rebuild with `--features matrix` to run any combination"
+                "this build has no monomorphised copy of {stack}. `--features matrix` compiles \
+                 every combination of rows; stacks with a part swapped in are only ever run \
+                 through trait objects"
             ),
         }
     }
@@ -348,47 +404,111 @@ impl fmt::Display for StackError {
 
 impl std::error::Error for StackError {}
 
-/// Check that every component of `selection` names an existing row.
+/// The row a component has to use for a choice of `part` to have any effect,
+/// or `None` if every row takes it.
+///
+/// Most rows are written in one piece around their crate, so the parts of
+/// the reader, printer and environment belong to the `parts` rows. The
+/// evaluator's belong to `std`. Diagnostics work on the error of any reader,
+/// and every core row is handed a [`Host`].
+pub const fn row_taking(part: Part) -> Option<&'static str> {
+    match part {
+        Part::Lexer
+        | Part::IntFormat
+        | Part::Escape
+        | Part::Symbols
+        | Part::ScopeMap
+        | Part::Hasher => Some("parts"),
+        Part::StackGuard | Part::Observer => Some("std"),
+        _ => None,
+    }
+}
+
+/// Whether `name` can fill `part` while its component uses `row`.
+pub(crate) fn fits(part: Part, name: &str, row: &str) -> bool {
+    name == "std" || row_taking(part).is_none_or(|needs| needs == row)
+}
+
+/// Every slot of a stack: the components, then the parts.
+pub fn slots() -> impl Iterator<Item = Slot> {
+    COMPONENTS
+        .into_iter()
+        .map(Slot::Component)
+        .chain(Part::ALL.into_iter().map(Slot::Part))
+}
+
+/// What can fill `slot` in a stack that reaches `min_step`, `std` first.
+pub fn names(slot: Slot, min_step: Step) -> Vec<&'static str> {
+    match slot {
+        Slot::Component(component) => rows(component)
+            .iter()
+            .filter(|imp| imp.supports(min_step))
+            .map(|imp| imp.name)
+            .collect(),
+        Slot::Part(part) => parts::implementations(part)
+            .iter()
+            .map(|imp| imp.name)
+            .collect(),
+    }
+}
+
+/// Check that every slot of `selection` names something that exists, and that
+/// every part chosen belongs to the row chosen for its component.
 pub fn check(selection: &Selection) -> Result<(), StackError> {
-    for component in COMPONENTS {
-        let name = selection.get(component);
-        if !rows(component).iter().any(|imp| imp.name == name) {
+    for slot in slots() {
+        let name = selection.get(slot);
+        if !names(slot, Step::Repl).contains(&name) {
             return Err(StackError::Unknown {
-                component,
+                slot,
                 name: name.to_owned(),
             });
+        }
+    }
+    for part in Part::ALL {
+        let (name, row) = (selection.get(part), selection.get(part.component()));
+        match row_taking(part) {
+            Some(needs) if !fits(part, name, row) => {
+                return Err(StackError::NoSuchPart {
+                    part,
+                    name: name.to_owned(),
+                    row: row.to_owned(),
+                    needs,
+                });
+            }
+            _ => {}
         }
     }
     Ok(())
 }
 
-/// Whether this build can run any combination of rows (the `matrix`
-/// feature), rather than only stacks with at most one non-`std` row.
+/// Whether this build has a monomorphised copy of every combination of rows
+/// (the `matrix` feature), rather than only of stacks with at most one
+/// non-`std` row.
 pub const MATRIX: bool = cfg!(feature = "matrix");
 
-/// The components of `selection` whose row is not `std`.
-pub fn changed(selection: &Selection) -> Vec<Component> {
-    COMPONENTS
-        .into_iter()
-        .filter(|c| selection.get(*c) != "std")
-        .collect()
+/// The slots of `selection` that are not `std`.
+pub fn changed(selection: &Selection) -> Vec<Slot> {
+    slots().filter(|s| selection.get(*s) != "std").collect()
+}
+
+/// Whether [`visit`] can be called with `selection`, i.e. this build has a
+/// monomorphised copy of it.
+pub fn is_compiled(selection: &Selection) -> bool {
+    !uses_parts(selection) && (MATRIX || changed(selection).len() <= 1)
+}
+
+fn uses_parts(selection: &Selection) -> bool {
+    Part::ALL.iter().any(|part| selection.get(*part) != "std")
 }
 
 /// Call `visitor` with the rows `selection` names. The line editor and the
 /// read-print flag are not part of a stack and are ignored.
 pub fn visit<V: StackVisitor>(selection: &Selection, visitor: V) -> Result<V::Output, StackError> {
     check(selection)?;
-    let changed = changed(selection);
-    if MATRIX || changed.len() <= 1 {
-        Ok(dispatch(selection, &changed, visitor))
+    if is_compiled(selection) {
+        Ok(dispatch(selection, visitor))
     } else {
-        Err(StackError::NeedsMatrix(
-            changed
-                .iter()
-                .map(|c| format!("--{} {}", c.slug(), selection.get(*c)))
-                .collect::<Vec<_>>()
-                .join(" "),
-        ))
+        Err(StackError::NotCompiled(label(selection)))
     }
 }
 
@@ -396,23 +516,15 @@ const CHECKED: &str = "row names are checked before dispatch";
 
 /// Every combination: one nested dispatch per component.
 #[cfg(feature = "matrix")]
-fn dispatch<V: StackVisitor>(
-    selection: &Selection,
-    _changed: &[Component],
-    visitor: V,
-) -> V::Output {
+fn dispatch<V: StackVisitor>(selection: &Selection, visitor: V) -> V::Output {
     matrix::dispatch(selection, visitor)
 }
 
 /// At most one non-`std` row: dispatch on that component only, so only the
 /// stacks one swap away from `std` are compiled.
 #[cfg(not(feature = "matrix"))]
-fn dispatch<V: StackVisitor>(
-    selection: &Selection,
-    changed: &[Component],
-    visitor: V,
-) -> V::Output {
-    let Some(&component) = changed.first() else {
+fn dispatch<V: StackVisitor>(selection: &Selection, visitor: V) -> V::Output {
+    let Some(component) = COMPONENTS.into_iter().find(|c| selection.get(*c) != "std") else {
         return visitor.visit::<StdReader, StdPrinter, StdEnv, StdEvalRow, StdCoreRow>();
     };
     let name = selection.get(component);
@@ -564,13 +676,13 @@ mod matrix {
 // Naming stacks and sets of stacks.
 // ---------------------------------------------------------------------------
 
-/// The stable label of a stack: its non-`std` rows as
-/// `component=name` pairs joined by `,` in [`COMPONENTS`] order, or `std`
-/// when every row is `std`. Used as the benchmark group `stack/<label>`.
+/// The stable label of a stack: its non-`std` rows and parts as `slot=name`
+/// pairs joined by `,` in the order of [`slots`], or `std` when everything
+/// is `std`. Used as the benchmark group `stack/<label>`.
 pub fn label(selection: &Selection) -> String {
     let parts: Vec<String> = changed(selection)
         .into_iter()
-        .map(|c| format!("{}={}", c.slug(), selection.get(c)))
+        .map(|slot| format!("{slot}={}", selection.get(slot)))
         .collect();
     if parts.is_empty() {
         "std".to_owned()
@@ -588,9 +700,8 @@ pub fn from_label(label: &str) -> Result<Selection, String> {
     for part in label.split(',') {
         let (slug, name) = part
             .split_once('=')
-            .ok_or_else(|| format!("`{part}` in stack label `{label}` is not component=name"))?;
-        let component = component(slug)?;
-        selection.set(component, name);
+            .ok_or_else(|| format!("`{part}` in stack label `{label}` is not slot=name"))?;
+        selection.set(slot(slug)?, name);
     }
     Ok(selection)
 }
@@ -627,36 +738,41 @@ pub fn highest_step(selection: &Selection) -> Option<Step> {
         .try_fold(Step::Mal, |lowest, step| Some(lowest.min(step?)))
 }
 
-fn component(slug: &str) -> Result<Component, String> {
-    component_index(slug).map(|i| COMPONENTS[i])
+/// The slot called `slug`, if a stack has one.
+fn slot(slug: &str) -> Result<Slot, String> {
+    slots().find(|slot| slot.slug() == slug).ok_or_else(|| {
+        format!(
+            "`{slug}` is not part of a stack; use one of {}",
+            slots().map(Slot::slug).collect::<Vec<_>>().join(", ")
+        )
+    })
 }
 
-/// The position in [`COMPONENTS`] of the component called `slug`.
-fn component_index(slug: &str) -> Result<usize, String> {
-    COMPONENTS
-        .iter()
-        .position(|c| c.slug() == slug)
-        .ok_or_else(|| {
-            format!(
-                "`{slug}` is not a stack component; use one of {}",
-                COMPONENTS.map(Component::slug).join(", ")
-            )
-        })
-}
-
-/// A set of stacks: for each component, the rows to combine. The stacks are
-/// every combination of one row per component.
+/// A set of stacks: for each slot, the implementations to combine. The stacks
+/// are every combination of one per slot.
 ///
-/// Written as a spec, components are separated by whitespace or `;` and rows
-/// by `,`; `*` means every row of the component that reaches `stepA_mal`,
-/// and a component left out is `std`:
+/// Written as a spec, slots are separated by whitespace or `;` and names by
+/// `,`; `*` means everything that can fill the slot (and reaches
+/// `stepA_mal`), and a slot left out is `std`:
 ///
 /// ```text
-/// reader=nom,winnow env=*        2 readers x 13 environments
+/// reader=nom,winnow env=*        2 readers x 14 environments
 /// printer=* ; env=rustc-hash     every printer on the rustc-hash env
-/// all                            every combination
+/// lexer=* hasher=ahash,fnv       every lexer x 2 hashers, on the `parts` rows
+/// all                            every combination of rows
 /// sweep                          std, and every row swapped in alone
+/// parts                          std, and every part swapped in alone
+/// pairwise                       every *pair* of rows and parts, see below
+/// sweep + reader=* env=*         several sets together
 /// ```
+///
+/// Naming a part switches a `std` component to the row that takes it (see
+/// [`Selection::set`]); combinations of a part with a row that does not take
+/// it are left out.
+///
+/// With parts there are far too many combinations to run, so `pairwise` is
+/// the set to test with: a few hundred stacks chosen so that any two
+/// implementations of different slots meet in at least one of them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StackSet {
     stacks: Vec<Selection>,
@@ -664,97 +780,121 @@ pub struct StackSet {
 
 impl StackSet {
     /// The one-at-a-time sweep: the `std` stack, then every row that reaches
-    /// `stepA_mal` swapped into it alone. This is what a default build can
-    /// run, and the baseline [`with_singles`](Self::with_singles) adds.
+    /// `stepA_mal` swapped into it alone. This is what a default build has
+    /// compiled, and the baseline [`with_singles`](Self::with_singles) adds.
     pub fn sweep() -> Self {
-        let mut stacks = vec![Selection::default()];
-        for component in COMPONENTS {
-            for imp in rows(component) {
-                if imp.name != "std" && imp.supports(Step::Mal) {
-                    stacks.push(Selection::for_implementation(imp));
-                }
-            }
+        Self::one_at_a_time(COMPONENTS.map(Slot::Component))
+    }
+
+    /// The same sweep one level down: every part swapped in alone, on the row
+    /// that takes it.
+    pub fn parts() -> Self {
+        Self::one_at_a_time(Part::ALL.map(Slot::Part))
+    }
+
+    fn one_at_a_time(slots: impl IntoIterator<Item = Slot>) -> Self {
+        let mut set = Self { stacks: Vec::new() };
+        for slot in slots {
+            set.extend(names(slot, Step::Mal).into_iter().map(|name| {
+                let mut selection = Selection::default();
+                selection.set(slot, name);
+                selection
+            }));
         }
-        Self { stacks }
+        set
+    }
+
+    /// Stacks in which every two implementations that can be combined are
+    /// combined at least once; see [`crate::pairwise`].
+    pub fn pairwise() -> Self {
+        let mut set = Self { stacks: Vec::new() };
+        set.extend(pairwise::stacks());
+        set
     }
 
     /// Parse a spec (see the type docs).
     pub fn parse(spec: &str) -> Result<Self, String> {
         let spec = spec.trim();
+        if spec.contains('+') {
+            let mut union = Self { stacks: Vec::new() };
+            for part in spec.split('+') {
+                union.extend(Self::parse(part)?.stacks);
+            }
+            return Ok(union);
+        }
         match spec {
             "sweep" => return Ok(Self::sweep()),
+            "parts" => return Ok(Self::parts()),
+            "pairwise" => return Ok(Self::pairwise()),
             "all" => return Self::parse("reader=* printer=* env=* eval=* core=*"),
             _ => {}
         }
-        let mut choices: Vec<Vec<&'static str>> = COMPONENTS.iter().map(|_| vec!["std"]).collect();
+        let mut choices: Vec<(Slot, Vec<&'static str>)> =
+            slots().map(|slot| (slot, vec!["std"])).collect();
         for part in spec.split([' ', '\t', '\n', ';']).filter(|p| !p.is_empty()) {
-            let (slug, names) = part
+            let (slug, wanted) = part
                 .split_once('=')
-                .ok_or_else(|| format!("`{part}` is not component=row[,row...]"))?;
-            let index = component_index(slug)?;
-            let component = COMPONENTS[index];
-            let available = rows(component);
+                .ok_or_else(|| format!("`{part}` is not slot=name[,name...]"))?;
+            let slot = slot(slug)?;
+            let available = names(slot, Step::Repl);
             let mut chosen = Vec::new();
-            for name in names.split(',').filter(|n| !n.is_empty()) {
+            for name in wanted.split(',').filter(|n| !n.is_empty()) {
                 if name == "*" {
-                    chosen.extend(
-                        available
-                            .iter()
-                            .filter(|imp| imp.supports(Step::Mal))
-                            .map(|imp| imp.name),
-                    );
+                    chosen.extend(names(slot, Step::Mal));
                     continue;
                 }
-                let imp = available
-                    .iter()
-                    .find(|imp| imp.name == name)
-                    .ok_or_else(|| {
-                        format!(
-                            "unknown {component} row `{name}`; available: {}",
-                            available
-                                .iter()
-                                .map(|i| i.name)
-                                .collect::<Vec<_>>()
-                                .join(", ")
-                        )
-                    })?;
-                chosen.push(imp.name);
+                let known = available.iter().find(|n| **n == name).ok_or_else(|| {
+                    format!(
+                        "unknown {slot} implementation `{name}`; available: {}",
+                        available.join(", ")
+                    )
+                })?;
+                chosen.push(known);
             }
-            chosen.dedup();
             if chosen.is_empty() {
-                return Err(format!("`{part}` names no rows"));
+                return Err(format!("`{part}` names nothing"));
             }
-            choices[index] = chosen;
+            for (_, names) in choices.iter_mut().filter(|(s, _)| *s == slot) {
+                names.clone_from(&chosen);
+            }
         }
+        // Components come before parts, so a part that needs a row other than
+        // `std` can still switch to it.
         let mut stacks = vec![Selection::default()];
-        for (component, names) in COMPONENTS.iter().zip(&choices) {
+        for (slot, names) in choices {
             stacks = stacks
                 .iter()
                 .flat_map(|base| {
                     names.iter().map(move |name| {
                         let mut s = base.clone();
-                        s.set(*component, name);
+                        s.set(slot, name);
                         s
                     })
                 })
+                .filter(|s| check(s).is_ok())
                 .collect();
+        }
+        if stacks.is_empty() {
+            return Err(format!(
+                "nothing in `{spec}` can be combined: the parts named do not belong to the rows named"
+            ));
         }
         let mut set = Self { stacks: Vec::new() };
         set.extend(stacks);
         Ok(set)
     }
 
-    /// Add the `std` stack and, for every non-`std` row any stack uses, the
-    /// stack with only that row swapped in. Those are what an interaction is
+    /// Add the `std` stack and, for every row or part any stack uses, the
+    /// stack with only that swapped in. Those are what an interaction is
     /// measured against: how much faster or slower a combination is than its
     /// rows are on their own.
     #[must_use]
     pub fn with_singles(mut self) -> Self {
         let mut singles = vec![Selection::default()];
         for stack in &self.stacks {
-            for component in changed(stack) {
+            for slot in changed(stack) {
                 let mut single = Selection::default();
-                single.set(component, stack.get(component));
+                single.set(slot, stack.get(slot));
                 singles.push(single);
             }
         }
@@ -764,10 +904,17 @@ impl StackSet {
         self
     }
 
-    /// Whether any stack needs the `matrix` feature (more than one non-`std`
-    /// row).
-    pub fn needs_matrix(&self) -> bool {
-        self.stacks.iter().any(|s| changed(s).len() > 1)
+    /// Whether every stack has a monomorphised copy in this build, which is
+    /// what a benchmark needs (see [`is_compiled`]). Running or testing a
+    /// stack does not.
+    pub fn is_compiled(&self) -> bool {
+        self.stacks.iter().all(is_compiled)
+    }
+
+    /// Whether any stack has a part swapped in. Those are never compiled as
+    /// one piece, whatever the features.
+    pub fn uses_parts(&self) -> bool {
+        self.stacks.iter().any(uses_parts)
     }
 
     /// The stacks, in a stable order with duplicates removed.
@@ -851,7 +998,7 @@ mod tests {
                 "reader=winnow,env=rustc-hash"
             ]
         );
-        assert!(set.needs_matrix());
+        assert_eq!(set.is_compiled(), MATRIX);
         let with_singles: Vec<String> = set.with_singles().stacks().iter().map(label).collect();
         assert_eq!(
             with_singles,
@@ -867,10 +1014,55 @@ mod tests {
         assert!(
             StackSet::parse("reader=nope")
                 .unwrap_err()
-                .contains("unknown reader row")
+                .contains("unknown reader implementation")
         );
         assert!(StackSet::parse("line-editor=std").is_err());
-        assert!(!StackSet::sweep().needs_matrix());
+        assert!(StackSet::sweep().is_compiled());
+    }
+
+    #[test]
+    fn specs_can_name_parts() {
+        let labels = |spec: &str| -> Vec<String> {
+            let set = StackSet::parse(spec).unwrap();
+            for stack in set.stacks() {
+                assert_eq!(check(stack), Ok(()));
+                assert_eq!(&from_label(&label(stack)).unwrap(), stack);
+            }
+            set.stacks().iter().map(label).collect()
+        };
+        assert_eq!(
+            labels("hasher=std,fnv reader=nom"),
+            ["reader=nom", "reader=nom,env=parts,hasher=fnv"]
+        );
+        // `env-fnv` is one piece, so only the `parts` environment takes ahash.
+        assert_eq!(
+            labels("env=fnv,parts hasher=std,ahash"),
+            ["env=fnv", "env=parts", "env=parts,hasher=ahash"]
+        );
+        assert_eq!(
+            labels("reader=nom diagnostics=caret"),
+            ["reader=nom,diagnostics=caret"]
+        );
+        assert_eq!(
+            labels("reader=nom + env=fnv + reader=nom,std"),
+            ["reader=nom", "env=fnv", "std"]
+        );
+        let err = StackSet::parse("env=fnv hasher=ahash").unwrap_err();
+        assert!(err.contains("do not belong"), "{err}");
+        assert!(!StackSet::parts().is_compiled());
+    }
+
+    #[test]
+    fn a_part_needs_a_row_that_takes_it() {
+        let mut selection = Selection::default();
+        selection.set(Part::Hasher, "fnv");
+        assert_eq!(selection.get(Component::Env), "parts");
+        assert_eq!(check(&selection), Ok(()));
+        selection.set(Component::Env, "lasso");
+        assert_eq!(
+            check(&selection).unwrap_err().to_string(),
+            "--hasher fnv needs --env parts, but the env is `lasso`"
+        );
     }
 
     #[test]
@@ -890,7 +1082,7 @@ mod tests {
     }
 
     #[test]
-    fn combinations_need_the_matrix_feature() {
+    fn visiting_combinations_needs_the_matrix_feature() {
         let mut selection = Selection::default();
         selection.set(Component::Reader, "nom");
         selection.set(Component::Env, "fnv");
@@ -899,7 +1091,7 @@ mod tests {
             assert_eq!(result.unwrap(), "reader=nom,env=fnv");
         } else {
             let err = result.unwrap_err().to_string();
-            assert!(err.contains("--reader nom --env fnv"), "{err}");
+            assert!(err.contains("reader=nom,env=fnv"), "{err}");
             assert!(err.contains("--features matrix"), "{err}");
         }
     }

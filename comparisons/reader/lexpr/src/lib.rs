@@ -65,7 +65,7 @@ impl Reader for LexprReader {
     type Value = Value;
     type Error = ReadError;
 
-    fn read_str(&mut self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
+    fn read_str(&self, input: &str) -> Result<ReadOutcome<Value>, ReadError> {
         let mut parser = Parser::from_str_custom(input, self.options);
         match parser.next_value() {
             Ok(Some(value)) => convert(&value).map(ReadOutcome::Form),
@@ -101,6 +101,12 @@ impl fmt::Display for ReadError {
 }
 
 impl std::error::Error for ReadError {}
+
+impl mal_traits::ReaderError for ReadError {
+    fn is_incomplete(&self) -> bool {
+        matches!(self, ReadError::UnexpectedEof(_))
+    }
+}
 
 fn convert(value: &lexpr::Value) -> Result<Value, ReadError> {
     use lexpr::Value as L;
