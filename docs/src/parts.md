@@ -57,6 +57,27 @@ them, and stay that way. Parts plug into rows made to take them:
   promises (a message, whether input ran out, and an offset if known).
   A reader whose error has no offset gets the plain message.
 
+## What the parts cost
+
+`cargo xtask bench --parts` times each part with the others at `std`; the
+numbers are on the [results page](results.md#parts). From the first run:
+
+- **SipHash is what the `std` environment pays for.** Any fast hasher takes 11
+  to 20% off the evaluation programs, except xxhash-rust, whose large state is
+  built for long inputs. So does not hashing at all (`btree`, `smallvec`: 14 to
+  22%). The hashbrown map with the `std` hasher gains nothing over `HashMap`.
+- **Lookup benchmarks alone mislead.** `smallvec` and `btree` lose to `HashMap`
+  on scopes of 64 bindings and still win on the programs, where a call's scope
+  holds one or two.
+- **Interning does not pay off here.** The evaluator looks symbols up by their
+  text, so an interner hashes that first and then its key.
+- **A guard costs about a fifth** of evaluation, `limit` a little less than
+  `stacker`.
+- **Hiding a stack behind trait objects is nearly free.** It costs 5% on two
+  programs and 1% on the REPL session. It ran the third program 15% *faster*,
+  which is probably where the compiler happened to place the code; read other
+  differences of that size between single benchmarks with the same care.
+
 ## How everything combines
 
 There are about 25 million stacks of rows and parts. Three things keep that

@@ -16,10 +16,9 @@ implementations and the published results.
 > **Status:** 12 readers, 6 printers, 13 environments, the `std` evaluator
 > and core namespace, and 4 line editors, each checked against the upstream
 > mal test suite. Every row is benchmarked except the line editors (not
-> timed) and `lexpr` (cannot read the corpus); `rapidhash` is benchmarked
-> but not yet in a recorded run.
+> timed) and `lexpr` (cannot read the corpus).
 > Components can also be taken apart into 13 [parts] (48 implementations, 13
-> of them new crates; not benchmarked yet), and any combination of rows and
+> of them new crates), each timed on its own, and any combination of rows and
 > parts runs in any build. Where the traits forced crates away from their
 > idioms, and what has been refined since, is recorded in
 > [Trait notes][trait-notes].
