@@ -36,11 +36,21 @@ jobs:
         run: cargo xtask report
 
       # oranda bundles mdbook as a library, so mdbook itself is not installed.
-      # mdbook preprocessors/plugins would be installed here.
-      - name: Install and run oranda
+      # mdbook preprocessors/plugins would be installed here. The binary comes
+      # straight from GitHub: the installer script downloads it from another
+      # host, which can refuse with "429 Too Many Requests".
+      - name: Install oranda
         run: |
-          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/oranda/releases/download/v0.6.5/oranda-installer.sh | sh
-          oranda build
+          archive=oranda-x86_64-unknown-linux-gnu.tar.gz
+          curl --proto '=https' --tlsv1.2 --retry 5 -LsSf -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/axodotdev/oranda/releases/download/v0.6.5/$archive"
+          cd "$RUNNER_TEMP"
+          echo "2db065e8b06253526a81595b9312b8c4468ff42f3f9fbe50a6ff21a42d3516d1  $archive" | sha256sum --check
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/${archive%.tar.gz}" >> "$GITHUB_PATH"
+
+      - name: Build the site
+        run: oranda build
 
       - name: Prepare HTML for link checking
         # untitaker/hyperlink supports no site prefixes; move the site into a
