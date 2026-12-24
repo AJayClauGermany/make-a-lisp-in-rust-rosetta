@@ -114,5 +114,9 @@ harness = false
 name = "instructions"
 harness = false
 
+[[bench]]
+name = "stack_instructions"
+harness = false
+
 [lints]
 workspace = true

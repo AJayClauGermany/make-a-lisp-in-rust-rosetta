@@ -23,7 +23,7 @@ how to build, check and measure stacks. Rows can be taken apart further, into
 | `dynamic` | `crates/mal/src/dynamic.rs` | runs any combination of rows and parts, hidden behind their traits, in every build |
 | `matrix` feature | `crates/mal/Cargo.toml` | compiles every combination of rows as one piece instead of only the one-swap stacks |
 | `matrix-parts` feature | `crates/mal/Cargo.toml` | the same for every combination of the parts inside one component |
-| `benches/stacks.rs` | `crates/mal` | times whole stacks: the evaluation programs and the REPL session; `allocations.rs` and `instructions.rs` count on the same when `MAL_STACKS` is set |
+| `benches/stacks.rs` | `crates/mal` | times whole stacks: the evaluation programs and the REPL session; `stack_instructions.rs` counts on the same, and so does `allocations.rs` when `MAL_STACKS` is set |
 | `tests/stacks.rs` | `crates/mal` | checks every stack prints exactly what the `std` stack prints |
 | `MAL_CONFORMANCE_STACKS` | `tests/conformance.rs` | runs the mal test suite against stacks |
 | combinations page | [Combinations](combinations.md) | every metric of every measured stack: ratios to the `std` stack, and where rows interact |

@@ -82,7 +82,11 @@ pub fn allocations(context: &Context) -> Result<Vec<Measurement>> {
 /// M10.
 pub fn instructions(context: &Context) -> Result<Vec<Measurement>> {
     context.need(&VALGRIND)?;
-    let bench = bench_executable(context, "instructions", false)?;
+    let name = match context.stacks {
+        Some(_) => "stack_instructions",
+        None => "instructions",
+    };
+    let bench = bench_executable(context, name, false)?;
     let dir = context.target.join("measure").join("callgrind");
     let mut samples: BTreeMap<(String, String, &str), Vec<f64>> = BTreeMap::new();
     // A thousand stacks take a quarter of an hour each time.

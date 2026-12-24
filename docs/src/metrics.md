@@ -169,10 +169,13 @@ Read from `cargo metadata` and the sources; nothing is executed.
 
 `crates/mal/benches/allocations.rs` and `instructions.rs` run the same
 workloads as the timings (`crates/mal/benches/suite/`), once to warm up and
-once counted, without the setup.
+once counted, without the setup. `stack_instructions.rs` counts whole stacks in
+a binary of its own: code that is also measured on its own would not be inlined
+into them.
 
-- Allocation counts repeat exactly. Randomly seeded hashers move instruction
-  counts slightly.
+- Allocation counts repeat exactly, except those of the hash tries, `imbl` and
+  `rpds`: the random seed decides whether two names need an extra node. Randomly
+  seeded hashers move instruction counts slightly.
 - Instructions are not time: they say nothing about vector width, branch
   prediction or real caches. They are the low-noise second opinion where run
   times are within their spread.
