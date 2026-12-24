@@ -234,15 +234,15 @@ impl Item {
             // The name comes first in the macro's braces.
             return self.text.split(['{', ':', '<']).nth(1).map(str::trim) == Some(name);
         }
-        match self.defines() {
-            Some(defined) => defined == name,
+        self.defines().map_or_else(
             // `impl Trait for Name`, or `impl Name`: not a mere type argument.
-            None => {
+            || {
                 let header = self.header();
                 let target = header.rsplit(" for ").next().unwrap_or(header);
                 header.starts_with("impl") && mentions(target, name)
-            }
-        }
+            },
+            |defined| defined == name,
+        )
     }
 }
 

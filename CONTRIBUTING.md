@@ -84,6 +84,11 @@ contribution is a new row: another crate doing one of the component jobs.
    [benchmarking page](https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/benchmarking.html)
    for the components that also take fixtures, and for recording runs.
 
+8. **Measure the rest.** `cargo xtask measure all --only <component>/<name>`
+   records every other metric for the new row and its `std`, and regenerates
+   the pages. `cargo xtask measure --tools` says which external tools are
+   missing. Commit the run and the pages.
+
 Keep implementations idiomatic for the crate being compared rather than
 optimal for the benchmark. The comparison is about what it is like to use the
 crate for this job; a row nobody would write in practice is not informative.
@@ -104,10 +109,12 @@ conformance` runs the mal suite on it. See
 ## What gets measured
 
 See [the methodology page](https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/methodology.html). In short, per
-implementation: Criterion timings of its trait methods on fixed workloads
-(recorded today), and, planned, binary-size overhead against the `std`
-baseline, debug build time, run time on the mal test suite for the highest
-step reached, and the crate's download count at the time of the run.
+implementation: Criterion timings of its trait methods on fixed workloads,
+and the metrics on
+[the metrics page](https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/metrics.html),
+from allocations to build time. A new metric is an entry in
+`xtask/src/metrics.rs` plus the code that collects it in
+`xtask/src/measure/`; the pages pick it up from there.
 
 ## Checks
 
@@ -119,7 +126,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo test -p mal --benches        # runs every benchmark once, as a smoke test
 cargo test -p mal --features matrix --test stacks   # every combination of rows vs std
-cargo xtask report --check         # docs/src/results.md matches the newest runs
+cargo xtask report --check         # the generated pages match the newest runs
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 cargo deny check
 ```

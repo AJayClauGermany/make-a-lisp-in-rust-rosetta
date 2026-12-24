@@ -793,7 +793,7 @@ Turn a symbol into a map key.
 | implementation | ratio | notes |
 |---|---:|---|
 | std | 1.00× | an owned String per binding |
-| rc-str | 0.98× | Rc<str> shared with the value; binding a parameter does not allocate |
+| rc-str | 0.98× | Rc&lt;str&gt; shared with the value; binding a parameter does not allocate |
 | lasso | 1.19× | u32 keys into a shared Rodeo; a lookup hashes the text once |
 | string-interner | 1.00× | u32 keys into one contiguous buffer; a lookup hashes the text once |
 
@@ -2195,12 +2195,13 @@ From run [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-i
 Newest first. Each row links to the raw `results.json`; `cargo xtask compare <a> <b>`
 prints the benchmarks two runs share.
 
-| run | recorded (UTC) | host | toolchain | commit | benchmarks |
-|---|---|---|---|---|---:|
-| [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) | 2026-12-24 06:42:25 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 696 |
-| [`20261224-052839-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-052839-vm/results.json) | 2026-12-24 05:28:39 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 342 |
-| [`20261224-043459-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-043459-vm/results.json) | 2026-12-24 04:34:59 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 236 |
-| [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) | 2026-11-25 01:58:31 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `90b555bc0ef7` | 96 |
-| [`20261124-084024-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261124-084024-vm/results.json) | 2026-11-24 08:40:24 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `0114190041ef` | 302 |
-| [`20261109-042245-cloud-sandbox`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261109-042245-cloud-sandbox/results.json) | 2026-11-09 04:22:45 | `cloud-sandbox` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `0f12aebd0a9c` | 222 |
-| [`20261108-192541-cloud-sandbox`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261108-192541-cloud-sandbox/results.json) | 2026-11-08 19:25:41 | `cloud-sandbox` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `d814ce5f7de3` | 9 |
+| run | recorded (UTC) | host | toolchain | commit | benchmarks | measurements |
+|---|---|---|---|---|---:|---:|
+| [`20261224-181241-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-181241-vm/results.json) | 2026-12-24 18:12:41 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `5444beb47df8` | 0 | 4178 |
+| [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) | 2026-12-24 06:42:25 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 696 | 0 |
+| [`20261224-052839-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-052839-vm/results.json) | 2026-12-24 05:28:39 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 342 | 0 |
+| [`20261224-043459-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-043459-vm/results.json) | 2026-12-24 04:34:59 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `21fdc7df103d` | 236 | 0 |
+| [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) | 2026-11-25 01:58:31 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `90b555bc0ef7` | 96 | 0 |
+| [`20261124-084024-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261124-084024-vm/results.json) | 2026-11-24 08:40:24 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `0114190041ef` | 302 | 0 |
+| [`20261109-042245-cloud-sandbox`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261109-042245-cloud-sandbox/results.json) | 2026-11-09 04:22:45 | `cloud-sandbox` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `0f12aebd0a9c` | 222 | 0 |
+| [`20261108-192541-cloud-sandbox`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261108-192541-cloud-sandbox/results.json) | 2026-11-08 19:25:41 | `cloud-sandbox` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `d814ce5f7de3` | 9 | 0 |

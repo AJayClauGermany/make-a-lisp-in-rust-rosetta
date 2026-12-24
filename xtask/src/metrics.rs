@@ -1,8 +1,10 @@
 //! The catalogue: every metric that can be recorded, and how to read it.
 //!
-//! The plan behind it is `docs/src/metrics.md`; `id` refers to its table. A
+//! The description behind it is `docs/src/metrics.md`; `id` refers to its table. A
 //! metric is added here and in the [`measure`](crate::measure) group that
-//! collects it; the scorecards and the compare page pick it up from this list.
+//! collects it; the scorecards and the explorer pick it up from this list.
+
+use crate::report::{duration, significant};
 
 /// Which direction is good.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -11,6 +13,16 @@ pub enum Better {
     Lower,
     /// A larger value is better.
     Higher,
+}
+
+impl Better {
+    /// The word used on the pages and in the explorer's data.
+    pub const fn label(self) -> &'static str {
+        match self {
+            Better::Lower => "lower",
+            Better::Higher => "higher",
+        }
+    }
 }
 
 /// How far a number travels.
@@ -43,7 +55,7 @@ impl Stability {
 pub struct Metric {
     /// The key in a run file, `<group>.<what>`.
     pub key: &'static str,
-    /// The row of the metrics plan it comes from.
+    /// The row of the metrics page's catalogue it belongs to.
     pub id: &'static str,
     /// The name shown.
     pub title: &'static str,
@@ -354,9 +366,53 @@ pub fn ratio(metric: &Metric, pairs: &[(f64, f64)]) -> Option<f64> {
     (metric.ratio && !logs.is_empty()).then(|| (logs.iter().sum::<f64>() / logs.len() as f64).exp())
 }
 
+/// A value in the metric's unit, scaled for reading.
+pub fn format(metric: &Metric, value: f64) -> String {
+    let scaled = |divisor: f64, unit: &str| format!("{} {unit}", significant(value / divisor));
+    match metric.unit {
+        "ns" => duration(value),
+        "ns/elem" => format!("{}/elem", duration(value)),
+        "ms" => duration(value * 1e6),
+        "s" => duration(value * 1e9),
+        "B" if value >= 1e6 => scaled(1e6, "MB"),
+        "B" if value >= 1e3 => scaled(1e3, "kB"),
+        "KiB" if value >= 1024.0 => scaled(1024.0, "MiB"),
+        "" => count(value),
+        unit => format!("{} {unit}", count(value)),
+    }
+}
+
+/// With thousands separators, and decimals only if there are any.
+pub fn count(value: f64) -> String {
+    if value.fract() != 0.0 && value < 1000.0 {
+        return significant(value);
+    }
+    let digits = format!("{value:.0}");
+    let mut out = String::new();
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn values_are_scaled_for_reading() {
+        let show = |key, value| format(find(key).unwrap(), value);
+        assert_eq!(show("run.suite", 12.5), "12.5 ms");
+        assert_eq!(show("build.debug", 0.5), "500 ms");
+        assert_eq!(show("size.binary", 491_944.0), "492 kB");
+        assert_eq!(show("alloc.peak", 96.0), "96 B");
+        assert_eq!(show("limit.depth", 131_072.0), "131,072 levels");
+        assert_eq!(show("scale.bytes", 41.25), "41.2 B/elem");
+        assert_eq!(show("deps.count", 0.0), "0 crates");
+    }
 
     #[test]
     fn keys_are_unique_and_described() {

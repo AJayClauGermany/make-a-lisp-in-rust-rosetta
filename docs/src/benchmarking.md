@@ -6,18 +6,19 @@ as data under `runs/`, and the [Results](results.md) page is generated from
 the newest run that measured components (and, for its Parts and Stacks
 sections, the newest runs that measured [parts](parts.md) and
 [stacks](stacks.md)). Nothing on that page is
-typed by hand.
+typed by hand. This page is about run time; [Metrics](metrics.md) covers what
+`cargo xtask measure` records.
 
 ## The pieces
 
 | piece | where | job |
 |-------|-------|-----|
 | workloads | `crates/mal-bench/src/corpus.rs` | the fixed mal forms, the evaluation `PROGRAMS`, the REPL session and symbol lists every row is measured on |
-| harness | `crates/mal-bench/src/lib.rs` | one generic Criterion bench per component trait: `reader`, `printer`, `env`, `evaluator`, `core_namespace`, `interpreter` |
-| bench lists | `crates/mal/benches/components.rs`, `parts.rs`, `stacks.rs` | every row listed in `crates/mal/src/stack.rs`, per component; every part listed in `crates/mal/src/parts.rs`; and whole stacks (see [Stacks](stacks.md)) |
+| harness | `crates/mal-bench/src/lib.rs` | one generic bench per component trait: `reader`, `printer`, `env`, `evaluator`, `core_namespace`, `interpreter`, over a `Harness` that times (Criterion) or counts (allocations, instructions) |
+| bench lists | `crates/mal/benches/suite/`, and `stacks.rs` | every row listed in `crates/mal/src/stack.rs`, per component; every part listed in `crates/mal/src/parts.rs`; and whole stacks (see [Stacks](stacks.md)) |
 | runner | `xtask/` | `cargo xtask bench` records a run; `cargo xtask report` renders the newest component, part and stack runs; `cargo xtask compare` diffs two runs |
 | data | `runs/<id>/results.json` | one file per run: host, toolchain, commit, command and every benchmark's statistics |
-| page | `docs/src/results.md` | generated; CI fails if it is stale |
+| pages | `docs/src/results.md`, `scorecards.md`, `explorer.md` | generated; CI fails if one is stale |
 | charts | `xtask/src/chart.rs` | inline SVG drawn from the same rows as each table: geometric-mean ratio to `std`, and a per-workload heatmap |
 
 The harness is a dev-dependency of `mal` and the runner a separate crate,
@@ -36,11 +37,11 @@ defines the free symbols the forms mention (`a`, `counter`,
 
 A row is benchmarked as soon as it is listed in `crates/mal/src/stack.rs`
 (see [Contributing](contributing.md)): the functions in
-`crates/mal/benches/components.rs` visit every row of their component with
+`crates/mal/benches/suite/components.rs` visit every row of their component with
 its type, and call the harness:
 
 ```rust
-impl PickReader for BenchReader<'_> {
+impl<H: Harness> PickReader for BenchReader<'_, H> {
     type Output = ();
     fn reader<R: ReaderRow>(self) {
         mal_bench::reader(self.0, R::IMPLEMENTATION, R::default);
@@ -139,8 +140,16 @@ their differences in view:
 refuses to read older runs rather than misreporting them. The statistics are
 Criterion's point estimates in nanoseconds per iteration.
 
-## What is not measured yet
+A run of `cargo xtask measure` has the same head and a list of `measurements`
+instead, one per line, plus the versions of the external `tools` and the git
+object id of the `lockfile`:
 
-Only run time is recorded. Allocations, instruction counts, build time,
-binary size and the rest are listed, with how to collect them, in the
-[metrics plan](metrics.md).
+```json
+{"metric":"alloc.blocks","implementation":"reader/nom","workload":"read_str/nested","value":12.0}
+{"metric":"run.startup","implementation":"reader/nom","value":1.4,"spread":0.1,"samples":100}
+{"metric":"run.suite","implementation":"reader/lexpr","skipped":"does not evaluate, so it cannot run programs"}
+```
+
+The value is the median where there are several samples, and `spread` is the
+distance between the quartiles (for `scale.time`, Criterion's mean and standard
+deviation). Units are in `xtask/src/metrics.rs`.

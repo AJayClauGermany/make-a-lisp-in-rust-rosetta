@@ -1,227 +1,197 @@
-# Metrics plan
+# Metrics
 
-What we intend to measure, how, and in what order. **Only run time is
-measured today**; everything else on this page is a to-do. The aim is to see
-where each crate does well on several axes, then analyse the results once
-they are being collected.
+What is measured beside run time, how, and what each number leaves out. The
+values are on the [scorecards](scorecards.md), and the
+[explorer](explorer.md) compares chosen crates on all of them at once.
+
+Every row and every part is measured **alone**: one implementation swapped
+into the interpreter, `std` everywhere else. Combinations are the next step;
+see [what is left](#what-is-left).
 
 ## Ground rules
 
 - **One metric, one question.** Metrics are reported side by side and never
   folded into one score, which would hide the trade-offs.
-- **Store raw values.** Ratios to `std`, rankings and interactions are
-  computed by `cargo xtask report`, so the analysis can change without
-  measuring again.
+- **Store raw values.** Ratios to `std` are computed by `cargo xtask report`,
+  so the analysis can change without measuring again.
 - **Say how far a number travels.** Each metric has a *stability* class:
   - *exact*: depends only on the source and `Cargo.lock`;
   - *toolchain*: repeats on the same `rustc`, target and CPU features,
     give or take randomly seeded hashers;
-  - *machine*: only comparable between runs on the same quiet host.
+  - *machine*: only comparable between runs on the same quiet host;
+  - *snapshot*: changes by itself, so the run's date belongs to it.
 - **A skipped measurement is recorded as skipped**, with the reason (tool
   missing, unsupported platform), never as zero or left silently absent.
 
 ## Catalogue
 
-*Level* is what a value is attached to: a **row** (one crate doing a
-component), a **part** (one crate doing a piece of a component) or a
-**stack** (a combination). See [Stacks](stacks.md) and [Parts](parts.md).
+*Group* is the argument of `cargo xtask measure` that records it.
 
-| id | metric | unit | tool | level | stability | status |
-|----|--------|------|------|-------|-----------|--------|
-| M1 | Run time: mean, median, std dev | ns | Criterion | row, part, stack | machine | **recorded** |
-| M2 | Throughput (derived from M1) | bytes or items/s | Criterion | row, part, stack | machine | **recorded** |
-| M3 | Highest mal step passed | step | conformance tests | row | exact | **from the registry**, checked by tests |
-| M4 | Dependencies pulled in, beyond `std`'s | crates | `cargo tree` | row, part | exact | to do |
-| M5 | Build scripts and proc macros pulled in | count | `cargo metadata` | row, part | exact | to do |
-| M6 | Declared minimum Rust version, licences | text | `cargo metadata` | row, part | exact | to do |
-| M7 | Adapter code needed to fit the trait | non-blank, non-comment, non-test lines | source scan | row, part | exact | to do |
-| M8 | Heap allocations and bytes requested | count, bytes | [dhat] | row, part, stack | toolchain | to do |
-| M9 | Peak live heap | bytes | [dhat] | row, part, stack | toolchain | to do |
-| M10 | Instructions executed, simulated cache misses | count | Valgrind via [gungraun] or [iai-callgrind] | row, part, stack | toolchain | to do |
-| M11 | Clean build time, debug and release | s | `cargo build` | row, part | machine | to do (debug is in the [methodology](methodology.md#measured)) |
-| M12 | Rebuild time after editing the adapter | s | `cargo build` | row, part | machine | to do |
-| M13 | Release binary size over `std` | bytes | release build, [cargo-bloat] for the split by crate | row, part | toolchain | to do (in the methodology) |
-| M14 | Generated LLVM IR | lines | [cargo-llvm-lines] | row, part | toolchain | to do |
-| M15 | Run time on the mal test suite | s | release `mal` | row | machine | to do (in the methodology) |
-| M16 | Start-up time | s | release `mal` on empty input | row, stack | machine | to do |
-| M17 | Peak resident memory of the process | bytes | `VmHWM` in `/proc`, or GNU `time -v` | row, stack | machine | to do |
-| M18 | Scaling: M1 and M8 at growing input sizes | per size | Criterion, dhat | row, part | as M1, M8 | to do |
-| M19 | Deepest nesting and recursion before failure | depth, and how it fails | a test driving a child process | row, part | toolchain | to do |
-| M20 | Recent downloads | count | crates.io API | row, part | dated snapshot | to do (in the methodology) |
-| M21 | `unsafe` in dependencies | count | [cargo-geiger] | row, part | exact | optional |
+| id | metric | unit | tool | group | stability |
+|----|--------|------|------|-------|-----------|
+| M1 | Run time: mean, median, std dev | ns | Criterion | `cargo xtask bench` | machine |
+| M2 | Throughput (derived from M1) | bytes or items/s | Criterion | `cargo xtask bench` | machine |
+| M3 | Highest mal step passed | step | conformance tests | from the registry | exact |
+| M4 | Third-party crates compiled | crates | `cargo metadata` | `meta` | exact |
+| M5 | Build scripts and proc macros among them | count | `cargo metadata` | `meta` | exact |
+| M6 | Declared minimum Rust version, licences | text | `cargo metadata` | `meta` | exact |
+| M7 | Adapter code needed to fit the trait | non-blank, non-comment, non-test lines | source scan | `meta` | exact |
+| M8 | Heap allocations and bytes requested | count, bytes | [dhat] | `alloc` | toolchain |
+| M9 | Peak live heap | bytes | [dhat] | `alloc` | toolchain |
+| M10 | Instructions executed, simulated L1 misses | count | Valgrind's callgrind | `instr` | toolchain |
+| M11 | Clean build time, debug and release | s | `cargo build` | `build` | machine |
+| M12 | Rebuild time after editing the adapter | s | `cargo build` | `build` | machine |
+| M13 | Size of an interpreter with only this swapped in | bytes | release build | `size` | toolchain |
+| M14 | Generated LLVM IR | lines | [cargo-llvm-lines] | `size` | toolchain |
+| M15 | Run time on the mal test suite | ms | whole process | `behaviour` | machine |
+| M16 | Start-up time | ms | whole process, empty input | `behaviour` | machine |
+| M17 | Peak resident memory of the process | KiB | `VmHWM` in `/proc` | `behaviour` | machine |
+| M18 | Scaling: time and bytes per element at growing sizes | per element | Criterion, dhat | `scale`, `alloc` | as M1, M8 |
+| M19 | Deepest nesting before failure, and how it fails | levels | child processes | `behaviour` | toolchain |
+| M20 | Recent downloads | count | crates.io API | `downloads` | snapshot |
+| M21 | `unsafe` expressions in dependencies | count | [cargo-geiger] | `unsafe` | exact |
 
-Line editors are not part of a stack and are not timed. M4–M7, M11–M14 and
-M20 are what they can be compared on.
+## Recording them
 
-## How to collect each group
-
-### From metadata (M3–M7, M20)
-
-Nothing is executed, so these are cheap and a good first step.
-
-- M4: `cargo tree -p <package> -e normal,build --prefix none`, count unique
-  crates, subtract the `std` row's. M5 and M6 come from
-  `cargo metadata`.
-- M7: scan `comparisons/<kind>/<crate>/`, grammar files included (`.pest`,
-  `.lalrpop`), leaving out tests. It is a proxy for effort, not a quality
-  score. A crate that exports both a row and a part shares one count.
-- M20 needs the network and changes daily, so record the date with it.
-
-### Allocations (M8, M9)
-
-- A separate bench target with `dhat::Alloc` as the global allocator, so
-  counting never slows the timing benches. The crate provides the allocator,
-  so our code stays within `unsafe_code = "deny"`.
-- Reuse the workloads in `mal_bench::corpus`. Warm up once, measure one
-  iteration, and report setup separately from the steady state.
-- [stats_alloc] is a lighter alternative but does not track the peak.
-- Stacks must be monomorphised, as for timing: `mal::dynamic` adds its own
-  allocations.
-
-### Instruction counts (M10)
-
-- Needs Valgrind (Linux) and a runner binary whose version matches the
-  library. The same workloads again, one bench target.
-- [gungraun] is the maintained successor of [iai-callgrind], but 0.20.2
-  needs Rust 1.88 and this workspace supports 1.85. CI's MSRV job checks
-  every workspace target, so either put these benches in a package that job
-  excludes, or use `iai-callgrind` 0.16.2 (Rust 1.74).
-- Counts are not time. They are a low-noise second opinion, most useful where
-  M1 differences are within the spread.
-- Randomly seeded hashers make counts vary slightly. Record the variation
-  rather than forcing a seed the crate would not use.
-
-### Builds (M11–M14)
-
-- M11: run `cargo fetch` first, then build with an empty
-  `--target-dir` each time, repeat at least three times, keep the median.
-  Report the raw value and the difference from `std`. `cargo build -p
-  <package>` already works for this; `--timings` shows where the time goes.
-- M13 and M14 need a binary that *uses* the row. `mal` links every row, so
-  generate one small probe binary per row or part, with the `std` choice for
-  everything else. Generic code is only compiled where it is instantiated, so
-  measuring the row's library alone would miss most of it. The alternative,
-  a cargo feature per row in `mal`, is more to maintain.
-- [cargo-bloat] needs symbols: set `CARGO_PROFILE_RELEASE_STRIP=false`.
-
-### Behaviour and scale (M15–M19)
-
-- M15–M17 run the release `mal` with `--<component> <name>`.
-- M18: several sizes per workload, for example environments of 4, 8, 64 and
-  1024 bindings, so that the point where rankings cross is visible
-  (`smallvec`'s linear scan against hashing).
-- M19: a crash is a result, so each probe runs in its own process.
-
-## Which combinations
-
-There are about 1,200 combinations of rows and 25 million with parts, so not
-every metric can cover everything.
-
-| set | size | metrics |
-|-----|------|---------|
-| each row and part alone | one per implementation | all that apply |
-| `sweep` and `parts` stacks | each swapped into `std` | M1, M8–M10, M16, M17 |
-| chosen interactions, e.g. `reader=* env=*` | hundreds | M8–M10 (M1 on a quiet host) |
-| `pairwise` | about 340 | correctness only: stacks with parts run through trait objects |
-| `all` rows | about 1,200 | on request |
-
-Add a larger set only once a smaller one has shown an interaction worth
-following.
-
-## Automating it
-
-**One run, one file.** Keep `runs/<id>/results.json`. Add a `measurements`
-list beside `benchmarks`, defaulting to empty so that existing runs still
-load under the same schema:
-
-```json
-{
-  "metric": "alloc.bytes",
-  "unit": "B",
-  "level": "row",
-  "implementation": "reader/nom",
-  "workload": "read_str/nested",
-  "value": 0,
-  "samples": 1,
-  "skipped": null
-}
+```bash
+cargo xtask measure --tools        # what is installed, and how to get the rest
+cargo xtask measure all            # every group; about 1.5 hours on 4 CPUs
+cargo xtask measure meta alloc     # just these groups
+cargo xtask measure all --only reader/nom,env/fnv   # a new crate, with its std
+cargo xtask measure all --only std --quick          # check that it all works
 ```
 
-The run also records the versions of the external tools used. A
-`Cargo.lock` hash would tell whether two runs built the same dependencies.
+The first groups count and do not mind a busy machine. `behaviour`, `build`
+and `scale` are timings: leave the machine alone while they run. The run file
+is written after every group, so an interrupted run keeps what it has. A group
+whose tool is missing is recorded as skipped, and the command fails at the end
+to say so.
 
-**One command per group, one for everything.**
+The list of rows and parts comes from the registry, so a new crate is picked
+up without an edit here. The exception is a new line editor or a new *kind* of
+part, which `xtask/src/measure/probe.rs` has to be told how to construct; a
+test fails until it is.
 
-```text
-cargo xtask measure meta|alloc|instr|build|size|behaviour
-cargo xtask measure all        # every group whose tools are present
-cargo xtask bench              # unchanged: the timing runs
-```
+A partial run hides nothing: the pages take each implementation from the
+newest run that measured it together with `std`, and divide by the `std` of
+that same run.
 
-Each takes a filter and a stack spec, as `bench` does, and reads its list of
-rows and parts from the registry, so a new crate is picked up with no edit
-here.
+## How each group works, and its limits
 
-**Report.** As today with components, parts and stacks, take each metric from
-the newest run that contains it, so a partial run never hides older numbers.
-Give each metric its own table and chart.
+### `meta`: M4 to M7
 
-**CI.** Run `meta` and a smoke test of each harness on every pull request.
-Collect the *toolchain* metrics in a scheduled or manual job that uploads the
-run file. Leave *machine* metrics to a named quiet host, as now.
+Read from `cargo metadata` and the sources; nothing is executed.
 
-## To do
+- Dependencies count build-time crates too, because they have to compile. The
+  packages of this workspace are not counted.
+- The minimum Rust version is the highest any dependency *declares*; a crate
+  that declares none may need more.
+- Adapter lines include grammar files and are a proxy for effort, not a
+  quality score. A row crate that also exports a part shares some code
+  between them; the part counts only its own file.
 
-Ordered so that each step is useful by itself.
+### `alloc` and `instr`: M8 to M10
 
-**1. Plumbing**
-- [ ] Add `measurements` to the run file, with tool versions.
-- [ ] Add `cargo xtask measure`, with skip-with-reason.
-- [ ] Render a table per metric, taking the newest run that has it.
+`crates/mal/benches/allocations.rs` and `instructions.rs` run the same
+workloads as the timings (`crates/mal/benches/suite/`), once to warm up and
+once counted, without the setup.
 
-**2. Cheap, exact metrics**
-- [ ] M4 dependencies, M5 build scripts and proc macros, M6 MSRV and licences.
-- [ ] M7 adapter lines.
-- [ ] Show M3 alongside them.
+- Allocation counts repeat exactly. Randomly seeded hashers move instruction
+  counts slightly.
+- Instructions are not time: they say nothing about vector width, branch
+  prediction or real caches. They are the low-noise second opinion where run
+  times are within their spread.
+- Callgrind is called directly rather than through gungraun or
+  iai-callgrind. The first needs Rust 1.88, above this workspace's 1.85, and
+  the second lists benchmarks in static macros, which cannot follow the
+  registry.
+- Cache misses are simulated from the host's cache sizes. Differences of a
+  few misses are noise.
 
-**3. Memory**
-- [ ] Allocation bench target: M8 and M9 for rows and parts.
-- [ ] Extend to the `sweep` stacks.
+### `size` and `behaviour`: M13 to M17, M19
 
-**4. Build cost**
-- [ ] M11 clean build time, debug and release.
-- [ ] Probe binary generator.
-- [ ] M13 binary size, M14 LLVM lines, M12 rebuild time.
+The `mal` binary links every row, so nothing about the process belongs to one
+of them. Instead, a *probe* is generated for each implementation under
+`target/measure/probes/`: the REPL with that one swapped in, depending on
+nothing else, built with the workspace's release profile. This was chosen over
+a cargo feature per row, which would be more to maintain by hand.
 
-**5. Instruction counts**
-- [ ] Decide between gungraun and iai-callgrind (the MSRV question above).
-- [ ] M10 for rows and parts, then the `sweep` stacks.
+- M14 counts the probe plus the adapter's crate before optimisation, not the
+  library's own non-generic code.
+- M15 and M16 are the median of 100 processes, taken in turns, so a slow spell
+  of the machine hits every one of them. Both are a few milliseconds and
+  mostly the process itself; small differences mean nothing.
+- M17 is dominated by the binary and the allocator's first pages.
+- M19 doubles the depth until the process fails, then narrows it to 1%, up to
+  131,072. What is nested depends on the slot: source text for readers and
+  lexers, a value for printers, calls for environments, evaluators and their
+  parts. The limit is that of an 8 MiB main-thread stack. *Crashes* means a
+  stack overflow; *reports an error* means the interpreter survived.
 
-**6. Behaviour and scale**
-- [ ] M15 suite time, M16 start-up, M17 resident memory.
-- [ ] M18 size sweeps, M19 depth limits.
+### `build`: M11 and M12
 
-**7. Context**
-- [ ] M20 downloads; decide whether M21 is worth a slow extra tool.
+`cargo build -p <package>` into an empty directory, three times in turns, with
+the sources already downloaded. Dependencies build in parallel, so this is
+wall-clock time on the host's number of CPUs, not work done. Implementations
+that share a package, such as the parts in `mal-parts`, share its time.
 
-**Then:** analysis, which this plan deliberately leaves out.
+### `scale`: M18
 
-## Open decisions
+Lists of 10 to 10,000 items, scopes of 4 to 1,024 bindings and texts of 16 to
+65,536 bytes, reported per element, so a flat line is linear growth. The
+scorecards compare only the largest size; the explorer draws all of them,
+because where two lines cross is the interesting part.
 
-- Probe binaries or per-row cargo features for M13 and M14.
-- gungraun or iai-callgrind for M10.
-- Whether CI should fail when an exact or toolchain metric regresses, or only
-  report it.
-- Whether the global allocator becomes a [stack axis](stacks.md), which would
-  multiply M1 and M17 but not M8 or M9.
+### `unsafe` and `downloads`: M20 and M21
 
-Tool versions and their minimum Rust versions were checked on crates.io on
-2026-12-24.
+- cargo-geiger counts expressions inside `unsafe` in the dependencies that
+  reach the binary. The count says how much there is to trust, not whether it
+  is right; `std` has plenty that is not counted.
+- Downloads are of the headline crate over 90 days. Most are other crates'
+  dependencies and CI, so they measure how embedded a crate is.
+
+## Reading a ratio
+
+A ratio is the geometric mean over the workloads of the value divided by
+`std`'s. Counts that can be zero have a small constant added to both sides
+first (one allocation, sixteen bytes, one dependency), so that 0 against 1 is
+a difference and not infinity. The constants are in `xtask/src/metrics.rs`.
+
+The line editors' `std` is part of the `mal` crate, so there is nothing to
+divide their build times by; the scorecards show the plain values.
+
+## Why no charting crate
+
+The charts are SVG written by `xtask` and, in the explorer, about 600 lines of
+JavaScript in `docs/src/explorer.js`. The Rust crates were checked on
+2026-12-24:
+
+| crate | why not |
+|---|---|
+| [charming] 0.7.0 | has radar charts, but needs Rust 1.98.1 and ECharts (about 1 MB) in the page |
+| [plotly] 0.14.1 | has radar charts, but puts about 3 MB of plotly.js in the page |
+| [plotters] 0.3.7 | static images only, so nothing to switch on and off, and no radar |
+
+All of them would draw the charts in the browser with JavaScript anyway if
+they are to be interactive.
+
+## What is left
+
+- [ ] **Combinations.** `sweep` and chosen interactions such as
+  `reader=* env=*` for M8 to M10, then M1 on a quiet host. There are about
+  1,200 combinations of rows and 25 million with parts, so add a larger set
+  only once a smaller one has shown an interaction worth following.
+- [ ] **M13 by crate**, with [cargo-bloat]: which dependency the bytes come
+  from.
+- [ ] Decide whether CI should fail when an exact or toolchain metric gets
+  worse, or only report it.
+- [ ] Decide whether the global allocator becomes a [stack axis](stacks.md).
+  It would multiply M1 and M17 but not M8 or M9.
 
 [dhat]: https://crates.io/crates/dhat
-[stats_alloc]: https://crates.io/crates/stats_alloc
-[gungraun]: https://crates.io/crates/gungraun
-[iai-callgrind]: https://crates.io/crates/iai-callgrind
 [cargo-bloat]: https://crates.io/crates/cargo-bloat
 [cargo-llvm-lines]: https://crates.io/crates/cargo-llvm-lines
 [cargo-geiger]: https://crates.io/crates/cargo-geiger
+[charming]: https://crates.io/crates/charming
+[plotly]: https://crates.io/crates/plotly
+[plotters]: https://crates.io/crates/plotters

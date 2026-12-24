@@ -92,9 +92,12 @@ jobs:
       # Runs every benchmark once, so a broken bench fails here rather than
       # at the next `cargo xtask bench`.
       - run: cargo test -p mal --benches
-      # docs/src/results.md is generated from runs/ and the registry; it has
-      # to be committed current.
+      # The results, scorecards and explorer pages are generated from runs/ and
+      # the registry; they have to be committed current.
       - run: cargo xtask report --check
+      # The groups of the other metrics that need no extra tool and no build
+      # per implementation, so that they keep working.
+      - run: cargo xtask measure meta alloc --quick --no-report
 
   deny:
     name: cargo-deny

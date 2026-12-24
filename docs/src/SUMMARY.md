@@ -5,7 +5,7 @@
 # The comparison
 
 - [Methodology](methodology.md)
-- [Metrics plan](metrics.md)
+- [Metrics](metrics.md)
 - [The Make-a-Lisp steps](mal-steps.md)
 - [Architecture](architecture.md)
 - [Benchmarking](benchmarking.md)
@@ -26,6 +26,8 @@
 # Results
 
 - [Results](results.md)
+- [Scorecards](scorecards.md)
+- [Explorer](explorer.md)
 
 ---
 

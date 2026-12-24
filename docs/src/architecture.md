@@ -10,13 +10,15 @@ crates/mal-parts       components assembled from parts, and every part that need
 crates/mal-testkit     unit checks every reader, printer and env row and every part runs (dev-only)
 crates/mal             the stepA binary assembled from rows; stack.rs, the single list
                        of rows and how any combination of them is built; run-time row
-                       selection; the registry; benches/ (components, stacks);
+                       selection; the registry; benches/ (components, parts, stacks,
+                       scaling, allocations, instructions);
                        tests/conformance.rs, the mal test suite; tests/stacks.rs
-crates/mal-bench       the benchmark harness: fixed workloads, one Criterion bench per trait
+crates/mal-bench       the benchmark harness: fixed workloads, one bench per trait
 comparisons/<c>/<x>    one crate per component/crate pair: mal-traits, mal-types and the crate
 comparisons/<p>/<x>    the same for a crate that only does one part of a component
-xtask                  cargo xtask bench | report | compare: runs/ in, docs/src/results.md out
-runs/<id>/             one results.json per recorded benchmark run
+xtask                  cargo xtask bench | measure | report | compare: runs/ in, the results,
+                       scorecards and explorer pages out
+runs/<id>/             one results.json per recorded run
 ```
 
 ## `mal-traits`
@@ -117,7 +119,9 @@ generator read.
 
 Comparison crates are timed from here too: `benches/components.rs` runs
 the matching harness function for every row in the `stack` lists, and
-`benches/stacks.rs` times whole stacks. Criterion,
+`benches/stacks.rs` times whole stacks. `benches/suite/` is the list of
+workloads that the timings share with `allocations.rs` and
+`instructions.rs`, which count instead. Criterion, dhat,
 `mal-bench` and the test dependencies are dev-dependencies only, so they
 never reach the binary.
 
@@ -126,10 +130,12 @@ never reach the binary.
 `mal-bench` holds the fixed workloads (`corpus`) and one generic Criterion
 benchmark per component trait, each recording under the group
 `<component>/<implementation>` so results can be joined back to the registry.
-`xtask` is the runner: `cargo xtask bench` records a run as
-`runs/<id>/results.json`, `cargo xtask report` renders the newest runs and the
-registry into `docs/src/results.md`, and `cargo xtask compare` diffs two
-runs. Their third-party dependencies (Criterion, serde) never reach the
+The benchmarks are generic over `mal_bench::Harness`, so the same workloads
+can be timed by Criterion or counted. `xtask` is the runner: `cargo xtask
+bench` records timings as `runs/<id>/results.json`, `cargo xtask measure`
+records [every other metric](metrics.md) in the same format, `cargo xtask
+report` renders the newest runs and the registry into the results, scorecards
+and explorer pages, and `cargo xtask compare` diffs two runs. Their third-party dependencies (Criterion, serde) never reach the
 `mal` binary. See [Benchmarking](benchmarking.md).
 
 ## Comparison crates

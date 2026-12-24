@@ -1,6 +1,6 @@
 //! The same jobs at growing input sizes.
 //!
-//! The [`corpus`](crate::corpus) has one size of everything, which hides where
+//! The [`corpus`] has one size of everything, which hides where
 //! rankings cross: a linear scan beats hashing in a scope of four symbols and
 //! loses badly in one of a thousand. Every workload here is called
 //! `scale/<what>/<size>` and declares its size as the number of
