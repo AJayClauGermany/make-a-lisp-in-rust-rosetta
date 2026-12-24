@@ -24,8 +24,8 @@ const RED_ZONE: usize = 128 * 1024;
 const SEGMENT: usize = 2 * 1024 * 1024;
 
 impl StackGuard for StackerGuard {
-    fn enter<R>(&self, f: impl FnOnce() -> R) -> Result<R, DepthExceeded> {
-        Ok(stacker::maybe_grow(RED_ZONE, SEGMENT, f))
+    fn enter<R>(&self, f: impl FnOnce() -> R, _: impl FnOnce(DepthExceeded) -> R) -> R {
+        stacker::maybe_grow(RED_ZONE, SEGMENT, f)
     }
 }
 
@@ -46,8 +46,8 @@ mod tests {
             if levels == 0 {
                 return 0;
             }
-            let below = StackerGuard.enter(|| nest(levels - 1));
-            below.expect("stacker never refuses") + u32::from(frame[0])
+            let below = StackerGuard.enter(|| nest(levels - 1), |e| panic!("{e}"));
+            below + u32::from(frame[0])
         }
         // 50 MB of frames on a test thread's 2 MB stack.
         assert_eq!(nest(50_000), 50_000);

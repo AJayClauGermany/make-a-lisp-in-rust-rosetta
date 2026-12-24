@@ -18,8 +18,8 @@ part_row! { NoGuard: StackGuard, "std", &[], "none: deep recursion aborts the pr
 
 impl StackGuard for NoGuard {
     #[inline]
-    fn enter<R>(&self, f: impl FnOnce() -> R) -> Result<R, DepthExceeded> {
-        Ok(f())
+    fn enter<R>(&self, f: impl FnOnce() -> R, _: impl FnOnce(DepthExceeded) -> R) -> R {
+        f()
     }
 }
 
@@ -59,7 +59,7 @@ impl Default for DepthLimit {
 }
 
 impl StackGuard for DepthLimit {
-    fn enter<R>(&self, f: impl FnOnce() -> R) -> Result<R, DepthExceeded> {
+    fn enter<R>(&self, f: impl FnOnce() -> R, refuse: impl FnOnce(DepthExceeded) -> R) -> R {
         /// Leaves the level again however `f` ends, so a panic that is caught
         /// further out does not use up depth for good.
         struct Leave<'a>(&'a Cell<usize>);
@@ -69,11 +69,11 @@ impl StackGuard for DepthLimit {
             }
         }
         if self.depth.get() >= self.limit {
-            return Err(DepthExceeded { limit: self.limit });
+            return refuse(DepthExceeded { limit: self.limit });
         }
         self.depth.set(self.depth.get() + 1);
         let _leave = Leave(&self.depth);
-        Ok(f())
+        f()
     }
 }
 
@@ -143,7 +143,7 @@ mod tests {
             if levels == 0 {
                 return Ok(());
             }
-            guard.enter(|| nest(guard, levels - 1))?
+            guard.enter(|| nest(guard, levels - 1), Err)
         }
         let guard = DepthLimit::new(3);
         assert_eq!(nest(&guard, 3), Ok(()));
@@ -152,7 +152,7 @@ mod tests {
         assert_eq!(nest(&guard, 3), Ok(()));
         let clone = guard.clone();
         assert_eq!(
-            guard.enter(|| nest(&clone, 3)).unwrap(),
+            guard.enter(|| nest(&clone, 3), Err),
             Err(DepthExceeded { limit: 3 })
         );
     }

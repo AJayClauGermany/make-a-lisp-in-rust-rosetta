@@ -225,9 +225,10 @@ pub fn check_stack_guard<G: StackGuard>(guard: &G) {
         if levels == 0 {
             return 0;
         }
-        1 + guard
-            .enter(|| nest(guard, levels - 1))
-            .expect("ordinary nesting is allowed")
+        1 + guard.enter(
+            || nest(guard, levels - 1),
+            |e| panic!("ordinary nesting is refused: {e}"),
+        )
     }
     assert_eq!(nest(guard, 500), 500);
 }

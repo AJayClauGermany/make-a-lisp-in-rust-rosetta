@@ -386,6 +386,9 @@ suite rather than of the traits.
   runaway recursion into an error `try*` catches, and `stacker` recurses until
   memory runs out. One level costs about 7 KiB of stack in a debug build,
   which is why the limit defaults to 500.
+  The first version of `enter` returned a `Result` around the evaluation's
+  own, and that alone made evaluation 1.3 to 1.6 times as slow with the guard
+  that does nothing. Now the guard returns what the evaluation returns.
 - **Hiding an environment costs an allocation per scope.** `child` returns the
   environment's own type, so `Env` cannot be a trait object. `DynEnv` boxes
   each child again. The other components are hidden for one indirect call.

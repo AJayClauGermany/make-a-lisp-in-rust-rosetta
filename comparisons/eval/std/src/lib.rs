@@ -94,8 +94,7 @@ where
 
     fn eval(&self, ast: Value, env: &E) -> Result<Value> {
         self.guard
-            .enter(|| self.run(ast, env))
-            .unwrap_or_else(|e| Err(MalError::msg(e.to_string())))
+            .enter(|| self.run(ast, env), |e| Err(MalError::msg(e.to_string())))
     }
 }
 

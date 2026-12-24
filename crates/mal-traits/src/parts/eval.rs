@@ -29,8 +29,12 @@ impl std::error::Error for DepthExceeded {}
 /// Clones share their state, because an evaluator is cloned into each closure
 /// it creates.
 pub trait StackGuard: Clone {
-    /// Run `f`, which is one evaluation nested in the current one.
-    fn enter<R>(&self, f: impl FnOnce() -> R) -> Result<R, DepthExceeded>;
+    /// Run `f`, which is one evaluation nested in the current one, or return
+    /// what `refuse` makes of the error if that is too deep.
+    ///
+    /// The result is `f`'s own and not a `Result` around it: wrapping one
+    /// made every evaluation about half as slow again, whatever the guard.
+    fn enter<R>(&self, f: impl FnOnce() -> R, refuse: impl FnOnce(DepthExceeded) -> R) -> R;
 }
 
 /// Is told about every form just before it is evaluated.

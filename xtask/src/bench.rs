@@ -125,7 +125,13 @@ pub fn run(args: &[String]) -> Result<()> {
             rustc: rustc_version(),
         },
         commit: git(&root, &["rev-parse", "--short=12", "HEAD"]),
-        dirty: git(&root, &["status", "--porcelain"]).is_some_and(|s| !s.is_empty()),
+        // Runs recorded earlier and not committed yet do not change what is
+        // measured.
+        dirty: git(
+            &root,
+            &["status", "--porcelain", "--", ".", ":!runs", ":!docs"],
+        )
+        .is_some_and(|s| !s.is_empty()),
         command,
         benchmarks,
     };
