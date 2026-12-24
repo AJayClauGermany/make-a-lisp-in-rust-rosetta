@@ -8,6 +8,57 @@ Every row and every part is measured **alone**: one implementation swapped
 into the interpreter, `std` everywhere else. Combinations are the next step;
 see [what is left](#what-is-left).
 
+## What the first run shows
+
+From the runs of 2026-12-24 on one 4-CPU virtual machine. Speed alone would
+have hidden most of this.
+
+**Readers**
+
+- **`logos` is the only parser crate faster than the hand-written `std`**
+  (0.74×). It pays elsewhere: 12 dependencies, ten times the build time, and
+  it crashes on input nested a third as deep.
+- **`peg` is the cheapest to write and to trust**: 41% less adapter code than
+  `std`, no `unsafe` in its dependencies, 1.3× the time.
+- **`lalrpop` is slow per call, not per item.** Reading 10 items costs 1,382 ns
+  each and reading 10,000 costs 139 ns, against 74 and 80 for `std`. On the
+  short forms of the corpus that looks like 18×.
+- **`winnow` allocates 48 times `std`'s bytes on 10,000 items**, and nothing
+  unusual on short input. Its `escaped` parser reserves room for the whole
+  remaining input at every string literal.
+- **Nesting ranks them differently again.** `combine` overflows the stack at
+  3,000 levels and `std` at 20,000, while `chumsky`, `lalrpop` and `stacker`
+  reach 104,000. All three stop at the same depth, so what stops them is
+  probably not the reader.
+- **`regex` and `lalrpop` make the interpreter 4.0× and 2.8× as large** and add
+  80% and 44% to its start-up.
+
+**Environments**
+
+- **The fast hashers are nearly free wins.** `rustc-hash`, `foldhash` and `fnv`
+  take 24 to 32% off run time with one dependency each, no more allocations, and
+  next to no change in size or build time.
+- **`smallvec` depends on the size.** Its linear scan defines a variable at a
+  third of `std`'s cost in scopes of up to 16, and looks one up at 49 times
+  the cost in a scope of 1,024. `btree` crosses over at about 256 when
+  defining.
+- **`xxhash-rust` as a hasher shortens the deepest recursion by 39%**: its
+  state is large, and it is on the stack of every call.
+
+**The rest**
+
+- **`memchr` escapes strings at a fifth of the cost** of `std` on long text,
+  with less adapter code.
+- **`stacker` removes the recursion limit** (none found up to 131,072 calls)
+  for 17% more time; `limit` costs about the same and stops at 496 calls, with
+  an error instead of a crash.
+- **`quanta` adds 50% to start-up**, the one crate that does so without adding
+  size.
+- **Start-up, resident memory and the test suite barely tell the others apart.**
+  They are dominated by the process itself.
+- **Instructions mostly agree with time**, and are worth a look where they do
+  not: the `limit` guard executes 2% more instructions and takes 22% longer.
+
 ## Ground rules
 
 - **One metric, one question.** Metrics are reported side by side and never
@@ -55,7 +106,7 @@ see [what is left](#what-is-left).
 
 ```bash
 cargo xtask measure --tools        # what is installed, and how to get the rest
-cargo xtask measure all            # every group; about 1.5 hours on 4 CPUs
+cargo xtask measure all            # every group; about 50 minutes on 4 CPUs
 cargo xtask measure meta alloc     # just these groups
 cargo xtask measure all --only reader/nom,env/fnv   # a new crate, with its std
 cargo xtask measure all --only std --quick          # check that it all works
@@ -120,7 +171,8 @@ a cargo feature per row, which would be more to maintain by hand.
   library's own non-generic code.
 - M15 and M16 are the median of 100 processes, taken in turns, so a slow spell
   of the machine hits every one of them. Both are a few milliseconds and
-  mostly the process itself; small differences mean nothing.
+  mostly the process itself. Practically identical `std` interpreters
+  measured 14.0 to 15.5 ms on the suite, so read nothing into 10%.
 - M17 is dominated by the binary and the allocator's first pages.
 - M19 doubles the depth until the process fails, then narrows it to 1%, up to
   131,072. What is nested depends on the slot: source text for readers and
@@ -132,8 +184,9 @@ a cargo feature per row, which would be more to maintain by hand.
 
 `cargo build -p <package>` into an empty directory, three times in turns, with
 the sources already downloaded. Dependencies build in parallel, so this is
-wall-clock time on the host's number of CPUs, not work done. Implementations
-that share a package, such as the parts in `mal-parts`, share its time.
+wall-clock time on the host's number of CPUs, not work done. The parts that
+need no crate all live in `mal-parts` and share its build time, so parts get
+plain seconds and no ratio to `std`.
 
 ### `scale`: M18
 
@@ -158,7 +211,7 @@ first (one allocation, sixteen bytes, one dependency), so that 0 against 1 is
 a difference and not infinity. The constants are in `xtask/src/metrics.rs`.
 
 The line editors' `std` is part of the `mal` crate, so there is nothing to
-divide their build times by; the scorecards show the plain values.
+divide their build times by either; the scorecards show the plain values.
 
 ## Why no charting crate
 

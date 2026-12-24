@@ -75,6 +75,9 @@ pub struct Metric {
     pub largest_size: bool,
     /// Whether dividing by `std`'s value means anything.
     pub ratio: bool,
+    /// Whether it does for parts as well. Their `std` choices share one
+    /// package, so its build time belongs to none of them.
+    pub part_ratio: bool,
     /// One sentence on what the number is.
     pub what: &'static str,
 }
@@ -90,6 +93,7 @@ const BASE: Metric = Metric {
     smooth: 0.0,
     largest_size: false,
     ratio: true,
+    part_ratio: true,
     what: "",
 };
 
@@ -241,6 +245,7 @@ pub const ALL: &[Metric] = &[
         axis: Some("Build time"),
         unit: "s",
         stability: Stability::Machine,
+        part_ratio: false,
         what: "building the adapter and all its dependencies from nothing",
         ..BASE
     },
@@ -250,6 +255,7 @@ pub const ALL: &[Metric] = &[
         title: "Clean build, debug",
         unit: "s",
         stability: Stability::Machine,
+        part_ratio: false,
         what: "the same without optimisation",
         ..BASE
     },
@@ -260,6 +266,7 @@ pub const ALL: &[Metric] = &[
         axis: Some("Rebuild time"),
         unit: "s",
         stability: Stability::Machine,
+        part_ratio: false,
         what: "a debug build after touching the adapter",
         ..BASE
     },
@@ -382,6 +389,14 @@ pub fn format(metric: &Metric, value: f64) -> String {
     }
 }
 
+/// The same for a narrow cell: things that are counted go without their name.
+pub fn brief(metric: &Metric, value: f64) -> String {
+    match metric.unit {
+        "ns" | "ns/elem" | "ms" | "s" | "B" | "KiB" => format(metric, value),
+        _ => count(value),
+    }
+}
+
 /// With thousands separators, and decimals only if there are any.
 pub fn count(value: f64) -> String {
     if value.fract() != 0.0 && value < 1000.0 {
@@ -412,6 +427,8 @@ mod tests {
         assert_eq!(show("limit.depth", 131_072.0), "131,072 levels");
         assert_eq!(show("scale.bytes", 41.25), "41.2 B/elem");
         assert_eq!(show("deps.count", 0.0), "0 crates");
+        assert_eq!(brief(find("limit.depth").unwrap(), 19_968.0), "19,968");
+        assert_eq!(brief(find("build.debug").unwrap(), 2.0), "2.00 s");
     }
 
     #[test]

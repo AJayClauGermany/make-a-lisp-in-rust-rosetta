@@ -124,7 +124,7 @@ fn cell(metric: &Metric, entry: &Entry, score: Option<&Score>) -> Cell {
     if entry.name == BASELINE {
         return Cell {
             cost: None,
-            label: single.map_or_else(|| times(1.0), |p| metrics::format(metric, p.value)),
+            label: single.map_or_else(|| times(1.0), |p| metrics::brief(metric, p.value)),
             tip: format!("{at}: the baseline"),
             kind: CellKind::Baseline,
         };
@@ -132,8 +132,8 @@ fn cell(metric: &Metric, entry: &Entry, score: Option<&Score>) -> Cell {
     let Some(ratio) = score.and_then(|s| s.ratio(metric)) else {
         return Cell {
             cost: None,
-            label: single.map_or_else(|| "?".to_owned(), |p| metrics::format(metric, p.value)),
-            tip: format!("{at}: {BASELINE} has nothing to compare with"),
+            label: single.map_or_else(|| "?".to_owned(), |p| metrics::brief(metric, p.value)),
+            tip: format!("{at}: {BASELINE} has nothing comparable"),
             kind: CellKind::Value,
         };
     };

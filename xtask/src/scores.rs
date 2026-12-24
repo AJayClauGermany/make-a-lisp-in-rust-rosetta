@@ -286,7 +286,11 @@ fn score(runs: &[Indexed], slot: Slot, name: &'static str, metric: &Metric) -> O
     else {
         return reason(runs, slot, name, metric).map(Score::Skipped);
     };
-    let std = indexed.points(slot, BASELINE, metric);
+    let std = if metric.part_ratio || matches!(slot, Slot::Component(_)) {
+        indexed.points(slot, BASELINE, metric)
+    } else {
+        Vec::new()
+    };
     let mut points = indexed.points(slot, name, metric);
     for point in &mut points {
         point.std = std
@@ -403,6 +407,28 @@ pub mod tests {
         let fnv = hasher.get(metric, "fnv").unwrap();
         assert!((fnv.ratio(metric).unwrap() - 2.0).abs() < 1e-9);
         assert_eq!(fnv.points()[0].workload, "scale/get/16");
+    }
+
+    /// The `std` parts share a package, so their build time compares nothing.
+    #[test]
+    fn parts_have_no_build_ratio() {
+        let build = |name, value| Measurement::new("build.debug", name, value);
+        let slots = collect(&[run(
+            "1",
+            vec![
+                build("hasher/std", 2.0),
+                build("hasher/fnv", 1.0),
+                build("env/std", 2.0),
+                build("env/fnv", 1.0),
+            ],
+        )]);
+        let metric = metrics::find("build.debug").unwrap();
+        let ratio = |slot: Slot| {
+            let slot = slots.iter().find(|s| s.slot == slot).unwrap();
+            slot.get(metric, "fnv").unwrap().ratio(metric)
+        };
+        assert_eq!(ratio(Slot::Part(Part::Hasher)), None);
+        assert_eq!(ratio(Slot::Component(Component::Env)), Some(0.5));
     }
 
     #[test]

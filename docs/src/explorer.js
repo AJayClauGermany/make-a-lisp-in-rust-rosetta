@@ -280,17 +280,19 @@
     const turn = to >= from ? to - r : to + r;
     return `M${at(from)},${at(top)}H${at(turn)}Q${at(to)},${at(top)} ${at(to)},${at(top + r)}V${at(bottom - r)}Q${at(to)},${at(bottom)} ${at(turn)},${at(bottom)}H${at(from)}Z`;
   };
+  // Whether anything but std itself has a ratio in the chosen metric.
+  const relative = () => scoresOf(state.metric).ratios.some((r, i) => r !== null && slot().names[i] !== STD);
   const bars = () => {
     const metric = METRICS.get(state.metric);
     const scores = scoresOf(state.metric);
     const one = scores.workloads.length === 1 || state.workload;
-    const values = state.values && one;
+    const values = one && (state.values || !relative());
     const rows = slot().names.map((name, i) => {
       const looked = look(state.metric, i, state.workload);
       return { name, looked, shown: values ? looked.value : looked.ratio };
     });
     const known = rows.filter((r) => r.shown !== null);
-    if (!known.length) return h("p", {}, `${STD} has nothing to compare with here; switch to values.`);
+    if (!known.length) return h("p", {}, `${STD} has nothing comparable here; switch to values.`);
     const sign = metric.better === "higher" ? -1 : 1;
     known.sort((a, b) => sign * (a.shown - b.shown) || a.name.localeCompare(b.name));
     const missing = rows.filter((r) => r.shown === null);
@@ -352,7 +354,7 @@
     const better = metric.better === "higher" ? "longer" : "shorter";
     const reasons = new Map();
     for (const { name, looked } of missing) {
-      const why = looked.remark && !looked.measured ? looked.remark : looked.measured ? `no ${STD} to compare with` : "not measured";
+      const why = looked.remark && !looked.measured ? looked.remark : looked.measured ? `nothing comparable in ${STD}` : "not measured";
       reasons.set(why, [...(reasons.get(why) || []), name]);
     }
     return [svg, h("p", {},
@@ -382,7 +384,7 @@
       }).filter((line) => line.points.length);
       const all = series.flatMap((line) => line.points.map((p) => p.value));
       if (!all.length) return null;
-      const [width, height, left, right, top, bottom] = [350, 230, 62, 14, 10, 198];
+      const [width, height, left, right, top, bottom] = [350, 230, 62, 24, 10, 198];
       const [lo, hi] = [Math.log10(Math.min(...all)) - 0.08, Math.log10(Math.max(...all)) + 0.08];
       const span = Math.max(hi - lo, 0.5);
       const middle = (lo + hi) / 2;
@@ -517,7 +519,7 @@
             ...workloads.map((w) => ({ value: w, text: w })),
           ], state.workload, (value) => { state.workload = value; draw(); })
           : null,
-        one ? button(state.values ? `Relative to ${STD}` : "Show values", () => { state.values = !state.values; draw(); }) : null),
+        one && relative() ? button(state.values ? `Relative to ${STD}` : "Show values", () => { state.values = !state.values; draw(); }) : null),
       h("div", { class: "mx-plot" }, bars()));
   };
   const drawScale = () => {
