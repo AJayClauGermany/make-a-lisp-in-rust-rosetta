@@ -9,8 +9,9 @@
 //! compares it, line for line, with the `std` stack's.
 //!
 //! It runs twice. Once over the stacks this build has monomorphised copies
-//! of: `MAL_STACKS` if set (see `mal::stack::StackSet`), else every
-//! combination in a `--features matrix` build, else the sweep. Once with
+//! of: `MAL_STACKS` if set (see `mal::stack::StackSet`), else the sweep, every
+//! combination of rows in a `--features matrix` build, and every combination of
+//! the parts inside a component in a `--features matrix-parts` build. Once with
 //! everything hidden behind trait objects, which reaches the parts too:
 //! `MAL_STACKS`, else every part swapped in alone and the `pairwise` set.
 //! What a part does *differently* from `std` (its reason to exist) has a test
@@ -157,15 +158,49 @@ fn std_transcript() -> Vec<String> {
     expected
 }
 
+/// Every combination of the parts inside one component: what the
+/// `matrix-parts` feature compiles.
+const PART_PRODUCTS: &str =
+    "symbols=* scope-map=* hasher=* + int-format=* escape=* + lexer=* + stack-guard=*";
+
+/// Every stack this build has a monomorphised copy of.
+fn compiled() -> StackSet {
+    let rows = if stack::MATRIX { "all" } else { "sweep" };
+    let spec = if stack::MATRIX_PARTS {
+        format!("{rows} + {PART_PRODUCTS}")
+    } else {
+        rows.to_owned()
+    };
+    StackSet::parse(&spec).expect("the specs parse")
+}
+
+/// `cargo xtask` turns on the features a set asks for, so they have to be the
+/// ones that compile it.
+#[test]
+fn sets_know_the_features_they_need() {
+    let features = |spec: &str| StackSet::parse(spec).unwrap().features();
+    assert_eq!(features("sweep").unwrap(), [""; 0]);
+    assert_eq!(features("reader=nom env=fnv").unwrap(), ["matrix"]);
+    assert_eq!(features(PART_PRODUCTS).unwrap(), ["matrix-parts"]);
+    assert_eq!(
+        features(&format!("all + {PART_PRODUCTS}")).unwrap(),
+        ["matrix", "matrix-parts"]
+    );
+    // Two components at once, or a part with nothing to measure.
+    assert!(features("lexer=logos hasher=fnv").is_err());
+    assert!(features("reader=nom hasher=fnv").is_err());
+    assert_eq!(features("clock=jiff").unwrap_err(), "clock=jiff");
+}
+
 #[test]
 fn every_compiled_stack_matches_std() {
     let set = match requested() {
         // What is not compiled is covered by the other test.
         Some(set) if !set.is_compiled() => return,
         Some(set) => set,
-        None if stack::MATRIX => StackSet::parse("all").expect("`all` parses"),
-        None => StackSet::sweep(),
+        None => compiled(),
     };
+    assert!(set.is_compiled());
     compare(&set, &transcript_lines(), &std_transcript(), |selection| {
         stack::visit(selection, Transcript).unwrap()
     });

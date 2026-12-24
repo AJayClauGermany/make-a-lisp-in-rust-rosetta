@@ -7,40 +7,39 @@ use super::probe::{self, Probes, Worker};
 use super::{Context, LLVM_LINES, succeed};
 use crate::Result;
 use crate::run::Measurement;
-use crate::subject::{PARTS_PACKAGE, Subject};
+use crate::subject::{PARTS_PACKAGE, Target};
 
 pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
     let probes = Probes::generate(context)?;
     let llvm_lines = context.need(&LLVM_LINES).map_err(|e| e.to_string());
-    let measured = probes.each(|worker, subject| {
-        let id = subject.id();
+    let measured = probes.each(|worker, target| {
+        let id = &target.id;
         #[allow(clippy::cast_precision_loss)] // A few megabytes.
-        let bytes = fs::metadata(worker.build(subject)?)?.len() as f64;
+        let bytes = fs::metadata(worker.build(target)?)?.len() as f64;
         let lines = match &llvm_lines {
-            Ok(()) => Measurement::new("size.llvm_lines", &id, lines(worker, subject)?),
-            Err(reason) => Measurement::skipped("size.llvm_lines", &id, reason.clone()),
+            Ok(()) => Measurement::new("size.llvm_lines", id, lines(worker, target)?),
+            Err(reason) => Measurement::skipped("size.llvm_lines", id, reason.clone()),
         };
-        Ok([Measurement::new("size.binary", &id, bytes), lines])
+        Ok([Measurement::new("size.binary", id, bytes), lines])
     })?;
     Ok(measured.into_iter().flatten().collect())
 }
 
 /// The IR of the probe, where the generic code is instantiated, plus that of
-/// the adapter's own crate, where the code that is not generic is. `mal-parts`
+/// the adapters' own crates, where the code that is not generic is. `mal-parts`
 /// is left out: every probe is built with it, and it is the same in all.
-fn lines(worker: &Worker, subject: &Subject) -> Result<f64> {
-    let count = |package: &str, target: &[&str]| -> Result<f64> {
+fn lines(worker: &Worker, target: &Target) -> Result<f64> {
+    let count = |package: &str, kind: &[&str]| -> Result<f64> {
         let mut args = vec!["llvm-lines", "--release", "--package", package];
-        args.extend(target);
+        args.extend(kind);
         total(&String::from_utf8(succeed(&mut worker.cargo(&args))?)?)
     };
-    let name = probe::package(subject);
-    let probe = count(&name, &["--bin", &name])?;
-    let library = match &subject.package {
-        Some(package) if package.name != PARTS_PACKAGE => count(&package.name, &["--lib"])?,
-        _ => 0.0,
-    };
-    Ok(probe + library)
+    let name = probe::package(target);
+    let mut lines = count(&name, &["--bin", &name])?;
+    for package in target.packages.iter().filter(|p| p.name != PARTS_PACKAGE) {
+        lines += count(&package.name, &["--lib"])?;
+    }
+    Ok(lines)
 }
 
 /// `cargo llvm-lines` prints `  25193               734                (TOTAL)`

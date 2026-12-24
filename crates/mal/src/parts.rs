@@ -77,7 +77,7 @@ pub trait PickIntFormat {
     /// What the visitor returns.
     type Output;
     /// Called with the chosen type.
-    fn int_format<T: IntFormat + Default + 'static>(self) -> Self::Output;
+    fn int_format<T: IntFormat + Default + Clone + 'static>(self) -> Self::Output;
 }
 
 /// Something to do with a string escaper chosen by name; see [`pick_escape`].
@@ -85,7 +85,7 @@ pub trait PickEscape {
     /// What the visitor returns.
     type Output;
     /// Called with the chosen type.
-    fn escape<T: Escape + Default + 'static>(self) -> Self::Output;
+    fn escape<T: Escape + Default + Clone + 'static>(self) -> Self::Output;
 }
 
 choices!(

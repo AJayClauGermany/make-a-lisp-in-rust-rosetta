@@ -1,12 +1,16 @@
-//! What is measured: each row and each part alone, with `std` for the rest.
+//! What is measured: each row and each part alone, with `std` for the rest, or
+//! stacks of several of them.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use mal::select::Selection;
+use mal::stack::{self, StackSet};
 use mal_traits::{Component, CrateRef, Part, Step};
 
 use crate::Result;
 use crate::chart::BASELINE;
+use crate::report::STACK;
 
 /// One implementation of a component or part.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -70,17 +74,72 @@ impl Subject {
     pub fn is_baseline(&self) -> bool {
         self.name == BASELINE
     }
+}
 
-    /// Whether an interpreter with this swapped in runs the whole mal suite.
-    /// The rows that stop earlier cannot evaluate the interpreter's prelude.
-    pub fn runs_programs(&self) -> bool {
-        match self.slot {
-            Slot::Component(component) => mal::registry::all()
-                .iter()
-                .find(|imp| imp.component == component && imp.name == self.name)
-                .is_some_and(|imp| imp.supports(Step::Mal)),
-            Slot::Part(_) => true,
+/// One interpreter to build and measure: a subject with `std` for the rest, or
+/// a whole stack.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Target {
+    /// What its measurements are recorded under: `reader/nom`, or
+    /// `stack/reader=nom,env=fnv`.
+    pub id: String,
+    /// What it is made of.
+    pub selection: Selection,
+    /// The packages of what is not `std` in it.
+    pub packages: Vec<Package>,
+    /// The slots whose limits it is there to show; all of them for a stack.
+    pub slots: Vec<Slot>,
+}
+
+impl Target {
+    /// The interpreter that shows `subject`.
+    pub fn alone(subject: &Subject) -> Self {
+        let mut selection = Selection::default();
+        selection.set(subject.slot, subject.name);
+        Self {
+            id: subject.id(),
+            selection,
+            packages: subject.package.iter().cloned().collect(),
+            slots: vec![subject.slot],
         }
+    }
+
+    /// The stacks of `set`.
+    pub fn stacks(root: &Path, set: &StackSet) -> Result<Vec<Self>> {
+        let subjects = Subject::all(root)?;
+        set.stacks()
+            .iter()
+            .map(|selection| {
+                let mut packages: Vec<Package> = stack::changed(selection)
+                    .into_iter()
+                    .filter_map(|slot| {
+                        subjects
+                            .iter()
+                            .find(|s| s.slot == slot && s.name == selection.get(slot))
+                            .and_then(|s| s.package.clone())
+                    })
+                    .collect();
+                packages.sort();
+                packages.dedup();
+                Ok(Self {
+                    id: format!("{STACK}/{}", stack::label(selection)),
+                    selection: selection.clone(),
+                    packages,
+                    slots: Slot::all().collect(),
+                })
+            })
+            .collect()
+    }
+
+    /// Whether it runs the whole mal suite. The rows that stop earlier cannot
+    /// evaluate the interpreter's prelude.
+    pub fn runs_programs(&self) -> bool {
+        !self.is_echo() && stack::highest_step(&self.selection) == Some(Step::Mal)
+    }
+
+    /// Whether this is the echo, which has no parts and no prelude.
+    pub fn is_echo(&self) -> bool {
+        self.selection.get(Component::Evaluator) == "echo"
     }
 }
 
@@ -294,8 +353,26 @@ mod tests {
         );
         assert_eq!(package("hasher/std").as_deref(), Some("mal-parts"));
         assert_eq!(package("eval/echo"), None);
-        assert!(!find("reader/lexpr").runs_programs());
-        assert!(find("lexer/logos").runs_programs());
+    }
+
+    #[test]
+    fn targets_know_what_they_are_made_of() {
+        let alone = |id: &str| Target::alone(&find(id));
+        assert!(!alone("reader/lexpr").runs_programs());
+        assert!(!alone("eval/echo").runs_programs());
+        assert!(alone("lexer/logos").runs_programs());
+        assert!(alone("line-editor/rustyline").runs_programs());
+
+        let set = StackSet::parse("reader=logos hasher=fnv scope-map=btree").unwrap();
+        let stacks = Target::stacks(&workspace_root(), &set).unwrap();
+        assert_eq!(stacks.len(), 1);
+        assert_eq!(
+            stacks[0].id,
+            "stack/reader=logos,env=parts,scope-map=btree,hasher=fnv"
+        );
+        let packages: Vec<&str> = stacks[0].packages.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(packages, ["env-fnv", "mal-parts", "reader-logos"]);
+        assert!(stacks[0].runs_programs());
     }
 
     /// The package a subject is attributed to has to depend on its crates, or
