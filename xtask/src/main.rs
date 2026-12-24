@@ -5,8 +5,8 @@
 //!   under `runs/`, and regenerate the results page.
 //! * `measure`: record every other metric (allocations, instructions, sizes,
 //!   build times, ...) as a run.
-//! * `report`: regenerate the results, scorecards and explorer pages from the
-//!   newest runs (or check that they are current, for CI).
+//! * `report`: regenerate the results, scorecards, combinations and explorer
+//!   pages from the newest runs (or check that they are current, for CI).
 //! * `compare`: print two recorded runs side by side.
 //!
 //! The binary and library crates of the comparison are kept dependency-free;
@@ -14,7 +14,9 @@
 
 mod bench;
 mod chart;
+mod combinations;
 mod explorer;
+mod interactions;
 mod measure;
 mod metrics;
 mod parts;
@@ -48,8 +50,8 @@ Commands:
 
 const USAGE_AFTER: &str = "\
   report [--check]
-          Regenerate results.md, scorecards.md and explorer.md under docs/src/
-          from the newest runs under runs/.
+          Regenerate results.md, scorecards.md, combinations.md and explorer.md
+          under docs/src/ from the newest runs under runs/.
           With --check, exit 1 instead if a page would change
   compare <RUN> <RUN>
           Print the benchmarks two runs have in common, with the change

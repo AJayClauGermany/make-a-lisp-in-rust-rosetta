@@ -12,14 +12,16 @@ use mal_traits::{Component, Implementation};
 
 use crate::chart;
 use crate::run::{Benchmark, Run, Throughput};
-use crate::{Result, explorer, parts, scorecards, scores, stacks, workspace_root};
+use crate::{Result, combinations, explorer, parts, scorecards, scores, stacks, workspace_root};
 
 /// Where the generated pages live, relative to the workspace root.
 const RESULTS_PAGE: &str = "docs/src/results.md";
 const SCORECARDS_PAGE: &str = "docs/src/scorecards.md";
+const COMBINATIONS_PAGE: &str = "docs/src/combinations.md";
 const EXPLORER_PAGE: &str = "docs/src/explorer.md";
 
-const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
+/// Where links to runs and commits go.
+pub const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 
 /// `report [--check]`.
 pub fn run(args: &[String]) -> Result<()> {
@@ -34,6 +36,7 @@ pub fn run(args: &[String]) -> Result<()> {
     let pages = [
         (RESULTS_PAGE, render(&runs, &mal::registry::all())),
         (SCORECARDS_PAGE, scorecards::render(&slots, &runs)),
+        (COMBINATIONS_PAGE, combinations::render(&runs)),
         (EXPLORER_PAGE, explorer::render(&slots)?),
     ];
     let mut stale = Vec::new();
