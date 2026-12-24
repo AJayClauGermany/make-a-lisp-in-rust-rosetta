@@ -42,9 +42,9 @@ for parts.
 | Run time | 148 | 6 | 1 | 1 | [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json), [`20261125-015831-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261125-015831-vm/results.json) |
 | Instructions | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | L1 cache misses | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Allocations | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Bytes allocated | 0 | 0 | 0 | 0 | not recorded for stacks yet |
-| Peak heap | 0 | 0 | 0 | 0 | not recorded for stacks yet |
+| Allocations | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
+| Bytes allocated | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
+| Peak heap | 287 | 858 | 224 | 15 | [`20261224-205422-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205422-vm/results.json) |
 | mal test suite | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | Start-up | 0 | 0 | 0 | 0 | not recorded for stacks yet |
 | Resident memory | 0 | 0 | 0 | 0 | not recorded for stacks yet |
@@ -68,6 +68,18 @@ stacks that are further off than noise (5% for timings and memory, else 1%).
 |---|---|---:|---:|---:|---:|---:|---|
 | Run time | two rows | 148 | 0.4% | 1.9% | 0 | 1.032× | `reader=parts,env=imbl` |
 | Run time | three rows | 6 | 2.6% | 4.7% | 0 | 0.953× | `reader=nom,printer=itoa,env=smallvec` |
+| Allocations | two rows | 287 | 0% | 0.0% | 0 | 1.001× | `reader=parts,env=rpds` |
+| Allocations | three rows | 858 | 0% | 0.0% | 0 | 1.001× | `reader=lalrpop,printer=memchr,env=imbl` |
+| Allocations | environment parts | 207 | 0% | 0.1% | 0 | 0.999× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
+| Allocations | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| Bytes allocated | two rows | 287 | 0% | 0.1% | 0 | 1.004× | `reader=stacker,env=imbl` |
+| Bytes allocated | three rows | 858 | 0% | 0.1% | 0 | 1.004× | `reader=parts,printer=parts,env=imbl` |
+| Bytes allocated | environment parts | 207 | 2.2% | 18% | 138 | 0.820× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
+| Bytes allocated | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
+| Peak heap | two rows | 287 | 0% | 2.7% | 24 | 0.780× | `reader=lalrpop,env=imbl` |
+| Peak heap | three rows | 858 | 0% | 3.6% | 128 | 0.778× | `reader=lalrpop,printer=pretty,env=imbl` |
+| Peak heap | environment parts | 207 | 1.3% | 18% | 112 | 0.785× | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` |
+| Peak heap | printer parts | 8 | 0% | 0% | 0 | 1.000× | `printer=parts,int-format=itoa,escape=aho-corasick` |
 
 ## The strongest pairs
 
@@ -78,6 +90,64 @@ implementation is in a pair beyond noise, of the pairs it was measured in.
 
 None of 148 pairs is more than 5% off.
 
+### Allocations
+
+None of 376 pairs is more than 1% off.
+
+### Bytes allocated
+
+Of 376 pairs, 12 do better together than predicted and 19 worse. Off: `scope-map=btree` 8 of 9, `scope-map=smallvec` 8 of 9, `scope-map=litemap` 6 of 9, `symbols=lasso` 5 of 13, `symbols=rc-str` 5 of 13.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `env=parts,symbols=string-interner,scope-map=imbl` | 2.265× | 2.748× | 0.824× (better together) |
+| `env=parts,symbols=lasso,scope-map=imbl` | 2.269× | 2.748× | 0.826× (better together) |
+| `env=parts,symbols=lasso,scope-map=btree` | 1.112× | 1.307× | 0.851× (better together) |
+| `env=parts,symbols=string-interner,scope-map=btree` | 1.112× | 1.307× | 0.851× (better together) |
+| `env=parts,symbols=rc-str,scope-map=imbl` | 2.541× | 2.773× | 0.916× (better together) |
+| `env=parts,symbols=lasso,scope-map=smallvec` | 1.022× | 1.102× | 0.927× (better together) |
+| `env=parts,symbols=string-interner,scope-map=smallvec` | 1.022× | 1.102× | 0.927× (better together) |
+| `env=parts,symbols=rc-str,scope-map=btree` | 1.268× | 1.335× | 0.950× (better together) |
+| `env=parts,symbols=rc-str,scope-map=smallvec` | 1.092× | 1.132× | 0.965× (better together) |
+| `env=parts,scope-map=litemap,hasher=ahash` | 0.944× | 0.964× | 0.979× (better together) |
+| `env=parts,symbols=string-interner,scope-map=rpds` | 1.019× | 0.965× | 1.056× (worse together) |
+| `env=parts,symbols=lasso,scope-map=rpds` | 1.019× | 0.965× | 1.056× (worse together) |
+| `env=parts,symbols=rc-str,scope-map=rpds` | 1.023× | 0.996× | 1.028× (worse together) |
+| `env=parts,scope-map=litemap,hasher=fnv` | 0.944× | 0.923× | 1.022× (worse together) |
+| `env=parts,scope-map=litemap,hasher=rapidhash` | 0.944× | 0.923× | 1.022× (worse together) |
+| `env=parts,scope-map=litemap,hasher=rustc-hash` | 0.944× | 0.923× | 1.022× (worse together) |
+| `env=parts,scope-map=litemap,hasher=xxhash-rust` | 0.944× | 0.923× | 1.022× (worse together) |
+| `env=parts,symbols=lasso,scope-map=indexmap` | 0.987× | 0.966× | 1.021× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=indexmap` | 0.987× | 0.966× | 1.021× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=fnv` | 1.174× | 1.155× | 1.017× (worse together) |
+
+### Peak heap
+
+Of 376 pairs, 41 do better together than predicted and 12 worse. Off: `scope-map=imbl` 9 of 9, `scope-map=rpds` 7 of 9, `env=imbl` 10 of 17, `scope-map=litemap` 5 of 9, `symbols=lasso` 5 of 13.
+
+| pair | ratio | predicted | interaction |
+|---|---:|---:|---|
+| `reader=lalrpop,env=imbl` | 4.804× | 6.156× | 0.780× (better together) |
+| `env=parts,symbols=lasso,scope-map=imbl` | 1.935× | 2.361× | 0.819× (better together) |
+| `reader=pest,env=imbl` | 2.897× | 3.535× | 0.820× (better together) |
+| `env=parts,symbols=string-interner,scope-map=imbl` | 2.002× | 2.361× | 0.848× (better together) |
+| `env=parts,symbols=lasso,scope-map=btree` | 1.071× | 1.229× | 0.872× (better together) |
+| `env=parts,symbols=string-interner,scope-map=btree` | 1.071× | 1.229× | 0.872× (better together) |
+| `reader=chumsky,env=imbl` | 2.320× | 2.592× | 0.895× (better together) |
+| `env=parts,scope-map=imbl,hasher=fnv` | 2.196× | 2.382× | 0.922× (better together) |
+| `env=parts,scope-map=imbl,hasher=rapidhash` | 2.196× | 2.382× | 0.922× (better together) |
+| `env=parts,scope-map=imbl,hasher=rustc-hash` | 2.196× | 2.382× | 0.922× (better together) |
+| `reader=pest,env=lasso` | 1.926× | 1.870× | 1.030× (worse together) |
+| `reader=pest,env=slotmap` | 1.926× | 1.871× | 1.030× (worse together) |
+| `reader=chumsky,env=slotmap` | 1.200× | 1.174× | 1.022× (worse together) |
+| `reader=chumsky,env=lasso` | 1.195× | 1.175× | 1.017× (worse together) |
+| `env=parts,symbols=lasso,scope-map=rpds` | 1.025× | 1.010× | 1.014× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=rpds` | 1.025× | 1.010× | 1.014× (worse together) |
+| `env=parts,scope-map=litemap,hasher=fnv` | 0.967× | 0.954× | 1.013× (worse together) |
+| `env=parts,scope-map=litemap,hasher=rapidhash` | 0.967× | 0.954× | 1.013× (worse together) |
+| `env=parts,scope-map=litemap,hasher=rustc-hash` | 0.967× | 0.954× | 1.013× (worse together) |
+| `env=parts,scope-map=litemap,hasher=xxhash-rust` | 0.967× | 0.954× | 1.013× (worse together) |
+
 ## Do three do anything that two do not?
 
 Here a stack of three is compared with what its three *pairs* predict, so what is
@@ -86,6 +156,19 @@ left is what only happens when all three meet.
 | metric | stacks | median | 95th percentile | beyond | furthest | stack |
 |---|---:|---:|---:|---:|---:|---|
 | Run time | 6 | 1.1% | 2.1% | 0 | 1.021× | `reader=nom,printer=itoa,env=imbl` |
+| Allocations | 984 | 0% | 0.0% | 0 | 0.999× | `env=parts,symbols=string-interner,scope-map=imbl,hasher=foldhash` |
+| Bytes allocated | 984 | 0% | 0.1% | 0 | 0.996× | `env=parts,symbols=lasso,scope-map=imbl,hasher=foldhash` |
+| Peak heap | 984 | 0% | 3.6% | 104 | 1.099× | `reader=chumsky,printer=pretty,env=imbl` |
+
+Up to 5 of the furthest per metric:
+
+| metric | stack | ratio | over what the pairs predict |
+|---|---|---:|---|
+| Peak heap | `reader=chumsky,printer=pretty,env=imbl` | 2.406× | 1.099× (worse together) |
+| Peak heap | `reader=pest,printer=pretty,env=imbl` | 3.005× | 1.099× (worse together) |
+| Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=ahash` | 2.013× | 1.093× (worse together) |
+| Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=fnv` | 1.849× | 1.093× (worse together) |
+| Peak heap | `env=parts,symbols=lasso,scope-map=imbl,hasher=rapidhash` | 1.849× | 1.093× (worse together) |
 
 ## Is the best stack the best of each?
 
@@ -98,6 +181,9 @@ that tie share a rank.
 | metric | best stack | ratio | best of each | ratio | rank |
 |---|---|---:|---|---:|---:|
 | Run time | `reader=logos,env=fnv` | 0.823× | `reader=logos,printer=ufmt,env=fnv` | - | not measured |
+| Allocations | `reader=logos,env=lasso` | 0.835× | `reader=logos,env=lasso` | 0.835× | 1 of 1176 |
+| Bytes allocated | `reader=logos,env=lasso` | 0.925× | `reader=logos,env=lasso` | 0.925× | 1 of 1176 |
+| Peak heap | `env=lasso` | 0.956× | `env=lasso` | 0.956× | 1 of 1176 |
 
 <details><summary>The 5 best per metric</summary>
 
@@ -108,6 +194,81 @@ that tie share a rank.
 | Run time | 3 | `reader=logos,env=foldhash` | 0.827× |
 | Run time | 4 | `reader=logos,env=rapidhash` | 0.828× |
 | Run time | 5 | `reader=parts,env=rustc-hash` | 0.834× |
+| Allocations | 1 | `reader=logos,env=lasso` | 0.835× |
+| Allocations | 1 | `reader=parts,env=lasso` | 0.835× |
+| Allocations | 1 | `reader=logos,printer=itoa,env=lasso` | 0.835× |
+| Allocations | 1 | `reader=logos,printer=lexical,env=lasso` | 0.835× |
+| Allocations | 1 | `reader=logos,printer=memchr,env=lasso` | 0.835× |
+| Bytes allocated | 1 | `reader=logos,env=lasso` | 0.925× |
+| Bytes allocated | 1 | `reader=parts,env=lasso` | 0.925× |
+| Bytes allocated | 1 | `reader=logos,printer=itoa,env=lasso` | 0.925× |
+| Bytes allocated | 1 | `reader=logos,printer=lexical,env=lasso` | 0.925× |
+| Bytes allocated | 1 | `reader=logos,printer=memchr,env=lasso` | 0.925× |
+| Peak heap | 1 | `env=lasso` | 0.956× |
+| Peak heap | 1 | `printer=itoa,env=lasso` | 0.956× |
+| Peak heap | 1 | `printer=lexical,env=lasso` | 0.956× |
+| Peak heap | 1 | `printer=memchr,env=lasso` | 0.956× |
+| Peak heap | 1 | `printer=parts,env=lasso` | 0.956× |
+
+</details>
+
+### Environment parts
+
+| metric | best stack | ratio | best of each | ratio | rank |
+|---|---|---:|---|---:|---:|
+| Allocations | `env=parts,symbols=lasso,scope-map=smallvec` | 0.709× | `env=parts,symbols=rc-str,scope-map=smallvec` | 0.709× | 1 of 224 |
+| Bytes allocated | `env=parts,symbols=lasso,scope-map=litemap` | 0.868× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.868× | 1 of 224 |
+| Peak heap | `env=parts,symbols=lasso,scope-map=litemap` | 0.920× | `env=parts,symbols=lasso,scope-map=litemap,hasher=rustc-hash` | 0.920× | 1 of 224 |
+
+<details><summary>The 5 best per metric</summary>
+
+| metric | | stack | ratio |
+|---|---:|---|---:|
+| Allocations | 1 | `env=parts,symbols=lasso,scope-map=smallvec` | 0.709× |
+| Allocations | 1 | `env=parts,symbols=rc-str,scope-map=smallvec` | 0.709× |
+| Allocations | 1 | `env=parts,symbols=string-interner,scope-map=smallvec` | 0.709× |
+| Allocations | 1 | `env=parts,symbols=lasso,scope-map=smallvec,hasher=ahash` | 0.709× |
+| Allocations | 1 | `env=parts,symbols=lasso,scope-map=smallvec,hasher=fnv` | 0.709× |
+| Bytes allocated | 1 | `env=parts,symbols=lasso,scope-map=litemap` | 0.868× |
+| Bytes allocated | 1 | `env=parts,symbols=string-interner,scope-map=litemap` | 0.868× |
+| Bytes allocated | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=ahash` | 0.868× |
+| Bytes allocated | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=fnv` | 0.868× |
+| Bytes allocated | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=foldhash` | 0.868× |
+| Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap` | 0.920× |
+| Peak heap | 1 | `env=parts,symbols=string-interner,scope-map=litemap` | 0.920× |
+| Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=ahash` | 0.920× |
+| Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=fnv` | 0.920× |
+| Peak heap | 1 | `env=parts,symbols=lasso,scope-map=litemap,hasher=foldhash` | 0.920× |
+
+</details>
+
+### Printer parts
+
+| metric | best stack | ratio | best of each | ratio | rank |
+|---|---|---:|---|---:|---:|
+| Allocations | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+| Bytes allocated | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+| Peak heap | `printer=parts` | 1.000× | `printer=parts` | 1.000× | 1 of 15 |
+
+<details><summary>The 5 best per metric</summary>
+
+| metric | | stack | ratio |
+|---|---:|---|---:|
+| Allocations | 1 | `printer=parts` | 1.000× |
+| Allocations | 1 | `printer=parts,escape=aho-corasick` | 1.000× |
+| Allocations | 1 | `printer=parts,escape=memchr` | 1.000× |
+| Allocations | 1 | `printer=parts,int-format=itoa` | 1.000× |
+| Allocations | 1 | `printer=parts,int-format=lexical` | 1.000× |
+| Bytes allocated | 1 | `printer=parts` | 1.000× |
+| Bytes allocated | 1 | `printer=parts,escape=aho-corasick` | 1.000× |
+| Bytes allocated | 1 | `printer=parts,escape=memchr` | 1.000× |
+| Bytes allocated | 1 | `printer=parts,int-format=itoa` | 1.000× |
+| Bytes allocated | 1 | `printer=parts,int-format=lexical` | 1.000× |
+| Peak heap | 1 | `printer=parts` | 1.000× |
+| Peak heap | 1 | `printer=parts,escape=aho-corasick` | 1.000× |
+| Peak heap | 1 | `printer=parts,escape=memchr` | 1.000× |
+| Peak heap | 1 | `printer=parts,int-format=itoa` | 1.000× |
+| Peak heap | 1 | `printer=parts,int-format=lexical` | 1.000× |
 
 </details>
 
