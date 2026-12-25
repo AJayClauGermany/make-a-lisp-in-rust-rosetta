@@ -101,7 +101,8 @@ cargo test -p mal --features matrix,matrix-parts --test stacks   # every monomor
 cargo xtask bench --stacks sweep                    # no matrix needed
 cargo xtask bench --stacks 'reader=* env=*'         # adds --features matrix itself
 cargo xtask bench --stacks 'symbols=* hasher=*'     # adds --features matrix-parts
-cargo xtask bench --stacks all -- --warm-up-time 1 --measurement-time 2
+cargo xtask bench --stacks all --rounds 15 -- --warm-up-time 0.01 \
+    --measurement-time 0.03 --sample-size 10 --nresamples 1000
 ```
 
 Each stack is timed on four workloads (the three `PROGRAMS` through `rep`,
@@ -109,7 +110,8 @@ and the REPL session), recorded as `stack/<label>/<workload>`. The label
 lists the non-`std` rows, e.g. `stack/reader=nom,env=fnv`, or is `std`. At
 Criterion's defaults that is about 30 seconds a stack. The sweep is about
 30 stacks; `reader=* env=*` is about 170; `all` is about 1,200, so it is
-only practical with shorter Criterion times as above. A stack run is
+only practical with shorter Criterion times as above: five minutes a round, and
+[many rounds](benchmarking.md#recording-a-run) make up for it. A stack run is
 recorded like any other. The results page takes its component tables from
 the newest run that measured components and its stacks section from the
 newest run that measured stacks, so the two kinds of run do not hide each

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::run::{self, Host, Run, Toolchain};
+use crate::run::{self, Benchmark, Host, Run, Toolchain};
 use crate::{Result, report, workspace_root};
 
 /// The stacks to benchmark for `spec`, with the ones they are compared to.
@@ -43,12 +43,27 @@ fn target(stacks: Option<&str>, parts: bool) -> Result<Target> {
     }
 }
 
+/// Keep the fastest round of each benchmark in `best`. Other load on the machine
+/// only ever adds time, and it comes in spells of minutes. Rounds that visit
+/// every benchmark in turn give each of them a chance to miss it.
+fn keep_fastest(best: &mut BTreeMap<String, Benchmark>, round: Vec<Benchmark>) {
+    for benchmark in round {
+        match best.get(&benchmark.id) {
+            Some(known) if known.mean_ns <= benchmark.mean_ns => {}
+            _ => {
+                best.insert(benchmark.id.clone(), benchmark);
+            }
+        }
+    }
+}
+
 /// Parse the `bench` arguments, run the benchmarks and save the run.
 pub fn run(args: &[String]) -> Result<()> {
     let mut host_override = None;
     let mut report_after = true;
     let mut stacks: Option<String> = None;
     let mut parts = false;
+    let mut rounds = 1_usize;
     let mut criterion_args = Vec::new();
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -58,6 +73,13 @@ pub fn run(args: &[String]) -> Result<()> {
             }
             "--no-report" => report_after = false,
             "--parts" => parts = true,
+            "--rounds" => {
+                rounds = iter
+                    .next()
+                    .and_then(|n| n.parse().ok())
+                    .filter(|n| *n > 0)
+                    .ok_or("--rounds needs a number from 1")?;
+            }
             "--stacks" => {
                 stacks = Some(
                     iter.next()
@@ -78,11 +100,6 @@ pub fn run(args: &[String]) -> Result<()> {
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let criterion_dir = target_dir(&root, &cargo)?.join("criterion");
 
-    // Only this invocation's results may end up in the run.
-    if criterion_dir.is_dir() {
-        fs::remove_dir_all(&criterion_dir)?;
-    }
-
     let mut command: Vec<String> = env.iter().map(|(k, v)| format!("{k}={v:?}")).collect();
     command.extend([
         "cargo".to_owned(),
@@ -98,23 +115,37 @@ pub fn run(args: &[String]) -> Result<()> {
         .iter()
         .position(|a| a == "cargo")
         .expect("command runs cargo");
-    let status = Command::new(&cargo)
-        .args(&command[cargo_at + 1..])
-        .envs(env)
-        .current_dir(&root)
-        .status()
-        .map_err(|e| format!("running cargo bench: {e}"))?;
-    if !status.success() {
-        return Err(format!("cargo bench failed with {status}").into());
+    let mut fastest = BTreeMap::new();
+    for round in 1..=rounds {
+        if rounds > 1 {
+            eprintln!("round {round} of {rounds}");
+        }
+        // Only this round's results may be collected after it.
+        if criterion_dir.is_dir() {
+            fs::remove_dir_all(&criterion_dir)?;
+        }
+        let status = Command::new(&cargo)
+            .args(&command[cargo_at + 1..])
+            .envs(env.iter().cloned())
+            .current_dir(&root)
+            .status()
+            .map_err(|e| format!("running cargo bench: {e}"))?;
+        if !status.success() {
+            return Err(format!("cargo bench failed with {status}").into());
+        }
+        keep_fastest(&mut fastest, run::collect_criterion(&criterion_dir)?);
     }
-
-    let benchmarks = run::collect_criterion(&criterion_dir)?;
-    if benchmarks.is_empty() {
+    if fastest.is_empty() {
         return Err(format!("no benchmarks found under {}", criterion_dir.display()).into());
     }
 
+    if rounds > 1 {
+        // The command of one round would not say how many there were.
+        command = ["cargo", "xtask", "bench"].map(str::to_owned).to_vec();
+        command.extend(args.iter().cloned());
+    }
     let mut run = new_run(&root, host_override, command);
-    run.benchmarks = benchmarks;
+    run.benchmarks = fastest.into_values().collect();
     let path = run.save(&root)?;
     eprintln!(
         "recorded {} benchmarks in {}",
@@ -301,6 +332,24 @@ mod tests {
         assert_eq!(civil_from_days(19_723), (2024, 1, 1));
         assert_eq!(civil_from_days(20_759), (2026, 11, 2));
         assert_eq!(civil_from_days(-1), (1969, 12, 31));
+    }
+
+    #[test]
+    fn the_fastest_round_is_kept() {
+        let round = |means: &[(&str, f64)]| -> Vec<Benchmark> {
+            means
+                .iter()
+                .map(|(label, mean)| crate::interactions::tests::time(label, "fib", *mean))
+                .collect()
+        };
+        let mut best = BTreeMap::new();
+        keep_fastest(&mut best, round(&[("std", 10.0), ("env=fnv", 14.0)]));
+        keep_fastest(&mut best, round(&[("std", 13.0), ("env=fnv", 8.0)]));
+        let means: Vec<(&str, f64)> = best
+            .values()
+            .map(|b| (b.implementation.as_str(), b.mean_ns))
+            .collect();
+        assert_eq!(means, [("env=fnv", 8.0), ("std", 10.0)]);
     }
 
     #[test]

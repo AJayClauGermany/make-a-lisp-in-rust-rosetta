@@ -89,6 +89,7 @@ cargo xtask bench -- eval/              # pass a Criterion filter through
 cargo xtask bench --host desk --no-report
 cargo xtask bench --parts               # the parts inside the components
 cargo xtask bench --stacks sweep        # whole stacks instead; see the Stacks page
+cargo xtask bench --rounds 5            # five times, keeping the fastest
 cargo xtask report                      # regenerate docs/src/results.md
 cargo xtask report --check              # what CI runs
 cargo xtask compare <run-a> <run-b>     # side-by-side change in mean
@@ -99,6 +100,13 @@ exactly what that invocation measured, runs `cargo bench -p mal`, reads
 Criterion's `benchmark.json` and `estimates.json` for every benchmark, and
 writes `runs/<yyyymmdd>-<hhmmss>-<host>/results.json`. Run ids sort
 chronologically, so "the newest run" is the last directory.
+
+A cloud machine is never quiet: its neighbours can slow it down by a third for
+half an hour, and whatever is measured then looks slow. `--rounds N` goes
+through all benchmarks N times and keeps the fastest round of each, as other
+load only ever adds time. Many short rounds beat one long one: stacks that run
+the same code differed by 11% (standard deviation) in one pass of 0.6 s each,
+and by 2% as the best of three passes of 0.03 s.
 
 Record on a quiet machine, commit the run directory together with the
 regenerated page, and say which machine it was in the pull request. A run

@@ -40,13 +40,14 @@ const USAGE_BEFORE: &str = "\
 Usage: cargo xtask <COMMAND>
 
 Commands:
-  bench [--host NAME] [--no-report] [--stacks SPEC | --parts] [-- <criterion args>]
+  bench [--host NAME] [--no-report] [--rounds N] [--stacks SPEC | --parts] [-- <criterion args>]
           Run `cargo bench -p mal`, record the results under runs/<id>/,
           and regenerate docs/src/results.md. With --stacks, benchmark whole
           interpreters built from combinations of rows instead of the
           components: SPEC is `sweep` (each row swapped into std alone),
           `all`, or e.g. 'reader=nom,winnow env=*' (see docs/src/stacks.md).
-          With --parts, benchmark the parts inside the components";
+          With --parts, benchmark the parts inside the components.
+          With --rounds, go through all of them N times and keep the fastest";
 
 const USAGE_AFTER: &str = "\
   report [--check]
