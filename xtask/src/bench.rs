@@ -43,18 +43,28 @@ fn target(stacks: Option<&str>, parts: bool) -> Result<Target> {
     }
 }
 
-/// Keep the fastest round of each benchmark in `best`. Other load on the machine
-/// only ever adds time, and it comes in spells of minutes. Rounds that visit
-/// every benchmark in turn give each of them a chance to miss it.
-fn keep_fastest(best: &mut BTreeMap<String, Benchmark>, round: Vec<Benchmark>) {
-    for benchmark in round {
-        match best.get(&benchmark.id) {
-            Some(known) if known.mean_ns <= benchmark.mean_ns => {}
-            _ => {
-                best.insert(benchmark.id.clone(), benchmark);
-            }
-        }
+/// One round of each benchmark: the one at the lower quartile of its times.
+///
+/// Other load on the machine comes in spells of minutes, and rounds that visit
+/// every benchmark in turn give each of them the same chance to be hit. Most of
+/// what it does is slow things down, so the median is too high. But a machine
+/// with idle neighbours also has a few moments of being too fast, and the
+/// minimum finds those.
+fn typical_rounds(rounds: Vec<Vec<Benchmark>>) -> Vec<Benchmark> {
+    let mut by_id: BTreeMap<String, Vec<Benchmark>> = BTreeMap::new();
+    for benchmark in rounds.into_iter().flatten() {
+        by_id
+            .entry(benchmark.id.clone())
+            .or_default()
+            .push(benchmark);
     }
+    by_id
+        .into_values()
+        .map(|mut times| {
+            times.sort_by(|a, b| a.mean_ns.total_cmp(&b.mean_ns));
+            times.swap_remove((times.len() - 1) / 4)
+        })
+        .collect()
 }
 
 /// Parse the `bench` arguments, run the benchmarks and save the run.
@@ -115,7 +125,7 @@ pub fn run(args: &[String]) -> Result<()> {
         .iter()
         .position(|a| a == "cargo")
         .expect("command runs cargo");
-    let mut fastest = BTreeMap::new();
+    let mut measured = Vec::with_capacity(rounds);
     for round in 1..=rounds {
         if rounds > 1 {
             eprintln!("round {round} of {rounds}");
@@ -133,9 +143,10 @@ pub fn run(args: &[String]) -> Result<()> {
         if !status.success() {
             return Err(format!("cargo bench failed with {status}").into());
         }
-        keep_fastest(&mut fastest, run::collect_criterion(&criterion_dir)?);
+        measured.push(run::collect_criterion(&criterion_dir)?);
     }
-    if fastest.is_empty() {
+    let benchmarks = typical_rounds(measured);
+    if benchmarks.is_empty() {
         return Err(format!("no benchmarks found under {}", criterion_dir.display()).into());
     }
 
@@ -145,7 +156,7 @@ pub fn run(args: &[String]) -> Result<()> {
         command.extend(args.iter().cloned());
     }
     let mut run = new_run(&root, host_override, command);
-    run.benchmarks = fastest.into_values().collect();
+    run.benchmarks = benchmarks;
     let path = run.save(&root)?;
     eprintln!(
         "recorded {} benchmarks in {}",
@@ -335,21 +346,17 @@ mod tests {
     }
 
     #[test]
-    fn the_fastest_round_is_kept() {
-        let round = |means: &[(&str, f64)]| -> Vec<Benchmark> {
-            means
+    fn the_round_at_the_lower_quartile_is_kept() {
+        let means = |rounds: &[f64]| -> Vec<f64> {
+            let rounds = rounds
                 .iter()
-                .map(|(label, mean)| crate::interactions::tests::time(label, "fib", *mean))
-                .collect()
+                .map(|mean| vec![crate::interactions::tests::time("std", "fib", *mean)])
+                .collect();
+            typical_rounds(rounds).iter().map(|b| b.mean_ns).collect()
         };
-        let mut best = BTreeMap::new();
-        keep_fastest(&mut best, round(&[("std", 10.0), ("env=fnv", 14.0)]));
-        keep_fastest(&mut best, round(&[("std", 13.0), ("env=fnv", 8.0)]));
-        let means: Vec<(&str, f64)> = best
-            .values()
-            .map(|b| (b.implementation.as_str(), b.mean_ns))
-            .collect();
-        assert_eq!(means, [("env=fnv", 8.0), ("std", 10.0)]);
+        assert_eq!(means(&[10.0]), [10.0]);
+        assert_eq!(means(&[13.0, 10.0, 12.0]), [10.0]);
+        assert_eq!(means(&[13.0, 5.0, 30.0, 10.0, 12.0]), [10.0]);
     }
 
     #[test]

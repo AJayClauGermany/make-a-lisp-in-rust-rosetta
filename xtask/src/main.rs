@@ -47,7 +47,8 @@ Commands:
           components: SPEC is `sweep` (each row swapped into std alone),
           `all`, or e.g. 'reader=nom,winnow env=*' (see docs/src/stacks.md).
           With --parts, benchmark the parts inside the components.
-          With --rounds, go through all of them N times and keep the fastest";
+          With --rounds, go through all of them N times and keep the lower
+          quartile of each";
 
 const USAGE_AFTER: &str = "\
   report [--check]

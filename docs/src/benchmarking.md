@@ -89,7 +89,7 @@ cargo xtask bench -- eval/              # pass a Criterion filter through
 cargo xtask bench --host desk --no-report
 cargo xtask bench --parts               # the parts inside the components
 cargo xtask bench --stacks sweep        # whole stacks instead; see the Stacks page
-cargo xtask bench --rounds 5            # five times, keeping the fastest
+cargo xtask bench --rounds 15           # fifteen times, keeping the lower quartile
 cargo xtask report                      # regenerate docs/src/results.md
 cargo xtask report --check              # what CI runs
 cargo xtask compare <run-a> <run-b>     # side-by-side change in mean
@@ -103,10 +103,13 @@ chronologically, so "the newest run" is the last directory.
 
 A cloud machine is never quiet: its neighbours can slow it down by a third for
 half an hour, and whatever is measured then looks slow. `--rounds N` goes
-through all benchmarks N times and keeps the fastest round of each, as other
-load only ever adds time. Many short rounds beat one long one: stacks that run
-the same code differed by 11% (standard deviation) in one pass of 0.6 s each,
-and by 2% as the best of three passes of 0.03 s.
+through all benchmarks N times and keeps the lower quartile of each. Many short
+rounds beat one long one, because a slow spell then hits all benchmarks alike.
+Not the median, as most disturbances slow things down, and not the minimum: the
+machine also has moments of being too fast. In 15 rounds of 0.03 s over every
+stack, the odd and the even rounds gave ratios that differed by 5% (standard
+deviation) with the minimum, 7% with the median and 2.5% with the lower
+quartile.
 
 Record on a quiet machine, commit the run directory together with the
 regenerated page, and say which machine it was in the pull request. A run
