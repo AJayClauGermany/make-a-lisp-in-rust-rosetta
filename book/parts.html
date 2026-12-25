@@ -1,0 +1,341 @@
+<!DOCTYPE HTML>
+<html lang="en" class="sidebar-visible no-js oranda-dark">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Parts: below the component - Make-a-Lisp in Rust: a rosetta comparison</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="Comparing Rust crates by implementing the components of a Make-a-Lisp interpreter">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff" />
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+        <link rel="stylesheet" href="oranda-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+    </head>
+    <body>
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oranda-dark" : "oranda-dark";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('orandamdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('orandamdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('orandamdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('no-js')
+            html.classList.remove('oranda-dark')
+            html.classList.add(theme);
+            html.classList.add('js');
+        </script>
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var html = document.querySelector('html');
+            var sidebar = 'hidden';
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            }
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><a href="introduction.html">Introduction</a></li><li class="chapter-item expanded affix "><li class="part-title">The comparison</li><li class="chapter-item expanded "><a href="methodology.html"><strong aria-hidden="true">1.</strong> Methodology</a></li><li class="chapter-item expanded "><a href="metrics.html"><strong aria-hidden="true">2.</strong> Metrics</a></li><li class="chapter-item expanded "><a href="mal-steps.html"><strong aria-hidden="true">3.</strong> The Make-a-Lisp steps</a></li><li class="chapter-item expanded "><a href="architecture.html"><strong aria-hidden="true">4.</strong> Architecture</a></li><li class="chapter-item expanded "><a href="benchmarking.html"><strong aria-hidden="true">5.</strong> Benchmarking</a></li><li class="chapter-item expanded "><a href="parts.html" class="active"><strong aria-hidden="true">6.</strong> Parts: below the component</a></li><li class="chapter-item expanded "><a href="stacks.html"><strong aria-hidden="true">7.</strong> Stacks: combining rows</a></li><li class="chapter-item expanded "><a href="trait-notes.html"><strong aria-hidden="true">8.</strong> Trait notes</a></li><li class="chapter-item expanded affix "><li class="part-title">Components</li><li class="chapter-item expanded "><a href="components/index.html"><strong aria-hidden="true">9.</strong> Overview</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="components/reader.html"><strong aria-hidden="true">9.1.</strong> Reader</a></li><li class="chapter-item expanded "><a href="components/printer.html"><strong aria-hidden="true">9.2.</strong> Printer</a></li><li class="chapter-item expanded "><a href="components/env.html"><strong aria-hidden="true">9.3.</strong> Environment</a></li><li class="chapter-item expanded "><a href="components/eval.html"><strong aria-hidden="true">9.4.</strong> Evaluator</a></li><li class="chapter-item expanded "><a href="components/core.html"><strong aria-hidden="true">9.5.</strong> Core namespace</a></li><li class="chapter-item expanded "><a href="components/line-editor.html"><strong aria-hidden="true">9.6.</strong> Line editor</a></li></ol></li><li class="chapter-item expanded "><li class="part-title">Results</li><li class="chapter-item expanded "><a href="results.html"><strong aria-hidden="true">10.</strong> Results</a></li><li class="chapter-item expanded "><a href="scorecards.html"><strong aria-hidden="true">11.</strong> Scorecards</a></li><li class="chapter-item expanded "><a href="combinations.html"><strong aria-hidden="true">12.</strong> Combinations</a></li><li class="chapter-item expanded "><a href="explorer.html"><strong aria-hidden="true">13.</strong> Explorer</a></li><li class="spacer"></li><li class="chapter-item expanded affix "><a href="contributing.html">Contributing</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle"></div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky bordered">
+                    <div class="left-buttons">
+                        <button id="sidebar-toggle" class="icon-button" type="button" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </button>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="oranda-dark">Axo Dark</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="oranda-light">Axo Light</button></li>
+
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Make-a-Lisp in Rust: a rosetta comparison</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+                        <a href="https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/edit/main/docs/src/parts.md" title="Suggest an edit" aria-label="Suggest an edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="parts-below-the-component"><a class="header" href="#parts-below-the-component">Parts: below the component</a></h1>
+<p>The components follow the file layout of the mal guide, and that is coarse.
+The <code>itoa</code>, <code>ufmt</code> and <code>lexical</code> printers differ in one function; seven of
+the environments differ in a hasher or a map. Written as whole rows, trying
+FxHash <em>in</em> an <code>indexmap</code> <em>with</em> interned symbols would be a new crate. A
+<strong>part</strong> is the piece that actually differs, with a trait of its own, so that
+combination is three flags:</p>
+<pre><code class="language-bash">cargo run -p mal -- --hasher rustc-hash --scope-map indexmap --symbols lasso
+</code></pre>
+<h2 id="the-parts"><a class="header" href="#the-parts">The parts</a></h2>
+<p>One small trait each, in <code>mal_traits::parts</code>. <code>mal --list</code> prints this with
+exact versions and a note per implementation.</p>
+<div class="table-wrapper"><table><thead><tr><th>component</th><th>part (<code>--flag</code>)</th><th>trait</th><th>decides</th><th>implementations</th></tr></thead><tbody>
+<tr><td>reader</td><td><code>lexer</code></td><td><code>Lexer</code></td><td>text to tokens</td><td>std, logos, regex</td></tr>
+<tr><td>reader</td><td><code>diagnostics</code></td><td><code>Diagnostics</code></td><td>how a syntax error is shown</td><td>std (message only), caret, ariadne, codespan-reporting, annotate-snippets</td></tr>
+<tr><td>printer</td><td><code>int-format</code></td><td><code>IntFormat</code></td><td>integers to digits</td><td>std, itoa, lexical, ufmt, numtoa</td></tr>
+<tr><td>printer</td><td><code>escape</code></td><td><code>Escape</code></td><td>string escaping</td><td>std, memchr, aho-corasick</td></tr>
+<tr><td>env</td><td><code>symbols</code></td><td><code>Symbols</code></td><td>how a symbol becomes a map key</td><td>std (<code>String</code>), rc-str, lasso, string-interner</td></tr>
+<tr><td>env</td><td><code>scope-map</code></td><td><code>ScopeMapPart</code></td><td>the map behind one scope</td><td>std, btree, hashbrown, indexmap, imbl, rpds, smallvec, litemap</td></tr>
+<tr><td>env</td><td><code>hasher</code></td><td><code>HasherPart</code></td><td>the hash function</td><td>std (SipHash), rustc-hash, ahash, foldhash, fnv, rapidhash, xxhash-rust</td></tr>
+<tr><td>eval</td><td><code>stack-guard</code></td><td><code>StackGuard</code></td><td>what deep recursion does</td><td>std (abort), limit (a catchable error), stacker (grow)</td></tr>
+<tr><td>eval</td><td><code>observer</code></td><td><code>Observer</code></td><td>who watches each step</td><td>std (nobody), debug-eval</td></tr>
+<tr><td>core</td><td><code>clock</code></td><td><code>Clock</code></td><td><code>time-ms</code></td><td>std, jiff, quanta</td></tr>
+<tr><td>core</td><td><code>files</code></td><td><code>Files</code></td><td><code>slurp</code></td><td>std, fs-err</td></tr>
+<tr><td>core</td><td><code>segmenter</code></td><td><code>Segmenter</code></td><td>what <code>count</code> and <code>seq</code> call a character</td><td>std (<code>char</code>), unicode-segmentation</td></tr>
+<tr><td>core</td><td><code>console</code></td><td><code>Console</code></td><td>where <code>prn</code> and <code>readline</code> go</td><td>std</td></tr>
+</tbody></table>
+</div>
+<p>Several go beyond the mal guide: showing where a syntax error is, making
+runaway recursion catchable, counting graphemes, and <code>--multiline</code>, which
+keeps reading while the reader says a form is unfinished. <code>debug-eval</code> <em>is</em> in
+the guide, and no row could do it before, because the evaluator had no way to
+print; it turns the 17 soft failures of the mal suite into passes.</p>
+<p><code>mal-parts</code> holds every implementation that needs no crate, including a
+<code>MemoryConsole</code> and <code>MemoryFiles</code> for tests and embedding.</p>
+<h2 id="which-row-takes-a-part"><a class="header" href="#which-row-takes-a-part">Which row takes a part</a></h2>
+<p>Most rows are one piece, written the way a user of their crate would write
+them, and stay that way. Parts plug into rows made to take them:</p>
+<ul>
+<li><strong>reader, printer, env</strong>: a row called <code>parts</code> that is only the glue
+(<code>PartsReader</code>, <code>PartsPrinter</code>, <code>PartsEnv</code> in <code>mal-parts</code>). With every part
+at its default it does what <code>std</code> does. Naming a part selects it, so
+<code>--hasher fnv</code> means <code>--env parts --hasher fnv</code>. Asking for a part of a
+one-piece row (<code>--env lasso --hasher fnv</code>) is an error, not ignored.</li>
+<li><strong>evaluator</strong>: the <code>std</code> row, <code>StdEvaluator&lt;E, G, O&gt;</code>.</li>
+<li><strong>core</strong>: every core row; they are handed a <code>Host</code> with the four parts.</li>
+<li><strong>diagnostics</strong>: any reader, because they work from what <code>ReaderError</code>
+promises (a message, whether input ran out, and an offset if known).
+A reader whose error has no offset gets the plain message.</li>
+</ul>
+<h2 id="what-the-parts-cost"><a class="header" href="#what-the-parts-cost">What the parts cost</a></h2>
+<p><code>cargo xtask bench --parts</code> times each part with the others at <code>std</code>; the
+numbers are on the <a href="results.html#parts">results page</a>. From the first run:</p>
+<ul>
+<li><strong>SipHash is what the <code>std</code> environment pays for.</strong> Any fast hasher takes 11
+to 20% off the evaluation programs, except xxhash-rust, whose large state is
+built for long inputs. So does not hashing at all (<code>btree</code>, <code>smallvec</code>: 14 to
+22%). The hashbrown map with the <code>std</code> hasher gains nothing over <code>HashMap</code>.</li>
+<li><strong>Lookup benchmarks alone mislead.</strong> <code>smallvec</code> and <code>btree</code> lose to <code>HashMap</code>
+on scopes of 64 bindings and still win on the programs, where a call's scope
+holds one or two.</li>
+<li><strong>Interning does not pay off here.</strong> The evaluator looks symbols up by their
+text, so an interner hashes that first and then its key.</li>
+<li><strong>A guard costs about a fifth</strong> of evaluation, <code>limit</code> a little less than
+<code>stacker</code>.</li>
+<li><strong>Hiding a stack behind trait objects is nearly free.</strong> It costs 5% on two
+programs and 1% on the REPL session. It ran the third program 15% <em>faster</em>,
+which is probably where the compiler happened to place the code; read other
+differences of that size between single benchmarks with the same care.</li>
+</ul>
+<h2 id="how-everything-combines"><a class="header" href="#how-everything-combines">How everything combines</a></h2>
+<p>There are about 25 million stacks of rows and parts. Three things keep that
+workable:</p>
+<ul>
+<li><strong>Traits hide the implementation at run time.</strong> <code>mal_traits::erased</code> has one
+type per component (<code>DynReader</code>, <code>DynPrinter</code>, <code>DynEnv</code>, <code>DynEvaluator</code>)
+that implements the component's trait over a trait object.
+<code>mal::dynamic::DynMal</code> is an interpreter over those: compiled once, it runs
+any combination, in every build. The <code>matrix</code> feature is now only for
+<em>measuring</em> combinations; see <a href="stacks.html#default-build-versus-matrix">Stacks</a>.</li>
+<li><strong>Parts compose inside a component.</strong> <code>mal::parts::env</code> is the only place
+that expands a product (symbols × maps × hashers, 224 environments), and it
+hides the result at once.</li>
+<li><strong>Tests cover pairs.</strong> The <code>pairwise</code> stack set has about 340 stacks in
+which every two implementations that can meet do. <code>cargo test -p mal --test stacks</code> compares each of them with <code>std</code>, console output included, in a few
+seconds.</li>
+</ul>
+<h2 id="adding-a-part-implementation"><a class="header" href="#adding-a-part-implementation">Adding a part implementation</a></h2>
+<ol>
+<li>
+<p>If the crate is already a row, add the part next to it (<code>reader-logos</code>
+exports <code>LogosLexer</code>). Otherwise create <code>comparisons/&lt;part&gt;/&lt;crate&gt;/</code>,
+package <code>&lt;part&gt;-&lt;crate&gt;</code>, and add it to the workspace members and to the
+dependencies of <code>crates/mal</code>.</p>
+</li>
+<li>
+<p>Implement the trait, and describe it with <code>part_row!</code>:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>part_row! {
+    NumtoaFormat: IntFormat, "numtoa",
+    &amp;[CrateRef::new("numtoa", "0.3.1", "https://codeberg.org/mmstick/numtoa")],
+    "digits into the end of a stack buffer"
+}
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p>Call the shared check from a test (<code>mal_testkit::check_int_format</code>, one per
+part).</p>
+</li>
+<li>
+<p>Add the type to its list in <code>crates/mal/src/parts.rs</code>. That makes it
+selectable, listed, and part of the <code>parts</code> and <code>pairwise</code> stack sets.</p>
+</li>
+</ol>
+<h2 id="adding-a-part"><a class="header" href="#adding-a-part">Adding a part</a></h2>
+<p>A part is worth having when two implementations of a component would be the
+same code apart from it. Add a variant to <code>mal_traits::Part</code>, a trait in
+<code>mal_traits::parts</code> (object safe if it can be; the ones on the hot path of the
+environment and evaluator are generic instead), a <code>std</code> implementation and a
+check. The compiler then points at the matches that need the new variant.</p>
+<h2 id="not-implemented-yet"><a class="header" href="#not-implemented-yet">Not implemented yet</a></h2>
+<p>Found while looking for candidates, with what each is waiting for:</p>
+<div class="table-wrapper"><table><thead><tr><th>candidate</th><th>where</th><th>needs</th></tr></thead><tbody>
+<tr><td><a href="https://crates.io/crates/mimalloc">mimalloc</a>, <a href="https://crates.io/crates/tikv-jemallocator">tikv-jemallocator</a>, <a href="https://crates.io/crates/snmalloc-rs">snmalloc-rs</a></td><td>a global allocator axis</td><td>a cargo feature per allocator, since a binary has exactly one; cuts across every row</td></tr>
+<tr><td><a href="https://crates.io/crates/tracing">tracing</a></td><td><code>observer</code></td><td>nothing; a span per evaluation instead of a printed line</td></tr>
+<tr><td><a href="https://crates.io/crates/micromap">micromap</a></td><td><code>scope-map</code></td><td>a fallback for full maps: its capacity is fixed</td></tr>
+<tr><td><a href="https://crates.io/crates/elsa">elsa</a></td><td><code>scope-map</code></td><td>nothing can be rebound in a <code>FrozenMap</code>, and <code>def!</code> rebinds</td></tr>
+<tr><td><a href="https://crates.io/crates/ustr">ustr</a></td><td><code>symbols</code></td><td>its licence (BSD-2-Clause-Patent) in <code>deny.toml</code></td></tr>
+<tr><td><a href="https://crates.io/crates/gxhash">gxhash</a>, <a href="https://crates.io/crates/highway">highway</a></td><td><code>hasher</code></td><td>gxhash needs AES target features at build time</td></tr>
+<tr><td><a href="https://crates.io/crates/miette">miette</a></td><td><code>diagnostics</code></td><td>miette's fancy renderer pulls in a terminal stack; the plain one is close to <code>caret</code></td></tr>
+<tr><td><a href="https://crates.io/crates/num-bigint">num-bigint</a>, <a href="https://crates.io/crates/dashu-int">dashu-int</a>, <a href="https://crates.io/crates/bnum">bnum</a>, <a href="https://crates.io/crates/rug">rug</a></td><td>a number part of the core</td><td>refinement 10: a number type <code>Value</code> does not fix</td></tr>
+<tr><td><a href="https://crates.io/crates/compact_str">compact_str</a>, <a href="https://crates.io/crates/smol_str">smol_str</a>, <a href="https://crates.io/crates/triomphe">triomphe</a>, <a href="https://crates.io/crates/thin-vec">thin-vec</a></td><td>a string and pointer part of <code>Value</code></td><td><code>Value</code> generic over its representation, refinement 8</td></tr>
+<tr><td>a <code>Builder</code> over another value type</td><td>the reader</td><td>an evaluator that brings one; the seam is there (<code>PartsReader&lt;L, B&gt;</code>)</td></tr>
+</tbody></table>
+</div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="benchmarking.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next" href="stacks.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="benchmarking.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next" href="stacks.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+    </div>
+    </body>
+</html>

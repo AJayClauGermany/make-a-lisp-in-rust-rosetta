@@ -1,0 +1,463 @@
+<!DOCTYPE HTML>
+<html lang="en" class="sidebar-visible no-js oranda-dark">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Metrics - Make-a-Lisp in Rust: a rosetta comparison</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="Comparing Rust crates by implementing the components of a Make-a-Lisp interpreter">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff" />
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+        <link rel="stylesheet" href="oranda-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+    </head>
+    <body>
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oranda-dark" : "oranda-dark";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('orandamdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('orandamdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('orandamdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('no-js')
+            html.classList.remove('oranda-dark')
+            html.classList.add(theme);
+            html.classList.add('js');
+        </script>
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var html = document.querySelector('html');
+            var sidebar = 'hidden';
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            }
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><a href="introduction.html">Introduction</a></li><li class="chapter-item expanded affix "><li class="part-title">The comparison</li><li class="chapter-item expanded "><a href="methodology.html"><strong aria-hidden="true">1.</strong> Methodology</a></li><li class="chapter-item expanded "><a href="metrics.html" class="active"><strong aria-hidden="true">2.</strong> Metrics</a></li><li class="chapter-item expanded "><a href="mal-steps.html"><strong aria-hidden="true">3.</strong> The Make-a-Lisp steps</a></li><li class="chapter-item expanded "><a href="architecture.html"><strong aria-hidden="true">4.</strong> Architecture</a></li><li class="chapter-item expanded "><a href="benchmarking.html"><strong aria-hidden="true">5.</strong> Benchmarking</a></li><li class="chapter-item expanded "><a href="parts.html"><strong aria-hidden="true">6.</strong> Parts: below the component</a></li><li class="chapter-item expanded "><a href="stacks.html"><strong aria-hidden="true">7.</strong> Stacks: combining rows</a></li><li class="chapter-item expanded "><a href="trait-notes.html"><strong aria-hidden="true">8.</strong> Trait notes</a></li><li class="chapter-item expanded affix "><li class="part-title">Components</li><li class="chapter-item expanded "><a href="components/index.html"><strong aria-hidden="true">9.</strong> Overview</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="components/reader.html"><strong aria-hidden="true">9.1.</strong> Reader</a></li><li class="chapter-item expanded "><a href="components/printer.html"><strong aria-hidden="true">9.2.</strong> Printer</a></li><li class="chapter-item expanded "><a href="components/env.html"><strong aria-hidden="true">9.3.</strong> Environment</a></li><li class="chapter-item expanded "><a href="components/eval.html"><strong aria-hidden="true">9.4.</strong> Evaluator</a></li><li class="chapter-item expanded "><a href="components/core.html"><strong aria-hidden="true">9.5.</strong> Core namespace</a></li><li class="chapter-item expanded "><a href="components/line-editor.html"><strong aria-hidden="true">9.6.</strong> Line editor</a></li></ol></li><li class="chapter-item expanded "><li class="part-title">Results</li><li class="chapter-item expanded "><a href="results.html"><strong aria-hidden="true">10.</strong> Results</a></li><li class="chapter-item expanded "><a href="scorecards.html"><strong aria-hidden="true">11.</strong> Scorecards</a></li><li class="chapter-item expanded "><a href="combinations.html"><strong aria-hidden="true">12.</strong> Combinations</a></li><li class="chapter-item expanded "><a href="explorer.html"><strong aria-hidden="true">13.</strong> Explorer</a></li><li class="spacer"></li><li class="chapter-item expanded affix "><a href="contributing.html">Contributing</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle"></div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky bordered">
+                    <div class="left-buttons">
+                        <button id="sidebar-toggle" class="icon-button" type="button" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </button>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="oranda-dark">Axo Dark</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="oranda-light">Axo Light</button></li>
+
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Make-a-Lisp in Rust: a rosetta comparison</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+                        <a href="https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/edit/main/docs/src/metrics.md" title="Suggest an edit" aria-label="Suggest an edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="metrics"><a class="header" href="#metrics">Metrics</a></h1>
+<p>What is measured beside run time, how, and what each number leaves out. The
+values are on the <a href="scorecards.html">scorecards</a>, and the
+<a href="explorer.html">explorer</a> compares chosen crates on all of them at once.</p>
+<p>Every row and every part is measured <strong>alone</strong>: one implementation swapped
+into the interpreter, <code>std</code> everywhere else. <a href="#combinations">Combinations</a> are
+measured as whole interpreters; <a href="stacks.html#what-combining-shows">Stacks</a> sums up
+what they add to this page.</p>
+<h2 id="what-the-first-run-shows"><a class="header" href="#what-the-first-run-shows">What the first run shows</a></h2>
+<p>From the runs of 2026-12-24 on one 4-CPU virtual machine. Speed alone would
+have hidden most of this.</p>
+<p><strong>Readers</strong></p>
+<ul>
+<li><strong><code>logos</code> is the only parser crate faster than the hand-written <code>std</code></strong>
+(0.74×). It pays elsewhere: 12 dependencies, ten times the build time, and
+it crashes on input nested a third as deep.</li>
+<li><strong><code>peg</code> is the cheapest to write and to trust</strong>: 41% less adapter code than
+<code>std</code>, no <code>unsafe</code> in its dependencies, 1.3× the time.</li>
+<li><strong><code>lalrpop</code> is slow per call, not per item.</strong> Reading 10 items costs 1,382 ns
+each and reading 10,000 costs 139 ns, against 74 and 80 for <code>std</code>. On the
+short forms of the corpus that looks like 18×.</li>
+<li><strong><code>winnow</code> allocates 48 times <code>std</code>'s bytes on 10,000 items</strong>, and nothing
+unusual on short input. Its <code>escaped</code> parser reserves room for the whole
+remaining input at every string literal.</li>
+<li><strong>Nesting ranks them differently again.</strong> <code>combine</code> overflows the stack at
+3,000 levels and <code>std</code> at 20,000, while <code>chumsky</code>, <code>lalrpop</code> and <code>stacker</code>
+reach 104,000. All three stop at the same depth, so what stops them is
+probably not the reader.</li>
+<li><strong><code>regex</code> and <code>lalrpop</code> make the interpreter 4.0× and 2.8× as large</strong> and add
+80% and 44% to its start-up.</li>
+</ul>
+<p><strong>Environments</strong></p>
+<ul>
+<li><strong>The fast hashers are nearly free wins.</strong> <code>rustc-hash</code>, <code>foldhash</code> and <code>fnv</code>
+take 24 to 32% off run time with one dependency each, no more allocations, and
+next to no change in size or build time.</li>
+<li><strong><code>smallvec</code> depends on the size.</strong> Its linear scan defines a variable at a
+third of <code>std</code>'s cost in scopes of up to 16, and looks one up at 49 times
+the cost in a scope of 1,024. <code>btree</code> crosses over at about 256 when
+defining.</li>
+<li><strong><code>xxhash-rust</code> as a hasher shortens the deepest recursion by 39%</strong>: its
+state is large, and it is on the stack of every call.</li>
+</ul>
+<p><strong>The rest</strong></p>
+<ul>
+<li><strong><code>memchr</code> escapes strings at a fifth of the cost</strong> of <code>std</code> on long text,
+with less adapter code.</li>
+<li><strong><code>stacker</code> removes the recursion limit</strong> (none found up to 131,072 calls)
+for 17% more time; <code>limit</code> costs about the same and stops at 496 calls, with
+an error instead of a crash.</li>
+<li><strong><code>quanta</code> adds 50% to start-up</strong>, the one crate that does so without adding
+size.</li>
+<li><strong>Start-up, resident memory and the test suite barely tell the others apart.</strong>
+They are dominated by the process itself.</li>
+<li><strong>Instructions mostly agree with time</strong>, and are worth a look where they do
+not: the <code>limit</code> guard executes 2% more instructions and takes 22% longer.</li>
+</ul>
+<h2 id="ground-rules"><a class="header" href="#ground-rules">Ground rules</a></h2>
+<ul>
+<li><strong>One metric, one question.</strong> Metrics are reported side by side and never
+folded into one score, which would hide the trade-offs.</li>
+<li><strong>Store raw values.</strong> Ratios to <code>std</code> are computed by <code>cargo xtask report</code>,
+so the analysis can change without measuring again.</li>
+<li><strong>Say how far a number travels.</strong> Each metric has a <em>stability</em> class:
+<ul>
+<li><em>exact</em>: depends only on the source and <code>Cargo.lock</code>;</li>
+<li><em>toolchain</em>: repeats on the same <code>rustc</code>, target and CPU features,
+give or take randomly seeded hashers;</li>
+<li><em>machine</em>: only comparable between runs on the same quiet host;</li>
+<li><em>snapshot</em>: changes by itself, so the run's date belongs to it.</li>
+</ul>
+</li>
+<li><strong>A skipped measurement is recorded as skipped</strong>, with the reason (tool
+missing, unsupported platform), never as zero or left silently absent.</li>
+</ul>
+<h2 id="catalogue"><a class="header" href="#catalogue">Catalogue</a></h2>
+<p><em>Group</em> is the argument of <code>cargo xtask measure</code> that records it.</p>
+<div class="table-wrapper"><table><thead><tr><th>id</th><th>metric</th><th>unit</th><th>tool</th><th>group</th><th>stability</th></tr></thead><tbody>
+<tr><td>M1</td><td>Run time: mean, median, std dev</td><td>ns</td><td>Criterion</td><td><code>cargo xtask bench</code></td><td>machine</td></tr>
+<tr><td>M2</td><td>Throughput (derived from M1)</td><td>bytes or items/s</td><td>Criterion</td><td><code>cargo xtask bench</code></td><td>machine</td></tr>
+<tr><td>M3</td><td>Highest mal step passed</td><td>step</td><td>conformance tests</td><td>from the registry</td><td>exact</td></tr>
+<tr><td>M4</td><td>Third-party crates compiled</td><td>crates</td><td><code>cargo metadata</code></td><td><code>meta</code></td><td>exact</td></tr>
+<tr><td>M5</td><td>Build scripts and proc macros among them</td><td>count</td><td><code>cargo metadata</code></td><td><code>meta</code></td><td>exact</td></tr>
+<tr><td>M6</td><td>Declared minimum Rust version, licences</td><td>text</td><td><code>cargo metadata</code></td><td><code>meta</code></td><td>exact</td></tr>
+<tr><td>M7</td><td>Adapter code needed to fit the trait</td><td>non-blank, non-comment, non-test lines</td><td>source scan</td><td><code>meta</code></td><td>exact</td></tr>
+<tr><td>M8</td><td>Heap allocations and bytes requested</td><td>count, bytes</td><td><a href="https://crates.io/crates/dhat">dhat</a></td><td><code>alloc</code></td><td>toolchain</td></tr>
+<tr><td>M9</td><td>Peak live heap</td><td>bytes</td><td><a href="https://crates.io/crates/dhat">dhat</a></td><td><code>alloc</code></td><td>toolchain</td></tr>
+<tr><td>M10</td><td>Instructions executed, simulated L1 misses</td><td>count</td><td>Valgrind's callgrind</td><td><code>instr</code></td><td>toolchain</td></tr>
+<tr><td>M11</td><td>Clean build time, debug and release</td><td>s</td><td><code>cargo build</code></td><td><code>build</code></td><td>machine</td></tr>
+<tr><td>M12</td><td>Rebuild time after editing the adapter</td><td>s</td><td><code>cargo build</code></td><td><code>build</code></td><td>machine</td></tr>
+<tr><td>M13</td><td>Size of an interpreter with only this swapped in</td><td>bytes</td><td>release build</td><td><code>size</code></td><td>toolchain</td></tr>
+<tr><td>M14</td><td>Generated LLVM IR</td><td>lines</td><td><a href="https://crates.io/crates/cargo-llvm-lines">cargo-llvm-lines</a></td><td><code>size</code></td><td>toolchain</td></tr>
+<tr><td>M15</td><td>Run time on the mal test suite</td><td>ms</td><td>whole process</td><td><code>behaviour</code></td><td>machine</td></tr>
+<tr><td>M16</td><td>Start-up time</td><td>ms</td><td>whole process, empty input</td><td><code>behaviour</code></td><td>machine</td></tr>
+<tr><td>M17</td><td>Peak resident memory of the process</td><td>KiB</td><td><code>VmHWM</code> in <code>/proc</code></td><td><code>behaviour</code></td><td>machine</td></tr>
+<tr><td>M18</td><td>Scaling: time and bytes per element at growing sizes</td><td>per element</td><td>Criterion, dhat</td><td><code>scale</code>, <code>alloc</code></td><td>as M1, M8</td></tr>
+<tr><td>M19</td><td>Deepest nesting before failure, and how it fails</td><td>levels</td><td>child processes</td><td><code>behaviour</code></td><td>toolchain</td></tr>
+<tr><td>M20</td><td>Recent downloads</td><td>count</td><td>crates.io API</td><td><code>downloads</code></td><td>snapshot</td></tr>
+<tr><td>M21</td><td><code>unsafe</code> expressions in dependencies</td><td>count</td><td><a href="https://crates.io/crates/cargo-geiger">cargo-geiger</a></td><td><code>unsafe</code></td><td>exact</td></tr>
+</tbody></table>
+</div>
+<h2 id="recording-them"><a class="header" href="#recording-them">Recording them</a></h2>
+<pre><code class="language-bash">cargo xtask measure --tools        # what is installed, and how to get the rest
+cargo xtask measure all            # every group; about 50 minutes on 4 CPUs
+cargo xtask measure meta alloc     # just these groups
+cargo xtask measure all --only reader/nom,env/fnv   # a new crate, with its std
+cargo xtask measure all --only std --quick          # check that it all works
+</code></pre>
+<p>The first groups count and do not mind a busy machine. <code>behaviour</code>, <code>build</code>
+and <code>scale</code> are timings: leave the machine alone while they run. The run file
+is written after every group, so an interrupted run keeps what it has. A group
+whose tool is missing is recorded as skipped, and the command fails at the end
+to say so.</p>
+<p>The list of rows and parts comes from the registry, so a new crate is picked
+up without an edit here. The exception is a new line editor or a new <em>kind</em> of
+part, which <code>xtask/src/measure/probe.rs</code> has to be told how to construct; a
+test fails until it is.</p>
+<p>A partial run hides nothing: the pages take each implementation from the
+newest run that measured it together with <code>std</code>, and divide by the <code>std</code> of
+that same run.</p>
+<h2 id="combinations"><a class="header" href="#combinations">Combinations</a></h2>
+<p><code>--stacks</code> measures whole interpreters built from several rows or parts, with
+the spec of the <a href="stacks.html#choosing-stacks-the-spec">stacks page</a>, and the rows
+and parts they are made of. The results are on the
+<a href="combinations.html">combinations page</a>.</p>
+<pre><code class="language-bash">cargo xtask measure alloc instr --stacks all            # every combination of rows
+cargo xtask measure size --stacks 'symbols=* hasher=*'  # parts of a component
+cargo xtask measure behaviour --stacks 'stack-guard=* env=*'
+</code></pre>
+<ul>
+<li><code>meta</code>, <code>alloc</code>, <code>instr</code>, <code>size</code>, <code>unsafe</code>, <code>behaviour</code> and <code>build</code> take
+stacks. <code>scale</code> and <code>downloads</code> do not: they belong to one implementation.</li>
+<li><code>alloc</code> and <code>instr</code> run the <a href="stacks.html#measuring">stack workloads</a>, three
+programs and a REPL session, and not the ones the components are measured on.
+They need the stack compiled in, so they take the same combinations as
+<code>cargo xtask bench --stacks</code>.</li>
+<li>The other groups build one probe per stack, so any combination will do,
+parts of several components included.</li>
+<li><code>behaviour</code> looks for all three nesting limits and starts 30 processes per
+stack instead of 100. <code>build</code> builds the packages of a stack together.</li>
+<li>All stacks of a count or a timing live in one binary, which holds over a
+thousand interpreters. Code that two of them share is less likely to be inlined
+than in a program that has one. For the lookup in a map that is up to 5% of the
+instructions.</li>
+</ul>
+<h2 id="how-each-group-works-and-its-limits"><a class="header" href="#how-each-group-works-and-its-limits">How each group works, and its limits</a></h2>
+<h3 id="meta-m4-to-m7"><a class="header" href="#meta-m4-to-m7"><code>meta</code>: M4 to M7</a></h3>
+<p>Read from <code>cargo metadata</code> and the sources; nothing is executed.</p>
+<ul>
+<li>Dependencies count build-time crates too, because they have to compile. The
+packages of this workspace are not counted.</li>
+<li>The minimum Rust version is the highest any dependency <em>declares</em>; a crate
+that declares none may need more.</li>
+<li>Adapter lines include grammar files and are a proxy for effort, not a
+quality score. A row crate that also exports a part shares some code
+between them; the part counts only its own file.</li>
+</ul>
+<h3 id="alloc-and-instr-m8-to-m10"><a class="header" href="#alloc-and-instr-m8-to-m10"><code>alloc</code> and <code>instr</code>: M8 to M10</a></h3>
+<p><code>crates/mal/benches/allocations.rs</code> and <code>instructions.rs</code> run the same
+workloads as the timings (<code>crates/mal/benches/suite/</code>), once to warm up and
+once counted, without the setup. <code>stack_instructions.rs</code> counts whole stacks in
+a binary of its own: code that is also measured on its own would not be inlined
+into them.</p>
+<ul>
+<li>Allocation counts repeat exactly, except those of the hash tries, <code>imbl</code> and
+<code>rpds</code>: the random seed decides whether two names need an extra node. Randomly
+seeded hashers move instruction counts slightly.</li>
+<li>Instructions are not time: they say nothing about vector width, branch
+prediction or real caches. They are the low-noise second opinion where run
+times are within their spread.</li>
+<li>Callgrind is called directly rather than through gungraun or
+iai-callgrind. The first needs Rust 1.88, above this workspace's 1.85, and
+the second lists benchmarks in static macros, which cannot follow the
+registry.</li>
+<li>Cache misses are simulated from the host's cache sizes. Differences of a
+few misses are noise.</li>
+</ul>
+<h3 id="size-and-behaviour-m13-to-m17-m19"><a class="header" href="#size-and-behaviour-m13-to-m17-m19"><code>size</code> and <code>behaviour</code>: M13 to M17, M19</a></h3>
+<p>The <code>mal</code> binary links every row, so nothing about the process belongs to one
+of them. Instead, a <em>probe</em> is generated for each implementation under
+<code>target/measure/probes/</code>: the REPL with that one swapped in, depending on
+nothing else, built with the workspace's release profile. This was chosen over
+a cargo feature per row, which would be more to maintain by hand.</p>
+<ul>
+<li>M14 counts the probe plus the adapter's crate before optimisation, not the
+library's own non-generic code.</li>
+<li>M15 and M16 are the median of 100 processes, taken in turns, so a slow spell
+of the machine hits every one of them. Both are a few milliseconds and
+mostly the process itself. Practically identical <code>std</code> interpreters
+measured 14.0 to 15.5 ms on the suite, so read nothing into 10%.</li>
+<li>M17 is dominated by the binary and the allocator's first pages.</li>
+<li>M19 doubles the depth until the process fails, then narrows it to 1%, up to
+131,072. What is nested depends on the slot: source text for readers and
+lexers, a value for printers, calls for environments, evaluators and their
+parts. The limit is that of an 8 MiB main-thread stack. <em>Crashes</em> means a
+stack overflow; <em>reports an error</em> means the interpreter survived.</li>
+</ul>
+<h3 id="build-m11-and-m12"><a class="header" href="#build-m11-and-m12"><code>build</code>: M11 and M12</a></h3>
+<p><code>cargo build -p &lt;package&gt;</code> into an empty directory, three times in turns, with
+the sources already downloaded. Dependencies build in parallel, so this is
+wall-clock time on the host's number of CPUs, not work done. The parts that
+need no crate all live in <code>mal-parts</code> and share its build time, so parts get
+plain seconds and no ratio to <code>std</code>.</p>
+<h3 id="scale-m18"><a class="header" href="#scale-m18"><code>scale</code>: M18</a></h3>
+<p>Lists of 10 to 10,000 items, scopes of 4 to 1,024 bindings and texts of 16 to
+65,536 bytes, reported per element, so a flat line is linear growth. The
+scorecards compare only the largest size; the explorer draws all of them,
+because where two lines cross is the interesting part.</p>
+<h3 id="unsafe-and-downloads-m20-and-m21"><a class="header" href="#unsafe-and-downloads-m20-and-m21"><code>unsafe</code> and <code>downloads</code>: M20 and M21</a></h3>
+<ul>
+<li>cargo-geiger counts expressions inside <code>unsafe</code> in the dependencies that
+reach the binary. The count says how much there is to trust, not whether it
+is right; <code>std</code> has plenty that is not counted.</li>
+<li>Downloads are of the headline crate over 90 days. Most are other crates'
+dependencies and CI, so they measure how embedded a crate is.</li>
+</ul>
+<h2 id="reading-a-ratio"><a class="header" href="#reading-a-ratio">Reading a ratio</a></h2>
+<p>A ratio is the geometric mean over the workloads of the value divided by
+<code>std</code>'s. Counts that can be zero have a small constant added to both sides
+first (one allocation, sixteen bytes, one dependency), so that 0 against 1 is
+a difference and not infinity. The constants are in <code>xtask/src/metrics.rs</code>.</p>
+<p>The line editors' <code>std</code> is part of the <code>mal</code> crate, so there is nothing to
+divide their build times by either; the scorecards show the plain values.</p>
+<h2 id="why-no-charting-crate"><a class="header" href="#why-no-charting-crate">Why no charting crate</a></h2>
+<p>The charts are SVG written by <code>xtask</code> and, in the explorer, about 600 lines of
+JavaScript in <code>docs/src/explorer.js</code>. The Rust crates were checked on
+2026-12-24:</p>
+<div class="table-wrapper"><table><thead><tr><th>crate</th><th>why not</th></tr></thead><tbody>
+<tr><td><a href="https://crates.io/crates/charming">charming</a> 0.7.0</td><td>has radar charts, but needs Rust 1.98.1 and ECharts (about 1 MB) in the page</td></tr>
+<tr><td><a href="https://crates.io/crates/plotly">plotly</a> 0.14.1</td><td>has radar charts, but puts about 3 MB of plotly.js in the page</td></tr>
+<tr><td><a href="https://crates.io/crates/plotters">plotters</a> 0.3.7</td><td>static images only, so nothing to switch on and off, and no radar</td></tr>
+</tbody></table>
+</div>
+<p>All of them would draw the charts in the browser with JavaScript anyway if
+they are to be interactive.</p>
+<h2 id="what-is-left"><a class="header" href="#what-is-left">What is left</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"/>
+<strong>Combinations across levels.</strong> Every combination of rows and every
+combination of the parts inside one component is measured. A part next to a
+row of another component (<code>reader=logos</code> with <code>symbols=rc-str</code> and
+<code>scope-map=smallvec</code>, say) is not: only size and process metrics can take
+those, since they are not monomorphised for the benchmarks. As rows of
+different components do not interact, their sum is a fair prediction.</li>
+<li><input disabled="" type="checkbox"/>
+<strong>Build times of combinations</strong> (M11 and M12). <code>cargo xtask measure build --stacks</code> records them, but it compiles every stack from nothing several
+times.</li>
+<li><input disabled="" type="checkbox"/>
+<strong>M13 by crate</strong>, with <a href="https://crates.io/crates/cargo-bloat">cargo-bloat</a>: which dependency the bytes come
+from.</li>
+<li><input disabled="" type="checkbox"/>
+Decide whether CI should fail when an exact or toolchain metric gets
+worse, or only report it.</li>
+<li><input disabled="" type="checkbox"/>
+Decide whether the global allocator becomes a <a href="stacks.html">stack axis</a>.
+It would multiply M1 and M17 but not M8 or M9.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="methodology.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next" href="mal-steps.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="methodology.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next" href="mal-steps.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+    </div>
+    </body>
+</html>
