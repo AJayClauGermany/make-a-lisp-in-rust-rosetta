@@ -14,6 +14,12 @@ All notable changes to this project are recorded here. The format follows
   what was measured, which rows and parts affect each other, and whether the
   best stack is the best of each. What a combination is predicted to cost is now
   a sum of costs and no longer a product of ratios.
+- Runs of all 1,176 combinations of rows and all 245 of parts inside one
+  component: time, allocations and instructions; and of every pair of rows and
+  every combination of parts: size, dependencies, `unsafe`, test-suite time,
+  start-up, memory and nesting. `docs/src/stacks.md` sums up what they show.
+- `cargo xtask bench --rounds N` goes through all benchmarks N times and keeps
+  the lower quartile of each, for machines that are not quiet.
 - `cargo xtask measure` records twenty metrics beside run time for every row
   and part, each swapped in alone: allocations and peak heap (dhat),
   instructions and simulated cache misses (callgrind), scaling with input

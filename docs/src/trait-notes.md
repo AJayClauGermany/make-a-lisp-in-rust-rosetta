@@ -218,7 +218,7 @@ Ordered roughly by how many rows they would simplify.
 26. **Run-time selection multiplies code.** Every row is generic, so every
     combination the binary can run is a monomorphised copy. A default build
     allows one row to differ from `std` at a time, which keeps the copies
-    linear; the `matrix` feature compiles the product, about 900 copies,
+    linear; the `matrix` feature compiles the product, 1,176 copies,
     which costs seconds in a debug build and minutes under the release
     profile's fat LTO. The copies are the point: each is optimised as a
     whole, which is what [stack benchmarks](stacks.md) measure. Evaluators
