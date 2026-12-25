@@ -22,8 +22,9 @@ type Id = (String, String);
 
 pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
     let known = packages(context)?;
-    let mut trees: BTreeMap<Package, BTreeSet<Id>> = BTreeMap::new();
+    let mut trees = Trees::new(context, "normal,build");
     let mut out = Vec::new();
+    // For a stack this is the sum of its rows' and says nothing new.
     for subject in &context.subjects {
         let id = subject.id();
         out.push(match adapter_lines(subject) {
@@ -31,22 +32,15 @@ pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
             Ok(lines) => Measurement::new("adapter.lines", &id, lines as f64),
             Err(e) => Measurement::skipped("adapter.lines", &id, e.to_string()),
         });
-        // The baselines in `mal` use the standard library only.
-        let ids = match &subject.package {
-            None => BTreeSet::new(),
-            Some(package) => {
-                if !trees.contains_key(package) {
-                    let ids = third_party(context, package, "normal,build")?;
-                    trees.insert(package.clone(), ids);
-                }
-                trees[package].clone()
-            }
-        };
+    }
+    for target in &context.targets {
+        let id = &target.id;
+        let ids = trees.below(&target.packages)?;
         let deps: Vec<&Dependency> = ids.iter().filter_map(|id| known.get(id)).collect();
         if deps.len() != ids.len() {
             return Err(format!("cargo metadata does not know every dependency of {id}").into());
         }
-        out.extend(describe(&id, &deps));
+        out.extend(describe(id, &deps));
     }
     Ok(out)
 }
@@ -146,10 +140,42 @@ fn packages(context: &Context) -> Result<BTreeMap<Id, Dependency>> {
         .collect())
 }
 
+/// The third-party packages below ours, each looked up once.
+pub struct Trees<'a> {
+    context: &'a Context,
+    edges: &'static str,
+    known: BTreeMap<Package, BTreeSet<Id>>,
+}
+
+impl<'a> Trees<'a> {
+    /// Along these kinds of edges.
+    pub fn new(context: &'a Context, edges: &'static str) -> Self {
+        Self {
+            context,
+            edges,
+            known: BTreeMap::new(),
+        }
+    }
+
+    /// Everything below any of `packages`; what they share counts once. None
+    /// is below the baselines in `mal`, which use the standard library only.
+    pub fn below(&mut self, packages: &[Package]) -> Result<BTreeSet<Id>> {
+        let mut all = BTreeSet::new();
+        for package in packages {
+            if !self.known.contains_key(package) {
+                let ids = third_party(self.context, package, self.edges)?;
+                self.known.insert(package.clone(), ids);
+            }
+            all.extend(self.known[package].iter().cloned());
+        }
+        Ok(all)
+    }
+}
+
 /// The third-party packages below `package`, on this platform, along the given
 /// kinds of edges. `cargo tree` and not the graph in `cargo metadata`, because
 /// that merges the features every workspace member asks for.
-pub fn third_party(context: &Context, package: &Package, edges: &str) -> Result<BTreeSet<Id>> {
+fn third_party(context: &Context, package: &Package, edges: &str) -> Result<BTreeSet<Id>> {
     let args = [
         "tree",
         "--locked",

@@ -5,8 +5,9 @@ values are on the [scorecards](scorecards.md), and the
 [explorer](explorer.md) compares chosen crates on all of them at once.
 
 Every row and every part is measured **alone**: one implementation swapped
-into the interpreter, `std` everywhere else. Combinations are the next step;
-see [what is left](#what-is-left).
+into the interpreter, `std` everywhere else. [Combinations](#combinations) are
+measured as whole interpreters; [Stacks](stacks.md#what-combining-shows) sums up
+what they add to this page.
 
 ## What the first run shows
 
@@ -127,6 +128,34 @@ A partial run hides nothing: the pages take each implementation from the
 newest run that measured it together with `std`, and divide by the `std` of
 that same run.
 
+## Combinations
+
+`--stacks` measures whole interpreters built from several rows or parts, with
+the spec of the [stacks page](stacks.md#choosing-stacks-the-spec), and the rows
+and parts they are made of. The results are on the
+[combinations page](combinations.md).
+
+```bash
+cargo xtask measure alloc instr --stacks all            # every combination of rows
+cargo xtask measure size --stacks 'symbols=* hasher=*'  # parts of a component
+cargo xtask measure behaviour --stacks 'stack-guard=* env=*'
+```
+
+- `meta`, `alloc`, `instr`, `size`, `unsafe`, `behaviour` and `build` take
+  stacks. `scale` and `downloads` do not: they belong to one implementation.
+- `alloc` and `instr` run the [stack workloads](stacks.md#measuring), three
+  programs and a REPL session, and not the ones the components are measured on.
+  They need the stack compiled in, so they take the same combinations as
+  `cargo xtask bench --stacks`.
+- The other groups build one probe per stack, so any combination will do,
+  parts of several components included.
+- `behaviour` looks for all three nesting limits and starts 30 processes per
+  stack instead of 100. `build` builds the packages of a stack together.
+- All stacks of a count or a timing live in one binary, which holds over a
+  thousand interpreters. Code that two of them share is less likely to be inlined
+  than in a program that has one. For the lookup in a map that is up to 5% of the
+  instructions.
+
 ## How each group works, and its limits
 
 ### `meta`: M4 to M7
@@ -145,10 +174,13 @@ Read from `cargo metadata` and the sources; nothing is executed.
 
 `crates/mal/benches/allocations.rs` and `instructions.rs` run the same
 workloads as the timings (`crates/mal/benches/suite/`), once to warm up and
-once counted, without the setup.
+once counted, without the setup. `stack_instructions.rs` counts whole stacks in
+a binary of its own: code that is also measured on its own would not be inlined
+into them.
 
-- Allocation counts repeat exactly. Randomly seeded hashers move instruction
-  counts slightly.
+- Allocation counts repeat exactly, except those of the hash tries, `imbl` and
+  `rpds`: the random seed decides whether two names need an extra node. Randomly
+  seeded hashers move instruction counts slightly.
 - Instructions are not time: they say nothing about vector width, branch
   prediction or real caches. They are the low-noise second opinion where run
   times are within their spread.
@@ -230,10 +262,15 @@ they are to be interactive.
 
 ## What is left
 
-- [ ] **Combinations.** `sweep` and chosen interactions such as
-  `reader=* env=*` for M8 to M10, then M1 on a quiet host. There are about
-  1,200 combinations of rows and 25 million with parts, so add a larger set
-  only once a smaller one has shown an interaction worth following.
+- [ ] **Combinations across levels.** Every combination of rows and every
+  combination of the parts inside one component is measured. A part next to a
+  row of another component (`reader=logos` with `symbols=rc-str` and
+  `scope-map=smallvec`, say) is not: only size and process metrics can take
+  those, since they are not monomorphised for the benchmarks. As rows of
+  different components do not interact, their sum is a fair prediction.
+- [ ] **Build times of combinations** (M11 and M12). `cargo xtask measure build
+  --stacks` records them, but it compiles every stack from nothing several
+  times.
 - [ ] **M13 by crate**, with [cargo-bloat]: which dependency the bytes come
   from.
 - [ ] Decide whether CI should fail when an exact or toolchain metric gets

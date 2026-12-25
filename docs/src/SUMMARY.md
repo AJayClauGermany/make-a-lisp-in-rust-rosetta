@@ -27,6 +27,7 @@
 
 - [Results](results.md)
 - [Scorecards](scorecards.md)
+- [Combinations](combinations.md)
 - [Explorer](explorer.md)
 
 ---

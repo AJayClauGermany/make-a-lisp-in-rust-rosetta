@@ -17,6 +17,9 @@ publish.workspace = true
 # default, because the number of copies is the product of the row counts
 # instead of their sum, which costs build time. See docs/src/stacks.md.
 matrix = []
+# The same for every combination of the parts inside one component (symbols,
+# scope maps and hashers; integer formats and escapers), with `std` around it.
+matrix-parts = []
 
 [[bin]]
 name = "mal"
@@ -109,6 +112,10 @@ harness = false
 
 [[bench]]
 name = "instructions"
+harness = false
+
+[[bench]]
+name = "stack_instructions"
 harness = false
 
 [lints]

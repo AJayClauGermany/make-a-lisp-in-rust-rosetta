@@ -107,7 +107,7 @@ impl<X: Harness> PickLexer for Bench<'_, X> {
 
 impl<X: Harness> PickIntFormat for Bench<'_, X> {
     type Output = ();
-    fn int_format<T: IntFormat + Default + 'static>(self) {
+    fn int_format<T: IntFormat + Default + Clone + 'static>(self) {
         let format = T::default();
         for (workload, i) in [("write_int/small", 42), ("write_int/large", i64::MIN)] {
             let format = &format;
@@ -125,7 +125,7 @@ impl<X: Harness> PickIntFormat for Bench<'_, X> {
 
 impl<X: Harness> PickEscape for Bench<'_, X> {
     type Output = ();
-    fn escape<T: Escape + Default + 'static>(self) {
+    fn escape<T: Escape + Default + Clone + 'static>(self) {
         let escape = T::default();
         let plain = "a line of text with nothing to escape in it. ".repeat(20);
         let dense = "\"quoted\" and \\ and\n".repeat(40);

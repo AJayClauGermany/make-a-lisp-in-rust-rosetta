@@ -147,7 +147,9 @@ instructions, scaling with input size, start-up, memory, nesting limits,
 binary size, build time, dependencies, `unsafe` and more
 ([what and how][metrics]). The [scorecards][scorecards] show them side by
 side, and the [explorer][explorer] compares the crates you pick on all axes
-at once.
+at once. [Combinations][combinations] shows the same for whole interpreters: every
+combination of reader, printer and environment, and where the parts of one
+component affect each other.
 
 ## Running
 
@@ -190,4 +192,5 @@ Licensed under the [Mozilla Public License 2.0](https://github.com/AJayClauGerma
 [metrics]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/metrics.html
 [scorecards]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/scorecards.html
 [explorer]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/explorer.html
+[combinations]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/combinations.html
 [trait-notes]: https://ajayclaugermany.github.io/make-a-lisp-in-rust-rosetta/book/trait-notes.html

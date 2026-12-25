@@ -1,6 +1,7 @@
-//! M15 to M17 and M19: what a whole interpreter process does. Each subject is
+//! M15 to M17 and M19: what a whole interpreter process does. Each target is
 //! run as its probe, so nothing else is in the process.
 
+use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -9,14 +10,16 @@ use std::time::{Duration, Instant};
 
 use mal_traits::{Component, Part, Step};
 
-use super::Context;
 use super::probe::{Probes, STATUS_VAR, Worker};
+use super::{Context, in_parallel};
 use crate::Result;
 use crate::run::Measurement;
-use crate::subject::{Slot, Subject};
+use crate::subject::{Slot, Target};
 
-/// Processes per subject for the timings.
+/// Processes per target for the timings.
 const RUNS: usize = 100;
+/// The same when there are hundreds of stacks.
+const STACK_RUNS: usize = 30;
 /// The deepest nesting tried. Something that gets this far has no limit worth
 /// reporting.
 const DEEPEST: usize = 1 << 17;
@@ -24,17 +27,17 @@ const DEEPEST: usize = 1 << 17;
 const TIMEOUT: Duration = Duration::from_secs(20);
 
 struct Probe<'a> {
-    subject: &'a Subject,
+    target: &'a Target,
     binary: PathBuf,
 }
 
 pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
     let binaries = Probes::generate(context)?.each(Worker::build)?;
     let built: Vec<Probe> = context
-        .subjects
+        .targets
         .iter()
         .zip(binaries)
-        .map(|(subject, binary)| Probe { subject, binary })
+        .map(|(target, binary)| Probe { target, binary })
         .collect();
 
     let dir = context.target.join("measure");
@@ -46,9 +49,12 @@ pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
 
     let (all, able): (Vec<&Probe>, Vec<&Probe>) = (
         built.iter().filter(|p| starts(p)).collect(),
-        built.iter().filter(|p| p.subject.runs_programs()).collect(),
+        built.iter().filter(|p| p.target.runs_programs()).collect(),
     );
-    let runs = context.samples(RUNS);
+    let runs = context.samples(match context.stacks {
+        Some(_) => STACK_RUNS,
+        None => RUNS,
+    });
     let mut out = Vec::new();
     out.extend(time("run.startup", &all, &empty, &tests, runs)?);
     out.extend(time("run.suite", &able, &suite, &tests, runs)?);
@@ -57,18 +63,25 @@ pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
     }
     for probe in &able {
         out.push(memory(probe, "suite", &suite, &tests, &dir)?);
-        if let Some(nesting) = Nesting::of(probe.subject.slot) {
-            out.push(depth(probe, nesting, &dir)?);
-        }
     }
+    // Where the stack ends does not depend on what else the machine does.
+    let depths = in_parallel(&able, |worker, probe| {
+        let dir = dir.join(format!("depth-{worker}"));
+        fs::create_dir_all(&dir)?;
+        Nesting::of(&probe.target.slots)
+            .into_iter()
+            .map(|nesting| depth(probe, nesting, &dir))
+            .collect::<Result<Vec<_>>>()
+    })?;
+    out.extend(depths.into_iter().flatten());
     for probe in &built {
-        let id = probe.subject.id();
+        let id = &probe.target.id;
         let reason = "does not evaluate, so it cannot run programs";
         if !starts(probe) {
-            out.push(Measurement::skipped("run.startup", &id, reason));
+            out.push(Measurement::skipped("run.startup", id, reason));
         }
-        if !probe.subject.runs_programs() {
-            out.push(Measurement::skipped("run.suite", &id, reason));
+        if !probe.target.runs_programs() {
+            out.push(Measurement::skipped("run.suite", id, reason));
         }
     }
     Ok(out)
@@ -77,7 +90,7 @@ pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
 /// Whether the interpreter comes up at all. Evaluating its prelude takes a
 /// reader for the whole of mal; the echo has no prelude.
 fn starts(probe: &Probe) -> bool {
-    probe.subject.runs_programs() || probe.subject.id() == "eval/echo"
+    probe.target.runs_programs() || probe.target.is_echo()
 }
 
 /// The forms of the mal tests for steps 2 to A, in order: what the conformance
@@ -133,7 +146,7 @@ fn time(
     Ok(probes
         .iter()
         .zip(samples)
-        .map(|(probe, samples)| Measurement::sampled(metric, &probe.subject.id(), samples))
+        .map(|(probe, samples)| Measurement::sampled(metric, &probe.target.id, samples))
         .collect())
 }
 
@@ -141,11 +154,7 @@ fn check(probe: &Probe, what: &str, status: ExitStatus) -> Result<()> {
     if status.success() {
         Ok(())
     } else {
-        Err(format!(
-            "{}: {what}: the probe ended with {status}",
-            probe.subject.id()
-        )
-        .into())
+        Err(format!("{}: {what}: the probe ended with {status}", probe.target.id).into())
     }
 }
 
@@ -157,9 +166,9 @@ fn memory(
     cwd: &Path,
     dir: &Path,
 ) -> Result<Measurement> {
-    let id = probe.subject.id();
+    let id = &probe.target.id;
     if !Path::new("/proc/self/status").exists() {
-        return Ok(Measurement::skipped("run.rss", &id, "needs Linux's /proc").on(workload));
+        return Ok(Measurement::skipped("run.rss", id, "needs Linux's /proc").on(workload));
     }
     let file = dir.join("status.txt");
     let status = command(probe, input, cwd)?
@@ -172,11 +181,11 @@ fn memory(
         .find_map(|line| line.strip_prefix("VmHWM:"))
         .and_then(|rest| rest.split_whitespace().next()?.parse().ok())
         .ok_or("the kernel reports no VmHWM")?;
-    Ok(Measurement::new("run.rss", &id, kib).on(workload))
+    Ok(Measurement::new("run.rss", id, kib).on(workload))
 }
 
-/// What is nested to find a subject's limit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// What is nested to find a target's limit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Nesting {
     /// Source text: `((((...))))`, read but not evaluated or printed.
     Read,
@@ -187,8 +196,15 @@ enum Nesting {
 }
 
 impl Nesting {
-    /// The kind of nesting the slot has something to do with.
-    fn of(slot: Slot) -> Option<Self> {
+    /// The kinds of nesting the slots have something to do with.
+    fn of(slots: &[Slot]) -> BTreeSet<Self> {
+        slots
+            .iter()
+            .filter_map(|slot| Self::for_slot(*slot))
+            .collect()
+    }
+
+    fn for_slot(slot: Slot) -> Option<Self> {
         match slot {
             Slot::Component(Component::Reader) | Slot::Part(Part::Lexer) => Some(Self::Read),
             Slot::Component(Component::Printer) => Some(Self::Print),
@@ -236,7 +252,7 @@ enum Outcome {
 /// M19: double the depth until it fails, then halve the interval until it is
 /// within about 1%.
 fn depth(probe: &Probe, nesting: Nesting, dir: &Path) -> Result<Measurement> {
-    let id = probe.subject.id();
+    let id = &probe.target.id;
     let (mut good, mut bad, mut failure) = (0, 0, String::new());
     let mut next = 64;
     while next <= DEEPEST {
@@ -250,7 +266,7 @@ fn depth(probe: &Probe, nesting: Nesting, dir: &Path) -> Result<Measurement> {
         next *= 2;
     }
     if bad == 0 {
-        return Ok(count(good, &id, nesting).with_text("no limit found"));
+        return Ok(count(good, id, nesting).with_text("no limit found"));
     }
     while bad - good > (good / 100).max(1) {
         let middle = usize::midpoint(good, bad);
@@ -259,7 +275,7 @@ fn depth(probe: &Probe, nesting: Nesting, dir: &Path) -> Result<Measurement> {
             Outcome::Failed(how) => (bad, failure) = (middle, how),
         }
     }
-    Ok(count(good, &id, nesting).with_text(failure))
+    Ok(count(good, id, nesting).with_text(failure))
 }
 
 #[allow(clippy::cast_precision_loss)] // At most DEEPEST.

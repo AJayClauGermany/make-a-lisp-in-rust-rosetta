@@ -87,24 +87,16 @@ pub fn unsafe_code(context: &Context) -> Result<Vec<Measurement>> {
         })
         .collect();
 
-    let mut trees = BTreeMap::new();
+    // Neither build scripts nor macros end up in the binary.
+    let mut trees = meta::Trees::new(context, "normal,no-proc-macro");
     let mut out = Vec::new();
-    for subject in &context.subjects {
-        let id = subject.id();
-        let Some(package) = &subject.package else {
-            out.push(Measurement::new("deps.unsafe", &id, 0.0));
-            continue;
-        };
-        if !trees.contains_key(package) {
-            // Neither build scripts nor macros end up in the binary.
-            let tree = meta::third_party(context, package, "normal,no-proc-macro")?;
-            trees.insert(package, tree);
-        }
-        let (found, missing): (Vec<_>, Vec<_>) = trees[package]
-            .iter()
+    for target in &context.targets {
+        let (found, missing): (Vec<_>, Vec<_>) = trees
+            .below(&target.packages)?
+            .into_iter()
             .partition(|id| scanned.contains_key(id));
-        let total = found.iter().map(|id| scanned[*id]).sum();
-        let measurement = Measurement::new("deps.unsafe", &id, total);
+        let total = found.iter().map(|id| scanned[id]).sum();
+        let measurement = Measurement::new("deps.unsafe", &target.id, total);
         out.push(if missing.is_empty() {
             measurement
         } else {

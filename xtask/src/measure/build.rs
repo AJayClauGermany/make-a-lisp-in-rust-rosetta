@@ -21,33 +21,31 @@ struct Samples {
 }
 
 pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
-    let packages: BTreeSet<&Package> = context
-        .subjects
+    // What is built together: a package, or all those of a stack.
+    let builds: BTreeSet<&[Package]> = context
+        .targets
         .iter()
-        .filter_map(|s| s.package.as_ref())
+        .map(|t| t.packages.as_slice())
+        .filter(|packages| !packages.is_empty())
         .collect();
-    let mut samples = vec![Samples::default(); packages.len()];
-    // In turns, so a slow spell of the machine hits every package.
+    let mut samples = vec![Samples::default(); builds.len()];
+    // In turns, so a slow spell of the machine hits every one.
     for round in 0..context.samples(BUILDS) {
-        eprintln!("   round {} of {} packages", round + 1, packages.len());
-        for (package, samples) in packages.iter().zip(&mut samples) {
-            clean_builds(context, package, samples)?;
+        eprintln!("   round {} of {} builds", round + 1, builds.len());
+        for (packages, samples) in builds.iter().zip(&mut samples) {
+            clean_builds(context, packages, samples)?;
         }
     }
     let mut out = Vec::new();
-    for subject in &context.subjects {
-        let id = subject.id();
-        let Some(package) = &subject.package else {
+    for target in &context.targets {
+        let id = &target.id;
+        let Some(at) = builds.iter().position(|p| *p == target.packages) else {
             for metric in ["build.debug", "build.release", "build.rebuild"] {
                 let reason = "part of the `mal` crate, not a package of its own";
-                out.push(Measurement::skipped(metric, &id, reason));
+                out.push(Measurement::skipped(metric, id, reason));
             }
             continue;
         };
-        let at = packages
-            .iter()
-            .position(|p| *p == package)
-            .expect("every subject's package was built");
         let Samples {
             debug,
             release,
@@ -58,7 +56,7 @@ pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
             ("build.release", release),
             ("build.rebuild", rebuild),
         ] {
-            out.push(Measurement::sampled(metric, &id, samples));
+            out.push(Measurement::sampled(metric, id, samples));
         }
     }
     Ok(out)
@@ -66,7 +64,7 @@ pub fn collect(context: &Context) -> Result<Vec<Measurement>> {
 
 /// One build of each kind from an empty target directory. The registry
 /// sources are on disk already: compiling the workspace put them there.
-fn clean_builds(context: &Context, package: &Package, samples: &mut Samples) -> Result<()> {
+fn clean_builds(context: &Context, packages: &[Package], samples: &mut Samples) -> Result<()> {
     let target = context.target.join("measure").join("build");
     let empty = || -> Result<()> {
         if target.is_dir() {
@@ -75,7 +73,10 @@ fn clean_builds(context: &Context, package: &Package, samples: &mut Samples) -> 
         Ok(())
     };
     let build = |args: &[&str]| -> Result<f64> {
-        let mut command = context.cargo(&["build", "--locked", "--package", &package.name]);
+        let mut command = context.cargo(&["build", "--locked"]);
+        for package in packages {
+            command.args(["--package", &package.name]);
+        }
         command.args(args).env("CARGO_TARGET_DIR", &target);
         let start = Instant::now();
         succeed(&mut command)?;
@@ -86,10 +87,12 @@ fn clean_builds(context: &Context, package: &Package, samples: &mut Samples) -> 
     empty()?;
     samples.debug.push(build(&[])?);
     // As if it had been edited: cargo goes by the modification time.
-    fs::File::options()
-        .append(true)
-        .open(package.dir.join("src/lib.rs"))?
-        .set_modified(SystemTime::now())?;
+    for package in packages {
+        fs::File::options()
+            .append(true)
+            .open(package.dir.join("src/lib.rs"))?
+            .set_modified(SystemTime::now())?;
+    }
     samples.rebuild.push(build(&[])?);
     empty()
 }

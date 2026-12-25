@@ -419,8 +419,9 @@ impl fmt::Display for StackError {
             StackError::NotCompiled(stack) => write!(
                 f,
                 "this build has no monomorphised copy of {stack}. `--features matrix` compiles \
-                 every combination of rows; stacks with a part swapped in are only ever run \
-                 through trait objects"
+                 every combination of rows and `--features matrix-parts` every combination of \
+                 the parts inside one component; any other stack only ever runs through trait \
+                 objects"
             ),
         }
     }
@@ -510,6 +511,10 @@ pub fn check(selection: &Selection) -> Result<(), StackError> {
 /// non-`std` row.
 pub const MATRIX: bool = cfg!(feature = "matrix");
 
+/// Whether this build has a monomorphised copy of every combination of the
+/// parts inside one component (the `matrix-parts` feature).
+pub const MATRIX_PARTS: bool = cfg!(feature = "matrix-parts");
+
 /// The slots of `selection` that are not `std`.
 pub fn changed(selection: &Selection) -> Vec<Slot> {
     slots().filter(|s| selection.get(*s) != "std").collect()
@@ -518,7 +523,41 @@ pub fn changed(selection: &Selection) -> Vec<Slot> {
 /// Whether [`visit`] can be called with `selection`, i.e. this build has a
 /// monomorphised copy of it.
 pub fn is_compiled(selection: &Selection) -> bool {
-    !uses_parts(selection) && (MATRIX || changed(selection).len() <= 1)
+    if uses_parts(selection) {
+        MATRIX_PARTS && is_part_product(selection)
+    } else {
+        MATRIX || changed(selection).len() <= 1
+    }
+}
+
+/// The parts `matrix-parts` combines. The others are not on the path of a
+/// program that neither fails nor looks outside, so there is nothing to see in
+/// a combination.
+const COMBINED_PARTS: [Part; 7] = [
+    Part::Lexer,
+    Part::IntFormat,
+    Part::Escape,
+    Part::Symbols,
+    Part::ScopeMap,
+    Part::Hasher,
+    Part::StackGuard,
+];
+
+/// Whether `selection` differs from `std` only in the parts of one component,
+/// which makes it a stack of the `matrix-parts` feature.
+fn is_part_product(selection: &Selection) -> bool {
+    let mut components = Vec::new();
+    for slot in changed(selection) {
+        let component = match slot {
+            Slot::Component(component) => component,
+            Slot::Part(part) if COMBINED_PARTS.contains(&part) => part.component(),
+            Slot::Part(_) => return false,
+        };
+        if !components.contains(&component) {
+            components.push(component);
+        }
+    }
+    components.len() == 1
 }
 
 fn uses_parts(selection: &Selection) -> bool {
@@ -529,11 +568,14 @@ fn uses_parts(selection: &Selection) -> bool {
 /// read-print flag are not part of a stack and are ignored.
 pub fn visit<V: StackVisitor>(selection: &Selection, visitor: V) -> Result<V::Output, StackError> {
     check(selection)?;
-    if is_compiled(selection) {
-        Ok(dispatch(selection, visitor))
-    } else {
-        Err(StackError::NotCompiled(label(selection)))
+    if !is_compiled(selection) {
+        return Err(StackError::NotCompiled(label(selection)));
     }
+    #[cfg(feature = "matrix-parts")]
+    if uses_parts(selection) {
+        return Ok(products::dispatch(selection, visitor));
+    }
+    Ok(dispatch(selection, visitor))
 }
 
 const CHECKED: &str = "row names are checked before dispatch";
@@ -693,6 +735,135 @@ mod matrix {
         fn core<C: CoreRow>(self) -> V::Output {
             self.visitor.visit::<R, P, E, Ev, C>()
         }
+    }
+}
+
+/// Every combination of the parts inside one component, with `std` rows
+/// around it.
+#[cfg(feature = "matrix-parts")]
+mod products {
+    use std::marker::PhantomData;
+
+    use mal_parts::{NoObserver, PartsEnv, PartsPrinter, PartsReader, SharedBuilder};
+    use mal_traits::parts::{
+        Escape, HasherPart, IntFormat, Lexer, ScopeMapPart, StackGuard, Symbols,
+    };
+    use mal_traits::{Component, Env, Implementation, Part};
+    use mal_types::Value;
+
+    use super::{
+        CHECKED, EvalRow, StackVisitor, StdCoreRow, StdEnv, StdEvalRow, StdPrinter, StdReader,
+        changed,
+    };
+    use crate::parts::{
+        PickEscape, PickGuard, PickHasher, PickIntFormat, PickLexer, PickScopeMap, PickSymbols,
+        pick_escape, pick_guard, pick_hasher, pick_int_format, pick_lexer, pick_scope_map,
+        pick_symbols,
+    };
+    use crate::select::{Selection, Slot};
+
+    pub fn dispatch<V: StackVisitor>(selection: &Selection, visitor: V) -> V::Output {
+        let component = changed(selection)
+            .into_iter()
+            .map(|slot| match slot {
+                Slot::Component(component) => component,
+                Slot::Part(part) => part.component(),
+            })
+            .next()
+            .expect("a stack with parts differs from `std`");
+        let chosen = Chosen::<V, ()> {
+            selection,
+            visitor,
+            parts: PhantomData,
+        };
+        let get = |part: Part| selection.get(part);
+        match component {
+            Component::Reader => pick_lexer(get(Part::Lexer), chosen),
+            Component::Printer => pick_int_format(get(Part::IntFormat), chosen),
+            Component::Env => pick_symbols(get(Part::Symbols), chosen),
+            Component::Evaluator => pick_guard(get(Part::StackGuard), chosen),
+            other => unreachable!("{other} has no part that is combined"),
+        }
+        .expect(CHECKED)
+    }
+
+    /// The visitor, the selection, and the part types chosen so far.
+    struct Chosen<'a, V, T> {
+        selection: &'a Selection,
+        visitor: V,
+        parts: PhantomData<fn() -> T>,
+    }
+
+    impl<'a, V, T> Chosen<'a, V, T> {
+        fn then<U>(self) -> Chosen<'a, V, U> {
+            Chosen {
+                selection: self.selection,
+                visitor: self.visitor,
+                parts: PhantomData,
+            }
+        }
+    }
+
+    impl<V: StackVisitor> PickLexer for Chosen<'_, V, ()> {
+        type Output = V::Output;
+        fn lexer<L: Lexer + Default + 'static>(self) -> V::Output {
+            self.visitor
+                .visit::<PartsReader<L, SharedBuilder>, StdPrinter, StdEnv, StdEvalRow, StdCoreRow>(
+                )
+        }
+    }
+
+    impl<V: StackVisitor> PickIntFormat for Chosen<'_, V, ()> {
+        type Output = V::Output;
+        fn int_format<I: IntFormat + Default + Clone + 'static>(self) -> V::Output {
+            let name = self.selection.get(Part::Escape);
+            pick_escape(name, self.then::<(I,)>()).expect(CHECKED)
+        }
+    }
+    impl<V: StackVisitor, I: IntFormat + Default + Clone + 'static> PickEscape for Chosen<'_, V, (I,)> {
+        type Output = V::Output;
+        fn escape<X: Escape + Default + Clone + 'static>(self) -> V::Output {
+            self.visitor
+                .visit::<StdReader, PartsPrinter<I, X>, StdEnv, StdEvalRow, StdCoreRow>()
+        }
+    }
+
+    impl<V: StackVisitor> PickSymbols for Chosen<'_, V, ()> {
+        type Output = V::Output;
+        fn symbols<S: Symbols + 'static>(self) -> V::Output {
+            let name = self.selection.get(Part::ScopeMap);
+            pick_scope_map(name, self.then::<(S,)>()).expect(CHECKED)
+        }
+    }
+    impl<V: StackVisitor, S: Symbols + 'static> PickScopeMap for Chosen<'_, V, (S,)> {
+        type Output = V::Output;
+        fn scope_map<M: ScopeMapPart>(self) -> V::Output {
+            let name = self.selection.get(Part::Hasher);
+            pick_hasher(name, self.then::<(S, M)>()).expect(CHECKED)
+        }
+    }
+    impl<V: StackVisitor, S: Symbols + 'static, M: ScopeMapPart> PickHasher for Chosen<'_, V, (S, M)> {
+        type Output = V::Output;
+        fn hasher<H: HasherPart>(self) -> V::Output {
+            self.visitor
+                .visit::<StdReader, StdPrinter, PartsEnv<Value, S, M, H>, StdEvalRow, StdCoreRow>()
+        }
+    }
+
+    impl<V: StackVisitor> PickGuard for Chosen<'_, V, ()> {
+        type Output = V::Output;
+        fn guard<G: StackGuard + Default + 'static>(self) -> V::Output {
+            self.visitor
+                .visit::<StdReader, StdPrinter, StdEnv, Guarded<G>, StdCoreRow>()
+        }
+    }
+
+    /// The `std` evaluator row with another stack guard.
+    struct Guarded<G>(PhantomData<G>);
+
+    impl<G: StackGuard + Default + 'static> EvalRow for Guarded<G> {
+        const IMPLEMENTATION: &'static Implementation = StdEvalRow::IMPLEMENTATION;
+        type For<E: Env<Value = Value> + 'static> = eval_std::StdEvaluator<E, G, NoObserver>;
     }
 }
 
@@ -935,10 +1106,26 @@ impl StackSet {
         self.stacks.iter().all(is_compiled)
     }
 
-    /// Whether any stack has a part swapped in. Those are never compiled as
-    /// one piece, whatever the features.
-    pub fn uses_parts(&self) -> bool {
-        self.stacks.iter().any(uses_parts)
+    /// The cargo features a build needs to have a monomorphised copy of every
+    /// stack.
+    ///
+    /// # Errors
+    ///
+    /// The label of a stack no feature compiles.
+    pub fn features(&self) -> Result<Vec<&'static str>, String> {
+        let mut features = Vec::new();
+        for stack in &self.stacks {
+            let feature = match (uses_parts(stack), changed(stack).len()) {
+                (false, 0 | 1) => continue,
+                (false, _) => "matrix",
+                (true, _) if is_part_product(stack) => "matrix-parts",
+                (true, _) => return Err(label(stack)),
+            };
+            if !features.contains(&feature) {
+                features.push(feature);
+            }
+        }
+        Ok(features)
     }
 
     /// The stacks, in a stable order with duplicates removed.

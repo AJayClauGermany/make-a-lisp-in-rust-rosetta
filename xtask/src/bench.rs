@@ -6,20 +6,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::run::{self, Host, Run, Toolchain};
+use crate::run::{self, Benchmark, Host, Run, Toolchain};
 use crate::{Result, report, workspace_root};
 
 /// The stacks to benchmark for `spec`, with the ones they are compared to.
 fn stack_set(spec: &str) -> Result<mal::stack::StackSet> {
-    let set = mal::stack::StackSet::parse(spec)?.with_singles();
-    if set.uses_parts() {
-        return Err(format!(
-            "`{spec}` names parts, and stacks with parts only run through trait objects, \
-             which would be measured along with them"
-        )
-        .into());
-    }
-    Ok(set)
+    Ok(mal::stack::StackSet::parse(spec)?.with_singles())
 }
 
 /// The `cargo bench` arguments that choose the bench target, and the
@@ -37,12 +29,42 @@ fn target(stacks: Option<&str>, parts: bool) -> Result<Target> {
             let set = stack_set(spec)?;
             eprintln!("benchmarking {} stacks", set.stacks().len());
             let mut target = bench("stacks");
-            if !set.is_compiled() {
-                target.extend(["--features".to_owned(), "matrix".to_owned()]);
+            let features = set.features().map_err(|stack| {
+                format!(
+                    "{stack} only runs through trait objects, which would be measured along \
+                     with it"
+                )
+            })?;
+            if !features.is_empty() {
+                target.extend(["--features".to_owned(), features.join(",")]);
             }
             Ok((target, vec![("MAL_STACKS".to_owned(), spec.to_owned())]))
         }
     }
+}
+
+/// One round of each benchmark: the one at the lower quartile of its times.
+///
+/// Other load on the machine comes in spells of minutes, and rounds that visit
+/// every benchmark in turn give each of them the same chance to be hit. Most of
+/// what it does is slow things down, so the median is too high. But a machine
+/// with idle neighbours also has a few moments of being too fast, and the
+/// minimum finds those.
+fn typical_rounds(rounds: Vec<Vec<Benchmark>>) -> Vec<Benchmark> {
+    let mut by_id: BTreeMap<String, Vec<Benchmark>> = BTreeMap::new();
+    for benchmark in rounds.into_iter().flatten() {
+        by_id
+            .entry(benchmark.id.clone())
+            .or_default()
+            .push(benchmark);
+    }
+    by_id
+        .into_values()
+        .map(|mut times| {
+            times.sort_by(|a, b| a.mean_ns.total_cmp(&b.mean_ns));
+            times.swap_remove((times.len() - 1) / 4)
+        })
+        .collect()
 }
 
 /// Parse the `bench` arguments, run the benchmarks and save the run.
@@ -51,6 +73,7 @@ pub fn run(args: &[String]) -> Result<()> {
     let mut report_after = true;
     let mut stacks: Option<String> = None;
     let mut parts = false;
+    let mut rounds = 1_usize;
     let mut criterion_args = Vec::new();
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -60,6 +83,13 @@ pub fn run(args: &[String]) -> Result<()> {
             }
             "--no-report" => report_after = false,
             "--parts" => parts = true,
+            "--rounds" => {
+                rounds = iter
+                    .next()
+                    .and_then(|n| n.parse().ok())
+                    .filter(|n| *n > 0)
+                    .ok_or("--rounds needs a number from 1")?;
+            }
             "--stacks" => {
                 stacks = Some(
                     iter.next()
@@ -80,11 +110,6 @@ pub fn run(args: &[String]) -> Result<()> {
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let criterion_dir = target_dir(&root, &cargo)?.join("criterion");
 
-    // Only this invocation's results may end up in the run.
-    if criterion_dir.is_dir() {
-        fs::remove_dir_all(&criterion_dir)?;
-    }
-
     let mut command: Vec<String> = env.iter().map(|(k, v)| format!("{k}={v:?}")).collect();
     command.extend([
         "cargo".to_owned(),
@@ -100,21 +125,36 @@ pub fn run(args: &[String]) -> Result<()> {
         .iter()
         .position(|a| a == "cargo")
         .expect("command runs cargo");
-    let status = Command::new(&cargo)
-        .args(&command[cargo_at + 1..])
-        .envs(env)
-        .current_dir(&root)
-        .status()
-        .map_err(|e| format!("running cargo bench: {e}"))?;
-    if !status.success() {
-        return Err(format!("cargo bench failed with {status}").into());
+    let mut measured = Vec::with_capacity(rounds);
+    for round in 1..=rounds {
+        if rounds > 1 {
+            eprintln!("round {round} of {rounds}");
+        }
+        // Only this round's results may be collected after it.
+        if criterion_dir.is_dir() {
+            fs::remove_dir_all(&criterion_dir)?;
+        }
+        let status = Command::new(&cargo)
+            .args(&command[cargo_at + 1..])
+            .envs(env.iter().cloned())
+            .current_dir(&root)
+            .status()
+            .map_err(|e| format!("running cargo bench: {e}"))?;
+        if !status.success() {
+            return Err(format!("cargo bench failed with {status}").into());
+        }
+        measured.push(run::collect_criterion(&criterion_dir)?);
     }
-
-    let benchmarks = run::collect_criterion(&criterion_dir)?;
+    let benchmarks = typical_rounds(measured);
     if benchmarks.is_empty() {
         return Err(format!("no benchmarks found under {}", criterion_dir.display()).into());
     }
 
+    if rounds > 1 {
+        // The command of one round would not say how many there were.
+        command = ["cargo", "xtask", "bench"].map(str::to_owned).to_vec();
+        command.extend(args.iter().cloned());
+    }
     let mut run = new_run(&root, host_override, command);
     run.benchmarks = benchmarks;
     let path = run.save(&root)?;
@@ -303,6 +343,20 @@ mod tests {
         assert_eq!(civil_from_days(19_723), (2024, 1, 1));
         assert_eq!(civil_from_days(20_759), (2026, 11, 2));
         assert_eq!(civil_from_days(-1), (1969, 12, 31));
+    }
+
+    #[test]
+    fn the_round_at_the_lower_quartile_is_kept() {
+        let means = |rounds: &[f64]| -> Vec<f64> {
+            let rounds = rounds
+                .iter()
+                .map(|mean| vec![crate::interactions::tests::time("std", "fib", *mean)])
+                .collect();
+            typical_rounds(rounds).iter().map(|b| b.mean_ns).collect()
+        };
+        assert_eq!(means(&[10.0]), [10.0]);
+        assert_eq!(means(&[13.0, 10.0, 12.0]), [10.0]);
+        assert_eq!(means(&[13.0, 5.0, 30.0, 10.0, 12.0]), [10.0]);
     }
 
     #[test]

@@ -5,20 +5,43 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::process::Command;
 
-use super::{Context, VALGRIND, bench_executable, succeed};
+use super::{Context, VALGRIND, bench_executable, in_parallel, succeed};
 use crate::Result;
 use crate::run::Measurement;
 use crate::scale_sizes::{elements, is_scale};
 
-/// `<slot>/<name>` and the workload, for ids that belong to a subject.
+/// `<slot>/<name>` or `stack/<label>`, and the workload, for ids that belong to
+/// a target.
 fn split<'a>(context: &Context, id: &'a str) -> Option<(&'a str, &'a str)> {
     let end = id.match_indices('/').nth(1)?.0;
     let (implementation, workload) = (&id[..end], &id[end + 1..]);
     context
-        .subjects
+        .targets
         .iter()
-        .any(|s| s.id() == implementation)
+        .any(|t| t.id == implementation)
         .then_some((implementation, workload))
+}
+
+/// Run a counting bench and return what it prints, without the header. Counts do
+/// not mind company, so the stacks, of which there can be a thousand, are
+/// divided among several processes: one output each.
+fn count(context: &Context, command: impl Fn(usize) -> Command + Sync) -> Result<Vec<Vec<String>>> {
+    // The rest of the context cannot be shared between threads.
+    let stacks = &context.stacks;
+    let shards = match stacks {
+        Some(_) => std::thread::available_parallelism().map_or(1, usize::from),
+        None => 1,
+    };
+    let shards: Vec<usize> = (0..shards).collect();
+    in_parallel(&shards, |_, shard| {
+        let mut command = command(*shard);
+        if let Some((spec, _)) = stacks {
+            command.env("MAL_STACKS", spec);
+            command.env("MAL_SHARD", format!("{shard}/{}", shards.len()));
+        }
+        let stdout = String::from_utf8(succeed(&mut command)?)?;
+        Ok(stdout.lines().skip(1).map(str::to_owned).collect())
+    })
 }
 
 /// M8, M9 and the memory half of M18.
@@ -31,8 +54,7 @@ pub fn allocations(context: &Context) -> Result<Vec<Measurement>> {
     // Randomly seeded hash tries allocate a little differently each time.
     let mut samples: BTreeMap<(String, String, &str), Vec<f64>> = BTreeMap::new();
     for _ in 0..context.samples(5) {
-        let stdout = succeed(&mut Command::new(&bench))?;
-        for line in String::from_utf8(stdout)?.lines().skip(1) {
+        for line in count(context, |_| Command::new(&bench))?.iter().flatten() {
             let columns: Vec<&str> = line.split('\t').collect();
             let [id, blocks, bytes, peak] = columns[..] else {
                 return Err(format!("unexpected output from the allocation bench: {line}").into());
@@ -60,40 +82,51 @@ pub fn allocations(context: &Context) -> Result<Vec<Measurement>> {
 /// M10.
 pub fn instructions(context: &Context) -> Result<Vec<Measurement>> {
     context.need(&VALGRIND)?;
-    let bench = bench_executable(context, "instructions", false)?;
+    let name = match context.stacks {
+        Some(_) => "stack_instructions",
+        None => "instructions",
+    };
+    let bench = bench_executable(context, name, false)?;
     let dir = context.target.join("measure").join("callgrind");
     let mut samples: BTreeMap<(String, String, &str), Vec<f64>> = BTreeMap::new();
-    for _ in 0..context.samples(5) {
+    // A thousand stacks take a quarter of an hour each time.
+    let full = if context.stacks.is_some() { 3 } else { 5 };
+    for _ in 0..context.samples(full) {
         if dir.is_dir() {
             fs::remove_dir_all(&dir)?;
         }
         fs::create_dir_all(&dir)?;
-        let out = dir.join("out");
-        let stdout = succeed(
-            Command::new("valgrind")
+        // Named without a dot, which callgrind puts before the number.
+        let out = |shard: usize| dir.join(format!("out{shard}"));
+        let printed = count(context, |shard| {
+            let mut command = Command::new("valgrind");
+            command
                 .args(["--tool=callgrind", "--cache-sim=yes"])
-                .arg(format!("--callgrind-out-file={}", out.display()))
+                .arg(format!("--callgrind-out-file={}", out(shard).display()))
                 .arg(format!("--zero-before={MEASURED}"))
                 .arg(format!("--dump-after={MEASURED}"))
-                .arg(&bench),
-        )?;
+                .arg(&bench);
+            command
+        })?;
         // The nth dump is the nth workload; one more is written on exit, to
         // the name without a number.
-        let ids = String::from_utf8(stdout)?;
-        let ids: Vec<&str> = ids.lines().skip(1).collect();
+        let workloads = printed.iter().flatten().count();
         let dumps = fs::read_dir(&dir)?.count();
-        if dumps != ids.len() + 1 {
+        if dumps != workloads + printed.len() {
             return Err(format!(
-                "callgrind wrote {dumps} dumps for {} workloads; is `{MEASURED}` inlined?",
-                ids.len()
+                "callgrind wrote {dumps} dumps for {workloads} workloads; is `{MEASURED}` inlined?"
             )
             .into());
         }
-        for (i, id) in ids.iter().enumerate() {
+        let ids = printed
+            .iter()
+            .enumerate()
+            .flat_map(|(shard, ids)| ids.iter().zip(1..).map(move |(id, n)| (shard, n, id)));
+        for (shard, n, id) in ids {
             let Some((implementation, workload)) = split(context, id) else {
                 continue;
             };
-            let dump = fs::read_to_string(out.with_extension((i + 1).to_string()))?;
+            let dump = fs::read_to_string(out(shard).with_extension(n.to_string()))?;
             let totals = totals(&dump)?;
             let sum =
                 |events: &[&str]| -> f64 { events.iter().filter_map(|e| totals.get(e)).sum() };

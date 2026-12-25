@@ -5,8 +5,8 @@
 //!   under `runs/`, and regenerate the results page.
 //! * `measure`: record every other metric (allocations, instructions, sizes,
 //!   build times, ...) as a run.
-//! * `report`: regenerate the results, scorecards and explorer pages from the
-//!   newest runs (or check that they are current, for CI).
+//! * `report`: regenerate the results, scorecards, combinations and explorer
+//!   pages from the newest runs (or check that they are current, for CI).
 //! * `compare`: print two recorded runs side by side.
 //!
 //! The binary and library crates of the comparison are kept dependency-free;
@@ -14,7 +14,9 @@
 
 mod bench;
 mod chart;
+mod combinations;
 mod explorer;
+mod interactions;
 mod measure;
 mod metrics;
 mod parts;
@@ -38,18 +40,20 @@ const USAGE_BEFORE: &str = "\
 Usage: cargo xtask <COMMAND>
 
 Commands:
-  bench [--host NAME] [--no-report] [--stacks SPEC | --parts] [-- <criterion args>]
+  bench [--host NAME] [--no-report] [--rounds N] [--stacks SPEC | --parts] [-- <criterion args>]
           Run `cargo bench -p mal`, record the results under runs/<id>/,
           and regenerate docs/src/results.md. With --stacks, benchmark whole
           interpreters built from combinations of rows instead of the
           components: SPEC is `sweep` (each row swapped into std alone),
           `all`, or e.g. 'reader=nom,winnow env=*' (see docs/src/stacks.md).
-          With --parts, benchmark the parts inside the components";
+          With --parts, benchmark the parts inside the components.
+          With --rounds, go through all of them N times and keep the lower
+          quartile of each";
 
 const USAGE_AFTER: &str = "\
   report [--check]
-          Regenerate results.md, scorecards.md and explorer.md under docs/src/
-          from the newest runs under runs/.
+          Regenerate results.md, scorecards.md, combinations.md and explorer.md
+          under docs/src/ from the newest runs under runs/.
           With --check, exit 1 instead if a page would change
   compare <RUN> <RUN>
           Print the benchmarks two runs have in common, with the change
