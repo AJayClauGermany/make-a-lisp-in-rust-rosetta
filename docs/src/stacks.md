@@ -141,13 +141,55 @@ whose symbols share allocations with an environment's keys, or two rows
 that each inline well alone but together push the evaluator loop past an
 inlining threshold.
 
-So far there is none. Run `20261224-064225-vm` has every reader with every
-environment, and 139 of its 143 pairs are within 5% of what their rows predict
-alone. The other four are chumsky and pest, the two slowest readers, 5 to 6% off in
-both directions. That much is expected without any interaction: parsing and
-evaluating take turns, so their times add up, and multiplying ratios
-overstates a saving (or a cost) in the part that hardly counts. For these two
-components the fastest row of each does make the fastest stack.
+## What combining shows
+
+From the runs of 2026-12-24 and 25: all 1,176 combinations of rows and all 245
+of the parts inside one component for time, instructions and allocations; every
+pair of rows and every combination of parts for the rest. The numbers are on
+the [combinations page](combinations.md).
+
+**Rows of different components do not affect each other.** In time, the 287
+pairs are 0.4% off the sum of their rows in the median and 2.4% at most;
+allocations are the same to 0.1%. No three rows are more than 5% off what their
+pairs predict. So measuring one row at a time is enough to choose a stack, and the fastest of
+the 1,176 is simply the best of each: `reader=logos,printer=memchr,env=rustc-hash`
+at 0.82×. The printer hardly matters, as the programs print little. The
+exceptions are not about speed:
+
+- **Shared crates are paid for once.** `nom` already needs `memchr`, so the two
+  together have three quarters of the dependencies and half of the `unsafe` code
+  their sum predicts. Nothing gets worse this way.
+- **Peak heap is a maximum.** The reader and the environment peak at different
+  times, so `reader=lalrpop,env=imbl` peaks 22% below the sum.
+- **A limit is only lifted for what hits it.** `stack-guard=stacker` lets calls
+  nest to any depth tried, whatever the environment, but a `combine` reader still
+  overflows the stack at 3,000 nested lists. Deep input needs `stacker`,
+  `chumsky` or `lalrpop` as the reader as well.
+
+**Parts of one environment do affect each other**, by up to 21% in time and 18%
+in bytes allocated. Two full timing runs agree on that to 1% (standard deviation).
+In pairs:
+
+| parts | time, over predicted | why |
+|---|---:|---|
+| `smallvec`, `btree` or `litemap` with a fast hasher | 1.08 to 1.18× | these maps never hash, so there is nothing left to save |
+| `litemap` with interned symbols | 0.80 to 0.81× | integers are compared instead of strings. Alone, `litemap` runs as many instructions as `btree` and takes 26% longer; what it waits for is not measured |
+| `xxhash-rust` with interned symbols | 0.94× | a slow start hurts less on a 4-byte key. Probable, not checked |
+
+Bytes allocated follow from the size of a scope. A new scope makes room for
+several names at once: 32 in `imbl`, 11 in `btree`, 8 in `smallvec`, 4 in the
+`std` map. An interned name takes 4 bytes instead of 24, so the roomier the map,
+the more interning saves: `imbl` with `lasso` allocates 18% less than predicted.
+In the `fib` program, its 465 scopes account for the difference to the byte.
+
+The best environment made of parts, `rc-str` with `smallvec` (0.96×; the hasher
+goes unused), is again the best of each. It loses to the `rustc-hash` *row*
+(0.85×) although it runs fewer instructions, because everything in the `parts`
+row takes 15% longer than in the `std` row for the same number of instructions.
+Why is open.
+
+Also open: `imbl` with a fast hasher executes 6 to 7% fewer instructions than
+predicted, though it hashes exactly as often as the `std` map.
 
 ## Rows that would make combinations more interesting
 

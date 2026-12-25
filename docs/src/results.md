@@ -1308,35 +1308,55 @@ do better together than apart, above 1× worse. Interactions within 5%
 are marked as noise. See [Stacks](stacks.md) for how to run other
 combinations, and [Combinations](combinations.md) for every metric.
 
-From run [`20261224-064225-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) on `vm`.
+From run [`20261225-030613-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261225-030613-vm/results.json) on `vm`.
 
-It has 174 stacks. Listed are the 20 fastest, `std`, and the 20 strongest
+It has 1417 stacks. Listed are the 20 fastest, `std`, and the 20 strongest
 interactions beyond 5%, if there are any. The [combinations page](combinations.md)
-has every pair, and [`results.json`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-064225-vm/results.json) every benchmark.
+has every pair, and [`results.json`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261225-030613-vm/results.json) every benchmark.
 
 | stack | ratio | predicted | interaction |
 |---|---:|---:|---|
-| `reader=logos,env=fnv` | 0.823× | 0.825× | 0.997× (noise) |
-| `reader=logos,env=rustc-hash` | 0.823× | 0.830× | 0.991× (noise) |
-| `reader=logos,env=foldhash` | 0.827× | 0.838× | 0.986× (noise) |
-| `reader=logos,env=rapidhash` | 0.828× | 0.832× | 0.995× (noise) |
-| `reader=parts,env=rustc-hash` | 0.834× | 0.837× | 0.996× (noise) |
-| `reader=logos,env=hashbrown` | 0.840× | 0.842× | 0.997× (noise) |
-| `reader=parts,env=fnv` | 0.844× | 0.833× | 1.014× (noise) |
-| `reader=stacker,env=fnv` | 0.845× | 0.844× | 1.002× (noise) |
-| `reader=parts,env=foldhash` | 0.845× | 0.845× | 1.000× (noise) |
-| `env=fnv` | 0.847× | - |  |
-| `reader=parts,env=rapidhash` | 0.848× | 0.839× | 1.011× (noise) |
-| `reader=stacker,env=rustc-hash` | 0.849× | 0.848× | 1.001× (noise) |
-| `env=rustc-hash` | 0.852× | - |  |
-| `reader=parts,env=hashbrown` | 0.852× | 0.849× | 1.003× (noise) |
-| `reader=stacker,env=rapidhash` | 0.853× | 0.850× | 1.003× (noise) |
-| `env=rapidhash` | 0.854× | - |  |
-| `reader=stacker,env=foldhash` | 0.855× | 0.857× | 0.998× (noise) |
-| `env=foldhash` | 0.860× | - |  |
-| `env=hashbrown` | 0.864× | - |  |
-| `reader=logos,env=ahash` | 0.865× | 0.882× | 0.981× (noise) |
+| `reader=logos,printer=memchr,env=rustc-hash` | 0.821× | 0.817× | 1.005× (noise) |
+| `reader=logos,printer=parts,env=rustc-hash` | 0.825× | 0.819× | 1.007× (noise) |
+| `reader=logos,env=rustc-hash` | 0.825× | 0.825× | 1.001× (noise) |
+| `reader=logos,printer=lexical,env=rustc-hash` | 0.825× | 0.820× | 1.007× (noise) |
+| `reader=logos,printer=ufmt,env=rustc-hash` | 0.826× | 0.820× | 1.007× (noise) |
+| `reader=logos,printer=itoa,env=rustc-hash` | 0.828× | 0.818× | 1.013× (noise) |
+| `reader=logos,printer=ufmt,env=hashbrown` | 0.834× | 0.834× | 1.000× (noise) |
+| `reader=logos,printer=parts,env=hashbrown` | 0.835× | 0.832× | 1.004× (noise) |
+| `reader=logos,printer=ufmt,env=rapidhash` | 0.837× | 0.833× | 1.005× (noise) |
+| `reader=logos,printer=lexical,env=hashbrown` | 0.837× | 0.833× | 1.005× (noise) |
+| `reader=parts,printer=ufmt,env=rustc-hash` | 0.837× | 0.831× | 1.007× (noise) |
+| `reader=logos,printer=parts,env=rapidhash` | 0.838× | 0.831× | 1.008× (noise) |
+| `reader=logos,printer=itoa,env=rapidhash` | 0.838× | 0.831× | 1.009× (noise) |
+| `reader=logos,printer=lexical,env=fnv` | 0.838× | 0.840× | 0.998× (noise) |
+| `reader=logos,printer=lexical,env=rapidhash` | 0.838× | 0.833× | 1.007× (noise) |
+| `reader=logos,printer=memchr,env=hashbrown` | 0.839× | 0.830× | 1.011× (noise) |
+| `reader=logos,printer=memchr,env=rapidhash` | 0.839× | 0.829× | 1.012× (noise) |
+| `reader=logos,printer=itoa,env=hashbrown` | 0.839× | 0.832× | 1.009× (noise) |
+| `reader=logos,printer=ufmt,env=fnv` | 0.839× | 0.840× | 0.999× (noise) |
+| `reader=stacker,printer=parts,env=rustc-hash` | 0.839× | 0.833× | 1.008× (noise) |
+| `env=parts,symbols=rc-str,scope-map=smallvec,hasher=rustc-hash` | 0.961× | 0.820× | 1.172× (worse together) |
+| `env=parts,symbols=rc-str,scope-map=smallvec,hasher=rapidhash` | 0.967× | 0.826× | 1.171× (worse together) |
+| `env=parts,symbols=rc-str,scope-map=smallvec,hasher=fnv` | 0.968× | 0.825× | 1.173× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=fnv` | 0.973× | 0.844× | 1.154× (worse together) |
+| `env=parts,symbols=rc-str,scope-map=smallvec,hasher=foldhash` | 0.974× | 0.829× | 1.175× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=foldhash` | 0.979× | 0.847× | 1.156× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=rapidhash` | 0.981× | 0.844× | 1.162× (worse together) |
+| `env=parts,scope-map=smallvec,hasher=rustc-hash` | 0.989× | 0.838× | 1.179× (worse together) |
+| `env=parts,symbols=rc-str,scope-map=btree,hasher=rustc-hash` | 0.995× | 0.865× | 1.149× (worse together) |
 | `std` | 1.000× | - |  |
+| `env=parts,symbols=rc-str,scope-map=btree,hasher=fnv` | 1.003× | 0.871× | 1.152× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=smallvec,hasher=rustc-hash` | 1.027× | 0.849× | 1.210× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=smallvec,hasher=ahash` | 1.028× | 0.884× | 1.162× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=smallvec,hasher=foldhash` | 1.029× | 0.858× | 1.199× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=smallvec,hasher=rapidhash` | 1.029× | 0.855× | 1.204× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=smallvec,hasher=fnv` | 1.032× | 0.854× | 1.208× (worse together) |
+| `env=parts,symbols=string-interner,scope-map=litemap,hasher=xxhash-rust` | 1.037× | 1.286× | 0.806× (better together) |
+| `env=parts,symbols=string-interner,scope-map=litemap` | 1.045× | 1.303× | 0.801× (better together) |
+| `env=parts,symbols=lasso,scope-map=smallvec,hasher=fnv` | 1.102× | 0.958× | 1.151× (worse together) |
+| `env=parts,symbols=lasso,scope-map=litemap,hasher=xxhash-rust` | 1.133× | 1.383× | 0.820× (better together) |
+| `env=parts,symbols=lasso,scope-map=litemap` | 1.136× | 1.400× | 0.812× (better together) |
 
 ## Recorded runs
 
@@ -1345,6 +1365,7 @@ prints the benchmarks two runs share.
 
 | run | recorded (UTC) | host | toolchain | commit | benchmarks | measurements |
 |---|---|---|---|---|---:|---:|
+| [`20261225-030613-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261225-030613-vm/results.json) | 2026-12-25 03:06:13 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `33ac69252ae9` | 5668 | 0 |
 | [`20261224-222441-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-222441-vm/results.json) | 2026-12-24 22:24:41 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `090aae1ac557` | 0 | 4333 |
 | [`20261224-211905-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-211905-vm/results.json) | 2026-12-24 21:19:05 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `1e32e7e015f9` | 0 | 11336 |
 | [`20261224-205929-vm`](https://github.com/AJayClauGermany/make-a-lisp-in-rust-rosetta/blob/main/runs/20261224-205929-vm/results.json) | 2026-12-24 20:59:29 | `vm` | `rustc 1.97.0 (2d8144b78 2026-07-07)` | `090aae1ac557` | 0 | 4952 |
